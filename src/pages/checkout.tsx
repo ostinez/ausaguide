@@ -261,12 +261,17 @@ export default function CheckoutPage() {
         const currentGuestId = userAuth.data.user?.id || localStorage.getItem("user_id") || undefined
         const currentGuestEmail = email.trim().toLowerCase()
 
-        // Check if user already has an active booking for this tour
+        // Check if user already has an active booking for this tour on the same date/time
         let dupQuery = supabase
           .from("bookings")
           .select("id, status")
           .eq("tour_id", tour!.id)
-          .not("status", "in", '("cancelled","completed")')
+          .eq("booking_date", dateParam!)
+          .not("status", "in", '("cancelled","completed","declined")')
+
+        if (timeParam) {
+          dupQuery = dupQuery.eq("booking_time", timeParam)
+        }
 
         if (currentGuestId && currentGuestEmail) {
           dupQuery = dupQuery.or(`guest_id.eq.${currentGuestId},guest_email.eq.${currentGuestEmail}`)
@@ -373,7 +378,7 @@ export default function CheckoutPage() {
       })
 
       const fnData = await fnRes.json().catch(() => null)
-      console.log("[Checkout] M-Pesa STK Push response:", fnRes.status, fnData)
+
 
       if (fnRes.ok || fnRes.status === 200) {
         // On success (HTTP 200), do NOT redirect. Instead show success state with loading spinner.

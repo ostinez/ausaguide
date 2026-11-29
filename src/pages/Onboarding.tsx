@@ -22,7 +22,8 @@ import {
  Home, 
  ArrowRight,
  PartyPopper,
- Check
+ Check,
+ Smartphone
 } from "lucide-react"
 
 
@@ -336,7 +337,8 @@ function StepProfile({
       }
       if (role === "host") {
         profilePayload.status = "active"
-        profilePayload.onboarding_completed = true
+        profilePayload.onboarding_completed = false
+        profilePayload.onboarding_step = 3
         profilePayload.host_tier = "local_host"
         profilePayload.host_type = "local_host"
       }
@@ -1046,6 +1048,146 @@ export function StepVerifyID({
     </div>
   )
 }
+
+function StepHostPayout({
+  userId: propUserId,
+  onComplete,
+}: {
+  userId: string
+  onComplete: () => void
+}) {
+  const [mpesaPhone, setMpesaPhone] = useState("")
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    async function loadExistingPhone() {
+      const { data: { user } } = await supabase.auth.getUser()
+      const uid = user?.id || propUserId
+      if (!uid) return
+      const { data: prof } = await supabase
+        .from("profiles")
+        .select("mpesa_phone, phone")
+        .eq("id", uid)
+        .maybeSingle()
+      if (prof?.mpesa_phone || prof?.phone) {
+        setMpesaPhone((prof as any).mpesa_phone || prof?.phone || "")
+      }
+    }
+    loadExistingPhone()
+  }, [propUserId])
+
+  async function handleSavePayout(e: React.FormEvent) {
+    e.preventDefault()
+    setError(null)
+
+    const digits = mpesaPhone.trim().replace(/\D/g, "")
+    let normalized = digits
+    if (digits.startsWith("0") && digits.length === 10) {
+      normalized = "254" + digits.slice(1)
+    } else if (digits.length === 9 && (digits.startsWith("7") || digits.startsWith("1"))) {
+      normalized = "254" + digits
+    }
+
+    if (!/^254[17]\d{8}$/.test(normalized)) {
+      setError("Enter a valid Kenyan M-Pesa number (e.g. 0712345678 or 254712345678).")
+      return
+    }
+
+    setLoading(true)
+    try {
+      const { data: { user } } = await supabase.auth.getUser()
+      const uid = user?.id || propUserId
+      if (!uid) {
+        setError("Session expired. Please sign in again.")
+        return
+      }
+
+      const { error: updateErr } = await supabase
+        .from("profiles")
+        .update({
+          mpesa_phone: normalized,
+          phone: normalized,
+          onboarding_step: 4,
+          onboarding_completed: true,
+          updated_at: new Date().toISOString(),
+        } as any)
+        .eq("id", uid)
+
+      if (updateErr) throw updateErr
+
+      await supabase
+        .from("hosts")
+        .update({ phone: normalized } as any)
+        .eq("user_id", uid)
+
+      toast.success("M-Pesa payout number saved!")
+      onComplete()
+    } catch (err: any) {
+      console.error("[StepHostPayout] Error saving M-Pesa number:", err)
+      setError(err?.message || "Failed to save payout number. Please try again.")
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <div className="flex flex-col items-center gap-6 py-4 px-2 w-full max-w-md mx-auto">
+      <div className="text-center space-y-2">
+        <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-[#0D6F73]/20 border border-[#0D6F73]/40 text-[#4ECDC4]">
+          <Smartphone className="size-7" />
+        </div>
+        <h2 className="text-2xl sm:text-3xl font-black text-foreground tracking-tight">
+          M-Pesa Payout Details
+        </h2>
+        <p className="text-sm text-muted-foreground">
+          Provide the M-Pesa phone number where you will receive your 80% tour payouts automatically.
+        </p>
+      </div>
+
+      <form onSubmit={handleSavePayout} className="w-full space-y-4">
+        <div className="space-y-2">
+          <Label htmlFor="mpesa-payout-phone" className="text-sm font-semibold">
+            M-Pesa Phone Number <span className="text-destructive">*</span>
+          </Label>
+          <Input
+            id="mpesa-payout-phone"
+            type="tel"
+            placeholder="e.g. 0712345678 or 254712345678"
+            value={mpesaPhone}
+            onChange={(e) => setMpesaPhone(e.target.value)}
+            required
+          />
+          <p className="text-xs text-muted-foreground">
+            Ensure this number is registered on M-Pesa. You can update it later in Settings.
+          </p>
+        </div>
+
+        {error && (
+          <div className="rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+            {error}
+          </div>
+        )}
+
+        <Button
+          type="submit"
+          disabled={loading}
+          className="w-full h-11 rounded-xl font-bold bg-[#0D6F73] hover:bg-[#0D6F73]/90 text-white"
+        >
+          {loading ? (
+            <>
+              <Loader2 className="size-4 mr-2 animate-spin" /> Saving Payout Info...
+            </>
+          ) : (
+            <>
+              Complete Setup <ArrowRight className="size-4 ml-2" />
+            </>
+          )}
+        </Button>
+      </form>
+    </div>
+  )
+}
 function StepDone({ name, role }: { name: string; role: Role }) {
  const navigate = useNavigate()
  const particles = useConfetti(true)
@@ -1230,13 +1372,14 @@ export default function OnboardingPage() {
 
  const { data: profile } = await supabase
         .from("profiles")
-        .select("role, host_tier, host_type, status, is_verified, license_status, tra_number, verified_guide, verification_status, onboarding_completed")
+        .select("role, host_tier, host_type, status, is_verified, license_status, tra_number, verified_guide, verification_status, onboarding_completed, onboarding_step, mpesa_phone, phone")
         .eq("id", user.id)
         .maybeSingle()
 
       if (profile) {
         const isHost = profile.role === "host" || profile.license_status === "pending" || Boolean(profile.tra_number);
-        const isHostOnboarded = isHost && (profile.host_tier !== null || profile.license_status === "pending" || Boolean(profile.tra_number) || profile.onboarding_completed);
+        const hasPayoutPhone = Boolean((profile as any).mpesa_phone || profile.phone);
+        const isHostOnboarded = isHost && Boolean(profile.onboarding_completed) && hasPayoutPhone;
         const isTravelerOnboarded = profile.role === "traveler" && (profile.onboarding_completed || profile.host_tier === null);
         const isAdminOnboarded = profile.role === "admin";
 
@@ -1254,6 +1397,17 @@ export default function OnboardingPage() {
           localStorage.setItem("user_id", user.id)
           localStorage.setItem("user_role", "host")
           navigate("/host-dashboard", { replace: true })
+          return
+        }
+
+        if (isHost && !isHostOnboarded) {
+          setRole("host")
+          const savedStep = Number((profile as any).onboarding_step || 0)
+          if (savedStep >= 2 && savedStep < 4) {
+            setStep(savedStep)
+          } else {
+            setStep(2)
+          }
           return
         }
 
@@ -1303,7 +1457,13 @@ export default function OnboardingPage() {
       tip: "Profiles with a verified bio and avatar receive 3x more bookings.",
     },
     ...(role === "host"
-      ? []
+      ? [
+          {
+            label: "Payout",
+            title: "M-Pesa Payouts",
+            tip: "Add your M-Pesa number so you can receive your 80% tour payouts.",
+          },
+        ]
       : [
           {
             label: "Interests",
@@ -1355,6 +1515,12 @@ export default function OnboardingPage() {
  {role === "host" ? (
  <>
  {step === 3 && (
+ <StepHostPayout
+ userId={userId}
+ onComplete={() => setStep(4)}
+ />
+ )}
+ {step === 4 && (
  <StepDone
  name={completedName || "Explorer"}
  role={role}

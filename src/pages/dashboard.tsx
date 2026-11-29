@@ -380,6 +380,7 @@ function BookingRow({
   const [countdown, setCountdown] = useState<string>("")
   const [payingOut, setPayingOut] = useState(false)
   const [payoutDone, setPayoutDone] = useState(booking.host_paid === true)
+  const [canConfirmCompletion, setCanConfirmCompletion] = useState(false)
 
   const isFutureBooking = new Date(booking.booking_date).getTime() >= new Date().setHours(0, 0, 0, 0)
   const canEditBooking = isFutureBooking && booking.status !== "cancelled" && booking.status !== "declined"
@@ -428,9 +429,12 @@ function BookingRow({
  ? `${booking.booking_date}T${booking.booking_time}` 
  : `${booking.booking_date}T09:00:00`
  const startTime = new Date(startStr).getTime()
+ const durationHours = Number((booking.tour as any)?.duration_hours || 1)
+ const scheduledEndTime = startTime + durationHours * 60 * 60 * 1000
 
  function updateTimer() {
  const now = Date.now()
+ setCanConfirmCompletion(booking.status === "completed" || now >= scheduledEndTime)
  const diff = startTime - now
 
  if (diff <= 0) {
@@ -456,7 +460,7 @@ function BookingRow({
  updateTimer()
  const timer = setInterval(updateTimer, 1000)
  return () => clearInterval(timer)
- }, [booking.booking_date, booking.booking_time])
+ }, [booking.booking_date, booking.booking_time, booking.status, booking.tour])
 
  async function handleJoinCall(e: React.MouseEvent) {
  e.stopPropagation()
@@ -585,15 +589,20 @@ function BookingRow({
                 "rounded-full gap-1.5 h-8 text-xs font-semibold px-3",
                 payoutDone
                   ? "text-green-500 border-green-500/30 bg-green-500/10 cursor-default"
-                  : "border-primary/40 text-primary hover:bg-primary/10"
+                  : canConfirmCompletion
+                  ? "border-primary text-primary bg-primary/10 hover:bg-primary/20 animate-pulse"
+                  : "border-border/60 text-muted-foreground opacity-60 cursor-not-allowed"
               )}
               onClick={handleConfirmCompletion}
-              disabled={payingOut || payoutDone}
+              disabled={payingOut || payoutDone || !canConfirmCompletion}
+              title={!canConfirmCompletion && !payoutDone ? "Available after tour ends" : undefined}
             >
               {payingOut ? (
                 <><Spinner className="size-3 animate-spin" /> Paying out…</>
               ) : payoutDone ? (
                 <><CheckCircle2 className="size-3" /> Paid Out</>
+              ) : !canConfirmCompletion ? (
+                <><Clock className="size-3" /> Available after tour ends</>
               ) : (
                 <><BadgeCheck className="size-3" /> Confirm Tour Completion</>
               )}
@@ -644,7 +653,6 @@ function PendingBookingRow({
  try {
  await onUpdateStatus(booking.id, action === "accept" ? "confirmed" : "declined", action === "decline" ? declineReason : undefined)
  if (action === "decline" && declineReason) {
- console.log("Creating refund for", booking.id, "reason:", declineReason)
  }
  } catch (err) {
  alert(err instanceof Error ? err.message : "Failed to update booking status")
@@ -1787,8 +1795,6 @@ export default function DashboardPage() {
  if (profile.role === "host") {
  setHostProfile(profile)
  let hostRec = await fetchHostByUserId(profile.id)
-      console.log("[loadDashboard] Fetched host profile:", profile)
-      console.log("[loadDashboard] Fetched host record:", hostRec)
 
       if (!hostRec) {
         try {
@@ -1924,8 +1930,7 @@ export default function DashboardPage() {
  .on(
  "postgres_changes",
  { event: "UPDATE", schema: "public", table: "profiles", filter: `id=eq.${userId}` },
- (payload) => {
- console.log("Realtime profile change detected:", payload)
+ () => {
  loadDashboard()
  }
  )

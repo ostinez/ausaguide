@@ -15,6 +15,7 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
  const [authenticated, setAuthenticated] = useState(false)
  const [userRole, setUserRole] = useState<string | null>(null)
  const [isPendingHost, setIsPendingHost] = useState(false)
+ const [hostNeedsOnboarding, setHostNeedsOnboarding] = useState(false)
  const [hasAgreedToTerms, setHasAgreedToTerms] = useState(true)
  const [currentUserId, setCurrentUserId] = useState<string>("")
 
@@ -35,7 +36,7 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
  // Fetch user role, banned status, and verification credentials
  const { data: profile } = await supabase
  .from("profiles")
- .select("role, banned, host_tier, host_type, status, license_status, tra_number, verified_guide, verification_status, is_verified")
+ .select("role, banned, host_tier, host_type, status, license_status, tra_number, verified_guide, verification_status, is_verified, onboarding_completed, mpesa_phone, phone")
  .eq("id", session.user.id)
  .maybeSingle()
 
@@ -133,10 +134,16 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
  const termsInProfile = Boolean((profile as any)?.terms_agreed || (profile as any)?.terms_accepted)
  const agreedToTerms = termsInStorage || termsInMeta || termsInProfile
 
+ const needsHostOnboarding = Boolean(
+  role === "host" &&
+  (!profile?.onboarding_completed || (!(profile as any)?.mpesa_phone && !profile?.phone))
+ )
+
  if (active) {
  setAuthenticated(true)
  setUserRole(role)
  setIsPendingHost(isPending)
+ setHostNeedsOnboarding(needsHostOnboarding)
  setHasAgreedToTerms(agreedToTerms)
  setLoading(false)
  }
@@ -165,6 +172,10 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
 
  if (!authenticated) {
  return <Navigate to="/auth" replace />
+ }
+
+ if (hostNeedsOnboarding && location.pathname !== "/onboarding") {
+ return <Navigate to="/onboarding" replace />
  }
 
  // TASK 4: T&C Gate strictly blocks dashboard and protected area access until user agrees

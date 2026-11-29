@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react"
-import { useLocation, useNavigate } from "react-router-dom"
+import { Link, useLocation } from "react-router-dom"
 import {
   Home,
   Compass,
@@ -20,7 +20,6 @@ import { cn } from "@/lib/utils"
 
 export function MobileNav() {
   const location = useLocation()
-  const navigate = useNavigate()
   const path = location.pathname
   const { role, user } = useUser()
   const [unreadCount, setUnreadCount] = useState(0)
@@ -100,7 +99,7 @@ export function MobileNav() {
   return (
     <nav
       aria-label="Mobile navigation"
-      className="fixed bottom-0 left-0 right-0 z-40 bg-card/95 backdrop-blur-lg border-t border-border/80 md:hidden shadow-[0_-4px_20px_rgba(0,0,0,0.06)] pb-[env(safe-area-inset-bottom,0px)]"
+      className="fixed bottom-0 left-0 right-0 z-50 bg-card/95 backdrop-blur-lg border-t border-border/80 md:hidden shadow-[0_-4px_20px_rgba(0,0,0,0.06)] pb-[env(safe-area-inset-bottom,0px)]"
     >
       <div className="flex items-center justify-around h-16 px-1 max-w-lg mx-auto">
         {navItems.map((item) => {
@@ -114,11 +113,11 @@ export function MobileNav() {
           const Icon = item.icon
 
           return (
-            <button
+            <Link
               key={item.label}
-              onClick={() => navigate(item.path)}
+              to={item.path}
               className={cn(
-                "relative flex flex-col items-center justify-center flex-1 h-full min-w-[56px] min-h-[44px] px-1 transition-all duration-200 rounded-xl",
+                "relative flex flex-col items-center justify-center flex-1 h-full min-w-[56px] min-h-[44px] px-1 transition-all duration-200 rounded-xl touch-manipulation",
                 isActive
                   ? "text-primary font-bold"
                   : "text-muted-foreground hover:text-foreground active:scale-95"
@@ -136,7 +135,7 @@ export function MobileNav() {
                 )}
               </div>
               <span className="text-[10px] tracking-tight leading-tight mt-0.5">{item.label}</span>
-            </button>
+            </Link>
           )
         })}
       </div>

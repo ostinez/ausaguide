@@ -145,12 +145,9 @@ export default function NewTourPage() {
  const [groupSizeThreshold, setGroupSizeThreshold] = useState("5") // guests threshold for discount
 
  // Availability
- const [date, setDate] = useState("")
  const [selectedDays, setSelectedDays] = useState<string[]>(["Saturday", "Sunday"])
  const [timeSlots, setTimeSlots] = useState<string[]>(["09:00", "14:00"])
  const [newTimeSlot, setNewTimeSlot] = useState("")
- const [startDate, setStartDate] = useState("")
- const [endDate, setEndDate] = useState("")
 
  // Tags
  const [tags, setTags] = useState<string[]>(["culture"])
@@ -289,9 +286,6 @@ export default function NewTourPage() {
  const availabilityJSON = {
  days: selectedDays,
  times: timeSlots,
- startDate: date || startDate || null,
- endDate: date || endDate || null,
- date: date || null,
  discounts: {
  percentage: Number(groupDiscount) || 0,
  threshold: Number(groupSizeThreshold) || 0,
@@ -316,9 +310,9 @@ export default function NewTourPage() {
  status: targetStatus,
  availability: availabilityJSON,
  tags: tags,
- meeting_point: meetingPoint.trim() || null,
+ meeting_point: tourType === "virtual" ? null : meetingPoint.trim() || null,
  guest_requirements: guestRequirements.trim() || null,
- what_to_bring: whatToBring.trim() || null,
+ what_to_bring: tourType === "virtual" ? null : whatToBring.trim() || null,
  latitude: Number(latitude) || -1.2921,
  longitude: Number(longitude) || 36.8219,
  })
@@ -516,7 +510,11 @@ export default function NewTourPage() {
  value={locationName}
  onChange={(e) => setLocationName(e.target.value)}
  />
- <p className="text-xs text-muted-foreground">City or general neighborhood (exact meeting spot is entered under "Things to Know").</p>
+ <p className="text-xs text-muted-foreground">
+ {tourType === "virtual"
+ ? "City or area you will be streaming live from."
+ : 'City or general neighborhood (exact meeting spot is entered under "Things to Know").'}
+ </p>
  </div>
 
  <div className="space-y-3">
@@ -633,11 +631,16 @@ export default function NewTourPage() {
  <CardHeader>
  <CardTitle className="text-xl flex items-center gap-2">
  <ClipboardList className="size-5 text-primary" />
- Things to Know
+ {tourType === "virtual" ? "Virtual Experience Setup" : "Things to Know"}
  </CardTitle>
- <CardDescription>Help guests prepare for this experience by setting clear expectations.</CardDescription>
+ <CardDescription>
+ {tourType === "virtual"
+ ? "Let guests know what they need to join your live video tour smoothly."
+ : "Help guests prepare for this experience by setting clear expectations."}
+ </CardDescription>
  </CardHeader>
  <CardContent className="space-y-5">
+ {tourType !== "virtual" && (
  <div className="space-y-2">
  <Label htmlFor="meeting-point" className="text-sm font-semibold flex items-center gap-1.5">
  <MapPin className="size-4 text-primary" /> Meeting Point
@@ -650,21 +653,28 @@ export default function NewTourPage() {
  />
  <p className="text-xs text-muted-foreground">Describe the landmark or exact spot where you will gather.</p>
  </div>
+ )}
 
  <div className="space-y-2">
  <Label htmlFor="guest-requirements" className="text-sm font-semibold flex items-center gap-1.5">
- <Info className="size-4 text-primary" /> Guest Requirements
+ <Info className="size-4 text-primary" />{" "}
+ {tourType === "virtual" ? "Technical & Connection Requirements" : "Guest Requirements"}
  </Label>
  <textarea
  id="guest-requirements"
  rows={3}
- placeholder="e.g. Guests must be 18+. Moderate physical fitness required for walking tours."
+ placeholder={
+ tourType === "virtual"
+ ? "e.g. Stable internet connection, headphones recommended, quiet viewing space."
+ : "e.g. Guests must be 18+. Moderate physical fitness required for walking tours."
+ }
  className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring resize-y"
  value={guestRequirements}
  onChange={(e) => setGuestRequirements(e.target.value)}
  />
  </div>
 
+ {tourType !== "virtual" && (
  <div className="space-y-2">
  <Label htmlFor="what-to-bring" className="text-sm font-semibold flex items-center gap-1.5">
  <ClipboardList className="size-4 text-primary" /> What to Bring
@@ -678,6 +688,7 @@ export default function NewTourPage() {
  onChange={(e) => setWhatToBring(e.target.value)}
  />
  </div>
+ )}
  </CardContent>
  </Card>
  </div>
@@ -944,43 +955,6 @@ export default function NewTourPage() {
  <Button variant="outline" size="sm" type="button" onClick={addTimeSlot}>
  <Plus className="size-4 mr-1" /> Add Slot
  </Button>
- </div>
- </div>
-
- {/* Specific Tour Date */}
- <div className="space-y-2">
- <Label htmlFor="tour-date" className="text-sm font-semibold">Specific Tour Date (Single Event Date)</Label>
- <Input
- id="tour-date"
- type="date"
- value={date}
- onChange={(e) => setDate(e.target.value)}
- className="max-w-[200px]"
- />
- <p className="text-xs text-muted-foreground">
- If set, travelers will only be able to book this experience on the selected date.
- </p>
- </div>
-
- {/* Date range bounds */}
- <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
- <div className="space-y-2">
- <Label htmlFor="availability-start">Season Start Date (Optional)</Label>
- <Input
- id="availability-start"
- type="date"
- value={startDate}
- onChange={(e) => setStartDate(e.target.value)}
- />
- </div>
- <div className="space-y-2">
- <Label htmlFor="availability-end">Season End Date (Optional)</Label>
- <Input
- id="availability-end"
- type="date"
- value={endDate}
- onChange={(e) => setEndDate(e.target.value)}
- />
  </div>
  </div>
 

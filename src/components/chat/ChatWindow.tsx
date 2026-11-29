@@ -39,6 +39,9 @@ export interface ChatWindowProps {
   tourName?: string | null
   bookingId?: string | null
   bookingInfo?: TourBookingInfo | null
+  bookingStatus?: string | null
+  bookingCompletedAt?: string | null
+  isArchived?: boolean
   contextType?: string | null
   contextId?: string | null
   onBack?: () => void
@@ -179,6 +182,9 @@ export function ChatWindow({
   tourName,
   bookingId,
   bookingInfo,
+  bookingStatus,
+  bookingCompletedAt,
+  isArchived,
   contextType,
   contextId,
   onBack,
@@ -790,38 +796,51 @@ export function ChatWindow({
         </div>
       )}
 
-      {/* ─── 24-Hour Wind-Down / Lock Status Banner ─── */}
+      {/* ─── 7-Day Wind-Down / Archive Status Banner ─── */}
       {(() => {
         const tourCompletedMessage = messages.find(
           (m) => m.notification_type === "tour_completed" || m.metadata?.type === "tour_completed"
         )
-        const isTourCompleted = bookingInfo?.status === "completed" || !!tourCompletedMessage
-        const completedTimestamp = tourCompletedMessage?.created_at || (bookingInfo as any)?.completed_at || null
+        const effectiveStatus = bookingInfo?.status || bookingStatus
+        const isTourCompleted = effectiveStatus === "completed" || !!tourCompletedMessage || Boolean(isArchived)
+        const completedTimestamp =
+          tourCompletedMessage?.created_at ||
+          (bookingInfo as any)?.completed_at ||
+          bookingCompletedAt ||
+          null
 
         if (!isTourCompleted) return null
 
-        let hoursRemaining = 24
-        let isThreadLocked = false
+        const sevenDaysHours = 24 * 7
+        let hoursRemaining = sevenDaysHours
+        let isThreadLocked = Boolean(isArchived)
 
-        if (completedTimestamp) {
+        if (!isThreadLocked && completedTimestamp) {
           const elapsedMs = Date.now() - new Date(completedTimestamp).getTime()
           const elapsedHours = elapsedMs / (1000 * 60 * 60)
-          if (elapsedHours >= 24) {
+          if (elapsedHours >= sevenDaysHours) {
             isThreadLocked = true
           } else {
-            hoursRemaining = Math.max(1, Math.ceil(24 - elapsedHours))
+            hoursRemaining = Math.max(1, Math.ceil(sevenDaysHours - elapsedHours))
           }
         }
 
+        const daysRemaining = Math.ceil(hoursRemaining / 24)
+        const timeLeftLabel =
+          hoursRemaining > 24
+            ? `${daysRemaining}d left before chat archives`
+            : `${hoursRemaining}h left before chat archives`
+
         if (isThreadLocked) {
           return (
-            <div className="p-4 bg-muted/95 backdrop-blur-md border-t border-border shrink-0 sticky bottom-0 z-20 pb-[max(1rem,env(safe-area-inset-bottom))] text-center space-y-1">
-              <div className="flex items-center justify-center gap-2 text-foreground font-bold text-xs">
-                <Lock className="size-4 text-primary" />
-                <span>Tour Completed · Conversation Closed</span>
+            <div className="p-4 bg-muted/95 backdrop-blur-md border-t border-border shrink-0 sticky bottom-0 z-20 pb-[max(1rem,env(safe-area-inset-bottom))] text-center space-y-1 opacity-85">
+              <div className="flex items-center justify-center gap-2 text-muted-foreground font-bold text-xs">
+                <Lock className="size-4 text-muted-foreground" />
+                <span className="line-through">Active Chat</span>
+                <span>· Tour Completed &amp; Conversation Archived</span>
               </div>
               <p className="text-[11px] text-muted-foreground max-w-md mx-auto">
-                Messaging has locked following the completed tour. Your messages, verified receipts, and downloadable invoices remain permanently accessible.
+                This conversation closed 7 days after tour completion. Your message history and receipts remain visible here for reference.
               </p>
             </div>
           )
@@ -829,14 +848,14 @@ export function ChatWindow({
 
         return (
           <>
-            {/* Grace Period Banner */}
+            {/* 7-Day Grace Period Banner */}
             <div className="px-4 py-2 bg-amber-500/10 border-t border-b border-amber-500/20 text-amber-800 dark:text-amber-300 text-xs font-medium flex items-center justify-between shrink-0">
               <span className="flex items-center gap-1.5 font-semibold">
                 <Clock className="size-3.5 text-amber-500 shrink-0" />
-                <span>Service Done · 24h Grace Period</span>
+                <span>Tour Completed · 7-Day Grace Period</span>
               </span>
               <span className="text-[11px] font-bold bg-amber-500/20 px-2 py-0.5 rounded-full">
-                {hoursRemaining}h left before chat locks
+                {timeLeftLabel}
               </span>
             </div>
 
@@ -919,7 +938,7 @@ export function ChatWindow({
       })()}
 
       {/* Fallback Composer for uncompleted tours */}
-      {!bookingInfo?.status && !messages.some((m) => m.notification_type === "tour_completed" || m.metadata?.type === "tour_completed") && (
+      {!bookingInfo?.status && bookingStatus !== "completed" && !isArchived && !messages.some((m) => m.notification_type === "tour_completed" || m.metadata?.type === "tour_completed") && (
         <div className="p-3 bg-card/95 backdrop-blur-md border-t border-border shrink-0 sticky bottom-0 z-20 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <form onSubmit={handleSend} className="flex items-center gap-1.5 max-w-4xl mx-auto">
             <input

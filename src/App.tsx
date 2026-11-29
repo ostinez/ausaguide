@@ -148,7 +148,6 @@ export default function App() {
             <Route element={<ProtectedRoute allowedRoles={["traveler", "host", "admin"]} />}>
               <Route path="/dashboard" element={<DashboardPage />} />
               <Route path="/bookings" element={<Navigate to="/dashboard" replace />} />
-              <Route path="/explore" element={<Navigate to="/tours" replace />} />
               <Route path="/profile" element={<Navigate to="/settings" replace />} />
               <Route path="/settings" element={<SettingsPage />} />
               <Route path="/profile/edit" element={<SettingsPage />} />
@@ -160,7 +159,6 @@ export default function App() {
             </Route>
 
             {/* Public routes */}
-            <Route path="/explore" element={<Navigate to="/tours" replace />} />
             <Route path="/about" element={<AboutPage />} />
             <Route path="/founder" element={<FounderPage />} />
             <Route path="/help" element={<HelpPage />} />

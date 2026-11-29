@@ -43,6 +43,8 @@ export interface ConversationItem {
   guestEmail?: string | null
   guestPhone?: string | null
   bookingNotes?: string | null
+  bookingCompletedAt?: string | null
+  isArchived?: boolean
 }
 
 export function useConversations(currentUserId: string | null) {
@@ -171,12 +173,13 @@ export function useConversations(currentUserId: string | null) {
             guestEmail: string | null
             guestPhone: string | null
             notes: string | null
+            completedAt: string | null
           } | null = null
 
           try {
             const { data: bData } = await supabase
               .from("bookings")
-              .select("id, status, booking_date, booking_time, total_price, currency, guest_count, guest_name, guest_email, guest_phone, notes, tours(title)")
+              .select("id, status, booking_date, booking_time, total_price, currency, guest_count, guest_name, guest_email, guest_phone, notes, updated_at, created_at, tours(title)")
               .or(`and(guest_id.eq.${currentUserId},host_id.eq.${otherId}),and(guest_id.eq.${otherId},host_id.eq.${currentUserId})`)
               .order("created_at", { ascending: false })
               .limit(1)
@@ -196,11 +199,20 @@ export function useConversations(currentUserId: string | null) {
                 guestEmail: (bData as any).guest_email ?? null,
                 guestPhone: (bData as any).guest_phone ?? null,
                 notes: (bData as any).notes ?? null,
+                completedAt: bData.status === "completed" ? ((bData as any).updated_at || (bData as any).created_at || null) : null,
               }
             }
           } catch (_) {
             // Safe fallback
           }
+
+          const sevenDaysMs = 7 * 24 * 60 * 60 * 1000
+          const isArchived = Boolean(
+            (row as any).archived_at ||
+            (bookingInfo?.status === "completed" &&
+              bookingInfo.completedAt &&
+              Date.now() - new Date(bookingInfo.completedAt).getTime() >= sevenDaysMs)
+          )
 
           return {
             id: row.id,
@@ -224,6 +236,8 @@ export function useConversations(currentUserId: string | null) {
             guestEmail: bookingInfo?.guestEmail ?? null,
             guestPhone: bookingInfo?.guestPhone ?? null,
             bookingNotes: bookingInfo?.notes ?? null,
+            bookingCompletedAt: bookingInfo?.completedAt ?? null,
+            isArchived,
             other: (profile as Participant) ?? {
               id: otherId,
               full_name: "Ausaguide User",

@@ -1446,6 +1446,7 @@ export default function MessagesPage() {
                       onClick={() => handleSelectConversation(conv.id)}
                       className={cn(
                         "w-full flex items-center gap-3 px-4 py-3.5 text-left transition-all duration-150 border-b border-border/40 pr-10 cursor-pointer",
+                        conv.isArchived && "opacity-60 grayscale-[35%]",
                         isSelected
                           ? "bg-primary/[0.08] border-r-2 border-r-primary"
                           : "hover:bg-muted/60"
@@ -1476,11 +1477,17 @@ export default function MessagesPage() {
                             className={cn(
                               "text-sm truncate",
                               conv.unreadCount > 0 ? "font-bold text-foreground" : "font-semibold text-foreground/90",
+                              conv.isArchived && "line-through text-muted-foreground",
                               isSelected && "text-primary"
                             )}
                           >
                             {conv.other.full_name}
                           </span>
+                          {conv.isArchived && (
+                            <span className="text-[9px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-muted text-muted-foreground shrink-0">
+                              Archived
+                            </span>
+                          )}
                           {conv.last_message_at && (
                             <span className="text-[10px] text-muted-foreground shrink-0">
                               {(() => {
@@ -1581,6 +1588,9 @@ export default function MessagesPage() {
                     currentUserName={authUser.full_name || "User"}
                     tourName={activeConv.tourName}
                     bookingId={activeConv.bookingId}
+                    bookingStatus={activeConv.bookingStatus}
+                    bookingCompletedAt={activeConv.bookingCompletedAt}
+                    isArchived={activeConv.isArchived}
                     contextType={activeConv.context_type}
                     contextId={activeConv.context_id}
                     otherUser={{
