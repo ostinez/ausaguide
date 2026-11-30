@@ -119,7 +119,7 @@ export function Navbar() {
 
   if (!userId) {
     navLinks = [
-      { href: "/explore", label: "Explore" },
+      { href: "/tours", label: "Explore" },
       { href: "/tours", label: "Tours" },
       { href: "/waitlist", label: "Waitlist" },
       { href: "/tree-planting", label: "Tree Planting" },
@@ -145,7 +145,7 @@ export function Navbar() {
   } else {
     // Traveler
     navLinks = [
-      { href: "/explore", label: "Explore" },
+      { href: "/tours", label: "Explore" },
       { href: "/feed", label: "Feed" },
       { href: "/tours", label: "Tours" },
       { href: "/wishlist", label: "Wishlist" },

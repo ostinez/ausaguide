@@ -31,7 +31,7 @@ const Admin2Verifications = lazy(() => import("@/pages/admin2/Admin2Verification
 const Admin2Newsletter = lazy(() => import("@/pages/admin2/Admin2Newsletter"))
 const Admin2Settings = lazy(() => import("@/pages/admin2/Admin2Settings"))
 
-const HostDashboardPage = lazy(() => import("@/pages/HostDashboard"))
+const HostDashboardPage = lazy(() => import("@/pages/HostDashboardOverview"))
 const HowItWorksPage = lazy(() => import("@/pages/HowItWorks"))
 const SignupPage = lazy(() => import("@/pages/Signup"))
 const PendingVerificationPage = lazy(() => import("@/pages/PendingVerification"))
@@ -45,7 +45,6 @@ const HelpPage = lazy(() => import("@/pages/help"))
 const WishlistPage = lazy(() => import("@/pages/wishlist"))
 const SettingsPage = lazy(() => import("@/pages/settings"))
 const MessagesPage = lazy(() => import("@/pages/messages"))
-const ExplorePage = lazy(() => import("@/pages/Explore"))
 const TreePlantingPage = lazy(() => import("@/pages/TreePlanting"))
 const TreePlantedPage = lazy(() => import("@/pages/TreePlanted"))
 const MentalHealthPage = lazy(() => import("@/pages/MentalHealth"))
@@ -114,7 +113,6 @@ export default function App() {
         <Routes>
           <Route element={<Layout />}>
             <Route path="/" element={<Home />} />
-            <Route path="/explore" element={<ExplorePage />} />
             <Route path="/tours" element={<ToursPage />} />
             <Route path="/tours/:id" element={<TourDetailPage />} />
             <Route path="/checkout/:tourId" element={<CheckoutPage />} />

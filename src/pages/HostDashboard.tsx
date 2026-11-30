@@ -1,6 +1,6 @@
 import { useEffect } from "react"
 import { useNavigate } from "react-router-dom"
-import DashboardPage from "@/pages/dashboard"
+import HostDashboardOverview from "@/pages/HostDashboardOverview"
 import { useSEO } from "@/hooks/useSEO"
 import { supabase } from "@/lib/supabase"
 
@@ -63,5 +63,5 @@ export default function HostDashboardPage() {
     checkHostVerification()
   }, [navigate])
 
-  return <DashboardPage />
+  return <HostDashboardOverview />
 }

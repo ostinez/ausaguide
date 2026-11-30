@@ -32,6 +32,13 @@ import {
 } from "@/components/ui/pagination"
 import { useSEO } from "@/hooks/useSEO"
 import { JsonLd } from "@/components/seo/JsonLd"
+import { supabase } from "@/lib/supabase"
+
+const FALLBACK_BG_IMAGES = [
+  "https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?w=1600&q=80",
+  "https://images.unsplash.com/photo-1516426122078-c23e76319801?w=1600&q=80",
+  "https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?w=1600&q=80",
+]
 
 type TypeFilter = "all" | FilterTag
 type PriceFilter = "all" | "under4000" | "4000to8000" | "8000plus"
@@ -64,7 +71,9 @@ export default function ToursPage() {
  const navigate = useNavigate()
  const [urgentMatchOpen, setUrgentMatchOpen] = useState(false)
 
- const [tours, setTours] = useState<Tour[]>([])
+  const [tours, setTours] = useState<Tour[]>([])
+  const [bgImages, setBgImages] = useState<string[]>(FALLBACK_BG_IMAGES)
+  const [activeBgIndex, setActiveBgIndex] = useState(0)
  const [recommendedTours, setRecommendedTours] = useState<Tour[]>([])
  const [loading, setLoading] = useState(true)
  const [error, setError] = useState<string | null>(null)
@@ -181,6 +190,38 @@ export default function ToursPage() {
     loadTours()
   }, [loadTours])
 
+  useEffect(() => {
+    async function loadTopBgImages() {
+      try {
+        const { data } = await supabase
+          .from("tours")
+          .select("cover_image_url")
+          .not("cover_image_url", "is", null)
+          .order("views_count", { ascending: false })
+          .limit(5)
+
+        const urls = (data ?? [])
+          .map((t: any) => t.cover_image_url)
+          .filter((url: unknown): url is string => typeof url === "string" && url.trim().length > 0)
+
+        if (urls.length > 0) {
+          setBgImages(urls)
+        }
+      } catch {
+        // Keep fallback images on error
+      }
+    }
+    loadTopBgImages()
+  }, [])
+
+  useEffect(() => {
+    if (bgImages.length <= 1) return
+    const timer = setInterval(() => {
+      setActiveBgIndex((prev) => (prev + 1) % bgImages.length)
+    }, 8000)
+    return () => clearInterval(timer)
+  }, [bgImages.length])
+
  const handleToggleWishlist = async (tourId: string, isWishlisted: boolean) => {
  if (!userId) {
  toast.error("Please log in as a traveler to save tours to your wishlist.")
@@ -245,7 +286,23 @@ export default function ToursPage() {
 
 
   return (
-    <div className="relative overflow-hidden min-h-screen bg-transparent">
+    <div className="relative overflow-hidden min-h-screen bg-[#0D6F73]">
+      {/* Dynamic Background Carousel (no dots, no text) */}
+      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
+        {bgImages.map((src, idx) => (
+          <img
+            key={`${src}-${idx}`}
+            src={src}
+            alt=""
+            className={cn(
+              "absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ease-in-out",
+              idx === activeBgIndex ? "opacity-100" : "opacity-0"
+            )}
+          />
+        ))}
+        <div className="absolute inset-0 bg-[#0D6F73]/85 backdrop-blur-[2px]" />
+      </div>
+
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -258,7 +315,7 @@ export default function ToursPage() {
           }))
         }}
       />
-      <div className="relative px-6 py-10">
+      <div className="relative z-10 px-6 py-10">
         <div className="mx-auto max-w-7xl">
           <h1 className="scroll-m-20 text-4xl font-extrabold tracking-tight text-white">
             <GradientText

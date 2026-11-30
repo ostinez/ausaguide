@@ -92,7 +92,7 @@ export function MobileNav() {
   // 3. Traveler Navigation: Home, Explore, Bookings, Messages, Profile
   const travelerNavItems = [
     { icon: Home, label: "Home", path: "/" },
-    { icon: Compass, label: "Explore", path: "/explore" },
+    { icon: Compass, label: "Explore", path: "/tours" },
     { icon: Calendar, label: "Bookings", path: "/dashboard" },
     { icon: MessageSquare, label: "Messages", path: "/messages" },
     { icon: User, label: "Profile", path: "/settings" },
@@ -101,7 +101,7 @@ export function MobileNav() {
   // 4. Visitor Navigation (not logged in): Home, Explore, Log In, Sign Up
   const visitorNavItems = [
     { icon: Home, label: "Home", path: "/" },
-    { icon: Compass, label: "Explore", path: "/explore" },
+    { icon: Compass, label: "Explore", path: "/tours" },
     { icon: LogIn, label: "Log In", path: "/auth?tab=signin" },
     { icon: UserPlus, label: "Sign Up", path: "/auth?tab=signup" },
   ]

@@ -87,7 +87,7 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
           onSubmit={(e) => {
             e.preventDefault()
             const input = (e.currentTarget.elements.namedItem("q") as HTMLInputElement | null)?.value?.trim()
-            navigate(input ? `/explore?q=${encodeURIComponent(input)}` : "/explore")
+            navigate(input ? `/tours?q=${encodeURIComponent(input)}` : "/tours")
           }}
           className="hidden md:flex items-center flex-1 max-w-sm mx-2"
         >
@@ -116,9 +116,9 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
         )}
 
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-          {location.pathname !== "/explore" && (
+          {location.pathname !== "/tours" && (
             <Link
-              to="/explore"
+              to="/tours"
               className="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
             >
               <Compass className="size-3.5 text-primary" />

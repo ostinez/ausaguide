@@ -4,7 +4,7 @@ import { DashboardShell, type DashboardNavItem } from "./DashboardShell"
 
 const TRAVELER_NAV_ITEMS: DashboardNavItem[] = [
   { label: "Home", to: "/", icon: Home, exact: true },
-  { label: "Explore", to: "/explore", icon: Compass },
+  { label: "Explore", to: "/tours", icon: Compass },
   { label: "Bookings", to: "/dashboard", icon: Calendar },
   { label: "Messages", to: "/messages", icon: MessageSquare },
   { label: "Profile", to: "/settings", icon: User },
