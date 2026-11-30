@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ausaguide — Traveler Sidebar Layout Options</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            tealBrand: "#0D6F73",
+            tealLight: "#14878C",
+            cream: "#FAF9F6",
+            orangeBrand: "#F4A261",
+          },
+        },
+      },
+    }
+  </script>
+  <style>
+    body { background-color: #f1f5f9; font-family: Inter, system-ui, -apple-system, sans-serif; }
+    .rail-sidebar { width: 76px; transition: width 220ms ease; }
+    .rail-sidebar:hover { width: 248px; }
+    .rail-label { opacity: 0; white-space: nowrap; transition: opacity 150ms ease; }
+    .rail-sidebar:hover .rail-label { opacity: 1; }
+  </style>
+</head>
+<body class="p-6 md:p-10 text-slate-900">
+  <div class="max-w-7xl mx-auto space-y-10">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 pb-6">
+      <div>
+        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-[#0D6F73]/10 text-[#0D6F73] mb-2">
+          Option C Aesthetic · #FAF9F6 Cream &amp; #0D6F73 Deep Teal
+        </span>
+        <h1 class="text-3xl font-black tracking-tight text-slate-900">
+          Traveler Sidebar Layout — 3 Visual Options
+        </h1>
+        <p class="text-sm text-slate-500 mt-1">
+          Includes: Dashboard, My Tours, Chats (only when booking exists), Feed &amp; Journal, and Settings (with Become a Host).
+        </p>
+      </div>
+      <div class="text-xs text-slate-500 font-medium">
+        Tip: Hover over <strong class="text-slate-700">Option 3</strong> to preview the rail expansion.
+      </div>
+    </div>
+
+    <!-- OPTION 1: DARK TEAL SIDEBAR -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-bold text-slate-900">Option 1: The "Dark Teal" Sidebar</h2>
+        <span class="text-xs font-semibold text-[#0D6F73] bg-white px-3 py-1 rounded-full border border-slate-200">
+          Solid #0D6F73 · White text &amp; icons · Lighter teal active pill
+        </span>
+      </div>
+
+      <div class="rounded-3xl overflow-hidden border border-slate-200 shadow-lg bg-[#FAF9F6] flex min-h-[460px]">
+        <!-- Sidebar -->
+        <aside class="w-64 shrink-0 bg-[#0D6F73] text-white flex flex-col justify-between p-5">
+          <div class="space-y-6">
+            <div class="flex items-center gap-2.5 px-2">
+              <div class="size-8 rounded-xl bg-white/15 flex items-center justify-center font-black text-sm">A</div>
+              <span class="font-extrabold tracking-tight text-lg">Ausaguide</span>
+            </div>
+
+            <nav class="space-y-1.5 text-sm font-semibold">
+              <a href="#" class="flex items-center gap-3 px-3.5 py-2.5 rounded-2xl bg-[#168A8F] text-white shadow-sm">
+                <svg class="size-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+                <span>Dashboard</span>
+              </a>
+              <a href="#" class="flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-white/80 hover:bg-white/10 hover:text-white transition">
+                <svg class="size-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                <span>My Tours</span>
+              </a>
+              <a href="#" class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-white/80 hover:bg-white/10 hover:text-white transition">
+                <span class="flex items-center gap-3">
+                  <svg class="size-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                  <span>Chats</span>
+                </span>
+                <span class="text-[10px] font-bold bg-[#F4A261] text-slate-950 px-2 py-0.5 rounded-full">2</span>
+              </a>
+              <a href="#" class="flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-white/80 hover:bg-white/10 hover:text-white transition">
+                <svg class="size-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                <span>Feed &amp; Journal</span>
+              </a>
+              <a href="#" class="flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-white/80 hover:bg-white/10 hover:text-white transition">
+                <svg class="size-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                <span>Settings</span>
+              </a>
+            </nav>
+          </div>
+
+          <div class="pt-4 border-t border-white/15 flex items-center gap-3 px-2">
+            <div class="size-9 rounded-full bg-white/20 flex items-center justify-center font-bold text-xs">AM</div>
+            <div class="text-xs">
+              <p class="font-bold">Amina M.</p>
+              <p class="text-white/70">Traveler</p>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Main Cream Canvas -->
+        <main class="flex-1 p-7 space-y-6">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-xl font-black text-slate-900">Welcome back, Amina</h3>
+              <p class="text-xs text-slate-500">Wallet, Explore Tours mini-feed &amp; Wishlist</p>
+            </div>
+            <button class="rounded-full bg-[#F4A261] text-slate-950 text-xs font-bold px-4 py-2">Explore Tours</button>
+          </div>
+          <div class="grid grid-cols-3 gap-4">
+            <div class="rounded-3xl bg-white p-4 border border-[#0D6F73]/10 shadow-sm">
+              <p class="text-xs text-slate-500 font-semibold">Upcoming Trips</p>
+              <p class="text-2xl font-black text-slate-900 mt-1">2</p>
+            </div>
+            <div class="rounded-3xl bg-white p-4 border border-[#0D6F73]/10 shadow-sm">
+              <p class="text-xs text-slate-500 font-semibold">Completed Tours</p>
+              <p class="text-2xl font-black text-slate-900 mt-1">5</p>
+            </div>
+            <div class="rounded-3xl bg-white p-4 border border-[#0D6F73]/10 shadow-sm">
+              <p class="text-xs text-slate-500 font-semibold">Wallet / Spent</p>
+              <p class="text-2xl font-black text-[#0D6F73] mt-1">KSh 24,500</p>
+            </div>
+          </div>
+          <div class="rounded-3xl bg-white p-5 border border-[#0D6F73]/10 shadow-sm h-36 flex items-center justify-center text-xs text-slate-400">
+            Recent Bookings &amp; Saved Experiences Grid
+          </div>
+        </main>
+      </div>
+    </section>
+
+    <!-- OPTION 2: AIRBNB LIGHT SIDEBAR -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-bold text-slate-900">Option 2: The "Airbnb Light" Sidebar</h2>
+        <span class="text-xs font-semibold text-[#0D6F73] bg-white px-3 py-1 rounded-full border border-slate-200">
+          Clean white · Subtle border · Soft teal active pill
+        </span>
+      </div>
+
+      <div class="rounded-3xl overflow-hidden border border-slate-200 shadow-lg bg-[#FAF9F6] flex min-h-[460px]">
+        <!-- Sidebar -->
+        <aside class="w-64 shrink-0 bg-white border-r border-slate-200/80 flex flex-col justify-between p-5">
+          <div class="space-y-6">
+            <div class="flex items-center gap-2.5 px-2">
+              <div class="size-8 rounded-xl bg-[#0D6F73] text-white flex items-center justify-center font-black text-sm">A</div>
+              <span class="font-extrabold tracking-tight text-lg text-slate-900">Ausaguide</span>
+            </div>
+
+            <nav class="space-y-1.5 text-sm font-semibold">
+              <a href="#" class="flex items-center gap-3 px-3.5 py-2.5 rounded-2xl bg-[#0D6F73]/10 text-[#0D6F73]">
+                <svg class="size-4 shrink-0 text-[#0D6F73]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+                <span>Dashboard</span>
+              </a>
+              <a href="#" class="flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-slate-700 hover:bg-slate-100 transition">
+                <svg class="size-4 shrink-0 text-[#0D6F73]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                <span>My Tours</span>
+              </a>
+              <a href="#" class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-slate-700 hover:bg-slate-100 transition">
+                <span class="flex items-center gap-3">
+                  <svg class="size-4 shrink-0 text-[#0D6F73]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                  <span>Chats</span>
+                </span>
+                <span class="text-[10px] font-bold bg-[#0D6F73] text-white px-2 py-0.5 rounded-full">2</span>
+              </a>
+              <a href="#" class="flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-slate-700 hover:bg-slate-100 transition">
+                <svg class="size-4 shrink-0 text-[#0D6F73]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                <span>Feed &amp; Journal</span>
+              </a>
+              <a href="#" class="flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-slate-700 hover:bg-slate-100 transition">
+                <svg class="size-4 shrink-0 text-[#0D6F73]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                <span>Settings</span>
+              </a>
+            </nav>
+          </div>
+
+          <div class="pt-4 border-t border-slate-100 flex items-center gap-3 px-2">
+            <div class="size-9 rounded-full bg-[#0D6F73]/10 text-[#0D6F73] flex items-center justify-center font-bold text-xs">AM</div>
+            <div class="text-xs">
+              <p class="font-bold text-slate-900">Amina M.</p>
+              <p class="text-slate-500">Traveler</p>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Main Cream Canvas -->
+        <main class="flex-1 p-7 space-y-6">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-xl font-black text-slate-900">Welcome back, Amina</h3>
+              <p class="text-xs text-slate-500">Wallet, Explore Tours mini-feed &amp; Wishlist</p>
+            </div>
+            <button class="rounded-full bg-[#0D6F73] text-white text-xs font-bold px-4 py-2">Explore Tours</button>
+          </div>
+          <div class="grid grid-cols-3 gap-4">
+            <div class="rounded-3xl bg-white p-4 border border-[#0D6F73]/10 shadow-sm">
+              <p class="text-xs text-slate-500 font-semibold">Upcoming Trips</p>
+              <p class="text-2xl font-black text-slate-900 mt-1">2</p>
+            </div>
+            <div class="rounded-3xl bg-white p-4 border border-[#0D6F73]/10 shadow-sm">
+              <p class="text-xs text-slate-500 font-semibold">Completed Tours</p>
+              <p class="text-2xl font-black text-slate-900 mt-1">5</p>
+            </div>
+            <div class="rounded-3xl bg-white p-4 border border-[#0D6F73]/10 shadow-sm">
+              <p class="text-xs text-slate-500 font-semibold">Wallet / Spent</p>
+              <p class="text-2xl font-black text-[#0D6F73] mt-1">KSh 24,500</p>
+            </div>
+          </div>
+          <div class="rounded-3xl bg-white p-5 border border-[#0D6F73]/10 shadow-sm h-36 flex items-center justify-center text-xs text-slate-400">
+            Recent Bookings &amp; Saved Experiences Grid
+          </div>
+        </main>
+      </div>
+    </section>
+
+    <!-- OPTION 3: MINIMALIST RAIL SIDEBAR -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-bold text-slate-900">Option 3: The "Minimalist Rail" Sidebar</h2>
+        <span class="text-xs font-semibold text-[#0D6F73] bg-white px-3 py-1 rounded-full border border-slate-200">
+          Compact icon rail · Expands on hover · Maximum content space
+        </span>
+      </div>
+
+      <div class="rounded-3xl overflow-hidden border border-slate-200 shadow-lg bg-[#FAF9F6] flex min-h-[460px]">
+        <!-- Hover-Expandable Rail -->
+        <aside class="rail-sidebar shrink-0 bg-white border-r border-slate-200/80 flex flex-col justify-between p-4 overflow-hidden">
+          <div class="space-y-6">
+            <div class="flex items-center gap-3 px-1.5">
+              <div class="size-9 rounded-xl bg-[#0D6F73] text-white flex items-center justify-center font-black text-sm shrink-0">A</div>
+              <span class="rail-label font-extrabold tracking-tight text-lg text-slate-900">Ausaguide</span>
+            </div>
+
+            <nav class="space-y-2 text-sm font-semibold">
+              <a href="#" class="flex items-center gap-3.5 px-3 py-2.5 rounded-2xl bg-[#0D6F73] text-white">
+                <svg class="size-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+                <span class="rail-label">Dashboard</span>
+              </a>
+              <a href="#" class="flex items-center gap-3.5 px-3 py-2.5 rounded-2xl text-slate-600 hover:bg-[#0D6F73]/10 hover:text-[#0D6F73] transition">
+                <svg class="size-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                <span class="rail-label">My Tours</span>
+              </a>
+              <a href="#" class="flex items-center gap-3.5 px-3 py-2.5 rounded-2xl text-slate-600 hover:bg-[#0D6F73]/10 hover:text-[#0D6F73] transition">
+                <svg class="size-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                <span class="rail-label">Chats</span>
+              </a>
+              <a href="#" class="flex items-center gap-3.5 px-3 py-2.5 rounded-2xl text-slate-600 hover:bg-[#0D6F73]/10 hover:text-[#0D6F73] transition">
+                <svg class="size-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                <span class="rail-label">Feed &amp; Journal</span>
+              </a>
+              <a href="#" class="flex items-center gap-3.5 px-3 py-2.5 rounded-2xl text-slate-600 hover:bg-[#0D6F73]/10 hover:text-[#0D6F73] transition">
+                <svg class="size-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                <span class="rail-label">Settings</span>
+              </a>
+            </nav>
+          </div>
+
+          <div class="pt-4 border-t border-slate-100 flex items-center gap-3 px-1">
+            <div class="size-9 rounded-full bg-[#0D6F73]/10 text-[#0D6F73] flex items-center justify-center font-bold text-xs shrink-0">AM</div>
+            <div class="rail-label text-xs">
+              <p class="font-bold text-slate-900">Amina M.</p>
+              <p class="text-slate-500">Traveler</p>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Main Cream Canvas -->
+        <main class="flex-1 p-7 space-y-6">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-xl font-black text-slate-900">Welcome back, Amina</h3>
+              <p class="text-xs text-slate-500">Wallet, Explore Tours mini-feed &amp; Wishlist</p>
+            </div>
+            <button class="rounded-full bg-[#0D6F73] text-white text-xs font-bold px-4 py-2">Explore Tours</button>
+          </div>
+          <div class="grid grid-cols-3 gap-4">
+            <div class="rounded-3xl bg-white p-4 border border-[#0D6F73]/10 shadow-sm">
+              <p class="text-xs text-slate-500 font-semibold">Upcoming Trips</p>
+              <p class="text-2xl font-black text-slate-900 mt-1">2</p>
+            </div>
+            <div class="rounded-3xl bg-white p-4 border border-[#0D6F73]/10 shadow-sm">
+              <p class="text-xs text-slate-500 font-semibold">Completed Tours</p>
+              <p class="text-2xl font-black text-slate-900 mt-1">5</p>
+            </div>
+            <div class="rounded-3xl bg-white p-4 border border-[#0D6F73]/10 shadow-sm">
+              <p class="text-xs text-slate-500 font-semibold">Wallet / Spent</p>
+              <p class="text-2xl font-black text-[#0D6F73] mt-1">KSh 24,500</p>
+            </div>
+          </div>
+          <div class="rounded-3xl bg-white p-5 border border-[#0D6F73]/10 shadow-sm h-36 flex items-center justify-center text-xs text-slate-400">
+            Recent Bookings &amp; Saved Experiences Grid
+          </div>
+        </main>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

@@ -17,6 +17,7 @@ export interface DashboardNavItem {
 export interface DashboardShellProps {
   navItems: DashboardNavItem[]
   roleName: string
+  variant?: "default" | "rail"
   sidebarAction?: React.ReactNode
   children?: React.ReactNode
 }
@@ -43,25 +44,39 @@ function isNavItemActive(item: DashboardNavItem, pathname: string, search: strin
 export function DashboardShell({
   navItems,
   roleName,
+  variant = "default",
   sidebarAction,
   children,
 }: DashboardShellProps) {
   const location = useLocation()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const isRail = variant === "rail"
 
   return (
     <div className="min-h-svh bg-[#FAF9F6] text-slate-900">
       {/* ── Desktop Fixed Left Sidebar (md and up) ───────────────────── */}
-      <aside className="hidden md:flex md:fixed md:inset-y-0 md:left-0 md:z-40 md:w-64 md:flex-col border-r border-slate-200/80 bg-white">
+      <aside
+        className={cn(
+          "hidden md:flex md:fixed md:inset-y-0 md:left-0 md:z-40 md:flex-col border-r border-slate-200/80 bg-white",
+          isRail
+            ? "md:w-[76px] hover:md:w-64 transition-[width] duration-200 ease-out group/rail overflow-hidden shadow-sm hover:shadow-xl"
+            : "md:w-64"
+        )}
+      >
         {/* Brand Header */}
-        <div className="flex items-center justify-between px-5 py-5 border-b border-slate-100">
+        <div className={cn("flex items-center justify-between py-5 border-b border-slate-100", isRail ? "px-4" : "px-5")}>
           <Link to="/" className="flex items-center gap-2.5 min-w-0">
             <img
               src="/logo-primary.png"
               alt="Ausaguide Logo"
               className="h-9 w-auto rounded-lg object-contain shrink-0"
             />
-            <div className="min-w-0">
+            <div
+              className={cn(
+                "min-w-0",
+                isRail && "opacity-0 group-hover/rail:opacity-100 transition-opacity duration-150 whitespace-nowrap"
+              )}
+            >
               <span className="block text-base font-extrabold tracking-tight text-slate-900 truncate">
                 Ausaguide
               </span>
@@ -76,7 +91,7 @@ export function DashboardShell({
         {sidebarAction && <div className="px-4 pt-4">{sidebarAction}</div>}
 
         {/* Primary Navigation Links */}
-        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1" aria-label={`${roleName} navigation`}>
+        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1.5" aria-label={`${roleName} navigation`}>
           {navItems.map((item) => {
             const Icon = item.icon
             const active = isNavItemActive(item, location.pathname, location.search)
@@ -85,14 +100,36 @@ export function DashboardShell({
                 key={item.to}
                 to={item.to}
                 className={cn(
-                  "flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-semibold transition-all",
-                  active
+                  "flex items-center gap-3.5 px-3.5 py-2.5 rounded-2xl text-sm font-semibold transition-all",
+                  isRail
+                    ? active
+                      ? "bg-[#0D6F73] text-white shadow-sm"
+                      : "text-slate-600 hover:bg-[#0D6F73]/10 hover:text-[#0D6F73]"
+                    : active
                     ? "bg-[#0D6F73]/10 text-[#0D6F73]"
                     : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900"
                 )}
               >
-                <Icon className={cn("size-4 shrink-0", active ? "text-[#0D6F73]" : "text-slate-400")} />
-                <span className="truncate">{item.label}</span>
+                <Icon
+                  className={cn(
+                    "size-5 shrink-0",
+                    isRail
+                      ? active
+                        ? "text-white"
+                        : "text-slate-500"
+                      : active
+                      ? "text-[#0D6F73]"
+                      : "text-slate-400"
+                  )}
+                />
+                <span
+                  className={cn(
+                    "truncate",
+                    isRail && "opacity-0 group-hover/rail:opacity-100 transition-opacity duration-150 whitespace-nowrap"
+                  )}
+                >
+                  {item.label}
+                </span>
               </Link>
             )
           })}
@@ -103,9 +140,12 @@ export function DashboardShell({
           <NotificationBell />
           <Link
             to="/logout"
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+            className={cn(
+              "inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors",
+              isRail && "opacity-0 group-hover/rail:opacity-100 transition-opacity duration-150 whitespace-nowrap"
+            )}
           >
-            <LogOut className="size-3.5" />
+            <LogOut className="size-3.5 shrink-0" />
             <span>Log out</span>
           </Link>
         </div>
@@ -178,7 +218,7 @@ export function DashboardShell({
       )}
 
       {/* ── Main Content Area ─────────────────────────────────────────── */}
-      <div className="md:pl-64 min-h-svh flex flex-col">
+      <div className={cn("min-h-svh flex flex-col", isRail ? "md:pl-[76px]" : "md:pl-64")}>
         <main className="flex-1 p-4 sm:p-6 lg:p-8 pb-24 md:pb-8">
           <div className="max-w-7xl mx-auto">
             {children ?? <Outlet />}

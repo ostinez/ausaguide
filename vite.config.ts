@@ -41,7 +41,6 @@ export default defineConfig({
           if (id.includes("recharts") || id.includes("d3-") || id.includes("victory-vendor")) {
             return "vendor-recharts"
           }
-          if (id.includes("@sentry")) return "vendor-sentry"
           if (id.includes("posthog-js")) return "vendor-posthog"
           if (id.includes("gsap")) return "vendor-gsap"
           if (id.includes("lucide-react")) return "vendor-icons"
