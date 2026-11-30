@@ -13,6 +13,8 @@ import {
   ShieldCheck,
   Users,
   Settings,
+  LogIn,
+  UserPlus,
 } from "lucide-react"
 import { useUser } from "@/hooks/useUser"
 import { supabase } from "@/lib/supabase"
@@ -88,21 +90,29 @@ export function MobileNav() {
   ]
 
   // 3. Traveler Navigation: Home, Explore, Bookings, Messages, Profile
-  const profilePath = user ? "/settings" : "/auth"
   const travelerNavItems = [
     { icon: Home, label: "Home", path: "/" },
     { icon: Compass, label: "Explore", path: "/explore" },
     { icon: Calendar, label: "Bookings", path: "/dashboard" },
     { icon: MessageSquare, label: "Messages", path: "/messages" },
-    { icon: User, label: "Profile", path: profilePath },
+    { icon: User, label: "Profile", path: "/settings" },
   ]
 
-  const navItems =
-    role === "host"
-      ? hostNavItems
-      : role === "admin"
-      ? adminNavItems
-      : travelerNavItems
+  // 4. Visitor Navigation (not logged in): Home, Explore, Log In, Sign Up
+  const visitorNavItems = [
+    { icon: Home, label: "Home", path: "/" },
+    { icon: Compass, label: "Explore", path: "/explore" },
+    { icon: LogIn, label: "Log In", path: "/auth?tab=signin" },
+    { icon: UserPlus, label: "Sign Up", path: "/auth?tab=signup" },
+  ]
+
+  const navItems = !user
+    ? visitorNavItems
+    : role === "host"
+    ? hostNavItems
+    : role === "admin"
+    ? adminNavItems
+    : travelerNavItems
 
   return (
     <nav

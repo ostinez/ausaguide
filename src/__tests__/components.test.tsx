@@ -34,7 +34,7 @@ vi.mock("gsap", () => {
 
 describe("Custom UI Components Unit Tests", () => {
  describe("StaggeredMenu", () => {
- it("renders hamburger button", () => {
+ it("renders Log In and Sign Up links for visitors", () => {
  const items = [{ label: "Home", href: "/" }]
  render(
  <BrowserRouter>
@@ -42,23 +42,9 @@ describe("Custom UI Components Unit Tests", () => {
  </BrowserRouter>
  )
 
- // Hamburger button should be in document
- const button = screen.getByRole("button", { name: /open menu/i })
- expect(button).toBeInTheDocument()
- })
-
- it("toggles class when button is clicked", () => {
- const items = [{ label: "Home", href: "/" }]
- render(
- <BrowserRouter>
- <StaggeredMenu items={items} />
- </BrowserRouter>
- )
-
- const button = screen.getByRole("button", { name: /open menu/i })
- fireEvent.click(button)
- // GSAP animate calls trigger, confirming it attempted to open
- expect(button).toHaveAttribute("aria-expanded", "true")
+ expect(screen.getByRole("link", { name: /log in/i })).toHaveAttribute("href", "/auth?tab=signin")
+ expect(screen.getByRole("link", { name: /sign up/i })).toHaveAttribute("href", "/auth?tab=signup")
+ expect(screen.queryByRole("button", { name: /open menu/i })).not.toBeInTheDocument()
  })
  })
 

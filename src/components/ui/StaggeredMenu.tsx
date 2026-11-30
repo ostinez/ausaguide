@@ -1,6 +1,6 @@
 import React, { useCallback, useLayoutEffect, useRef, useState, useEffect } from "react"
 import { useNavigate, useLocation, Link } from "react-router-dom"
-import { Compass, ArrowRight } from "lucide-react"
+import { Compass, ArrowRight, User } from "lucide-react"
 import { gsap } from "gsap"
 import NotificationBell from "./NotificationBell"
 import "./StaggeredMenu.css"
@@ -52,7 +52,6 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
  changeMenuColorOnOpen = true,
  isFixed = true,
  closeOnClickAway = true,
- onMenuOpen,
  onMenuClose,
  onItemClick,
 }) => {
@@ -68,8 +67,6 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
  const plusVRef = useRef<HTMLSpanElement | null>(null)
  const iconRef = useRef<HTMLSpanElement | null>(null)
  const textInnerRef = useRef<HTMLSpanElement | null>(null)
- const textWrapRef = useRef<HTMLSpanElement | null>(null)
- const [textLines, setTextLines] = useState<string[]>(["Menu", "Close"])
 
  const openTlRef = useRef<gsap.core.Timeline | null>(null)
  const closeTweenRef = useRef<gsap.core.Tween | null>(null)
@@ -107,130 +104,6 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
  return () => ctx.revert()
  }, [menuButtonColor, position])
 
- const buildOpenTimeline = useCallback(() => {
- const panel = panelRef.current
- const layers = preLayerElsRef.current
- if (!panel) return null
-
- openTlRef.current?.kill()
- if (closeTweenRef.current) {
- closeTweenRef.current.kill()
- closeTweenRef.current = null
- }
- itemEntranceTweenRef.current?.kill()
-
- const itemEls = Array.from(panel.querySelectorAll(".sm-panel-itemLabel"))
- const numberEls = Array.from(panel.querySelectorAll(".sm-panel-list[data-numbering] .sm-panel-item"))
- const socialTitle = panel.querySelector(".sm-socials-title")
- const socialLinks = Array.from(panel.querySelectorAll(".sm-socials-link"))
-
- const layerStates = layers.map((el) => ({ el, start: Number(gsap.getProperty(el, "xPercent")) }))
- const panelStart = Number(gsap.getProperty(panel, "xPercent"))
-
- if (itemEls.length) {
- gsap.set(itemEls, { yPercent: 140, rotate: 10 })
- }
- if (numberEls.length) {
- gsap.set(numberEls, { "--sm-num-opacity": 0 } as any)
- }
- if (socialTitle) {
- gsap.set(socialTitle, { opacity: 0 })
- }
- if (socialLinks.length) {
- gsap.set(socialLinks, { y: 25, opacity: 0 })
- }
-
- const tl = gsap.timeline({ paused: true })
-
- layerStates.forEach((ls, i) => {
- tl.fromTo(ls.el, { xPercent: ls.start }, { xPercent: 0, duration: 0.5, ease: "power4.out" }, i * 0.07)
- })
- const lastTime = layerStates.length ? (layerStates.length - 1) * 0.07 : 0
- const panelInsertTime = lastTime + (layerStates.length ? 0.08 : 0)
- const panelDuration = 0.65
- tl.fromTo(
- panel,
- { xPercent: panelStart },
- { xPercent: 0, duration: panelDuration, ease: "power4.out" },
- panelInsertTime
- )
-
- if (itemEls.length) {
- const itemsStartRatio = 0.15
- const itemsStart = panelInsertTime + panelDuration * itemsStartRatio
- tl.to(
- itemEls,
- {
- yPercent: 0,
- rotate: 0,
- duration: 1,
- ease: "power4.out",
- stagger: { each: 0.1, from: "start" } as any,
- },
- itemsStart
- )
- if (numberEls.length) {
- tl.to(
- numberEls,
- {
- duration: 0.6,
- ease: "power2.out",
- "--sm-num-opacity": 1,
- stagger: { each: 0.08, from: "start" } as any,
- } as any,
- itemsStart + 0.1
- )
- }
- }
-
- if (socialTitle || socialLinks.length) {
- const socialsStart = panelInsertTime + panelDuration * 0.4
- if (socialTitle) {
- tl.to(
- socialTitle,
- {
- opacity: 1,
- duration: 0.5,
- ease: "power2.out",
- },
- socialsStart
- )
- }
- if (socialLinks.length) {
- tl.to(
- socialLinks,
- {
- y: 0,
- opacity: 1,
- duration: 0.55,
- ease: "power3.out",
- stagger: { each: 0.08, from: "start" } as any,
- onComplete: () => {
- gsap.set(socialLinks, { clearProps: "opacity" })
- },
- },
- socialsStart + 0.04
- )
- }
- }
-
- openTlRef.current = tl
- return tl
- }, [])
-
- const playOpen = useCallback(() => {
- if (busyRef.current) return
- busyRef.current = true
- const tl = buildOpenTimeline()
- if (tl) {
- tl.eventCallback("onComplete", () => {
- busyRef.current = false
- })
- tl.play(0)
- } else {
- busyRef.current = false
- }
- }, [buildOpenTimeline])
 
  const playClose = useCallback(() => {
  openTlRef.current?.kill()
@@ -325,7 +198,6 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
  }
  if (last !== targetLabel) seq.push(targetLabel)
  seq.push(targetLabel)
- setTextLines(seq)
 
  gsap.set(inner, { yPercent: 0 })
  const lineCount = seq.length
@@ -336,22 +208,6 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
  ease: "power4.out",
  })
  }, [])
-
- const toggleMenu = useCallback(() => {
- const target = !openRef.current
- openRef.current = target
- setOpen(target)
- if (target) {
- onMenuOpen?.()
- playOpen()
- } else {
- onMenuClose?.()
- playClose()
- }
- animateIcon(target)
- animateColor(target)
- animateText(target)
- }, [playOpen, playClose, animateIcon, animateColor, animateText, onMenuOpen, onMenuClose])
 
  const closeMenu = useCallback(() => {
  if (openRef.current) {
@@ -448,33 +304,33 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
       )}
 
       {userId && location.pathname !== "/host/signup" && (
-        <div className="relative z-50">
+        <div className="relative z-50 flex items-center gap-2">
           <NotificationBell />
+          <Link
+            to={localStorage.getItem("user_role") === "host" ? "/host/dashboard" : "/dashboard"}
+            aria-label="My Profile"
+            className="flex size-9 items-center justify-center rounded-full border border-[#0D6F73]/30 bg-white/90 text-[#0D6F73] hover:bg-[#0D6F73] hover:text-white transition-colors shadow-xs"
+          >
+            <User className="size-4" />
+          </Link>
         </div>
       )}
-      <button
-        ref={toggleBtnRef}
-        className="sm-toggle"
-        aria-label={open ? "Close menu" : "Open menu"}
-        aria-expanded={open}
-        aria-controls="staggered-menu-panel"
-        onClick={toggleMenu}
-        type="button"
-      >
-        <span ref={textWrapRef} className="sm-toggle-textWrap" aria-hidden="true">
-          <span ref={textInnerRef} className="sm-toggle-textInner">
-            {textLines.map((l, i) => (
-              <span className="sm-toggle-line" key={i}>
-                {l}
-              </span>
-            ))}
-          </span>
-        </span>
-        <span ref={iconRef} className="sm-icon" aria-hidden="true">
-          <span ref={plusHRef} className="sm-icon-line" />
-          <span ref={plusVRef} className="sm-icon-line sm-icon-line-v" />
-        </span>
-      </button>
+      {!userId && (
+        <div className="flex items-center gap-2 sm:gap-2.5">
+          <Link
+            to="/auth?tab=signin"
+            className="inline-flex items-center justify-center rounded-full border border-[#0D6F73] bg-white/95 px-4 py-1.5 text-xs sm:text-sm font-bold text-[#0D6F73] hover:bg-[#0D6F73]/10 transition-colors"
+          >
+            Log In
+          </Link>
+          <Link
+            to="/auth?tab=signup"
+            className="inline-flex items-center justify-center rounded-full bg-[#F4A261] hover:bg-[#e5924f] px-4 py-1.5 text-xs sm:text-sm font-bold text-white shadow-xs transition-colors"
+          >
+            Sign Up
+          </Link>
+        </div>
+      )}
     </div>
   </header>
 
