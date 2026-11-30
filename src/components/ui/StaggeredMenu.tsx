@@ -1,397 +1,164 @@
-import React, { useCallback, useLayoutEffect, useRef, useState, useEffect } from "react"
+import React from "react"
 import { useNavigate, useLocation, Link } from "react-router-dom"
-import { Compass, ArrowRight, User } from "lucide-react"
-import { gsap } from "gsap"
+import { Compass, ArrowRight, User, Search } from "lucide-react"
 import NotificationBell from "./NotificationBell"
 import "./StaggeredMenu.css"
 
 export interface MenuItem {
- label: string
- ariaLabel?: string
- link?: string
- onClick?: (e?: React.MouseEvent) => void
+  label: string
+  ariaLabel?: string
+  link?: string
+  onClick?: (e?: React.MouseEvent) => void
 }
 
 export interface SocialItem {
- label: string
- link: string
+  label: string
+  link: string
 }
 
 export interface StaggeredMenuProps {
- position?: "left" | "right"
- colors?: string[]
- items?: MenuItem[]
- socialItems?: SocialItem[]
- displaySocials?: boolean
- displayItemNumbering?: boolean
- className?: string
- logoUrl?: string
- menuButtonColor?: string
- openMenuButtonColor?: string
- accentColor?: string
- changeMenuColorOnOpen?: boolean
- isFixed?: boolean
- closeOnClickAway?: boolean
- onMenuOpen?: () => void
- onMenuClose?: () => void
- onItemClick?: (item: MenuItem) => void
+  position?: "left" | "right"
+  colors?: string[]
+  items?: MenuItem[]
+  socialItems?: SocialItem[]
+  displaySocials?: boolean
+  displayItemNumbering?: boolean
+  className?: string
+  logoUrl?: string
+  menuButtonColor?: string
+  openMenuButtonColor?: string
+  accentColor?: string
+  changeMenuColorOnOpen?: boolean
+  isFixed?: boolean
+  closeOnClickAway?: boolean
+  onMenuOpen?: () => void
+  onMenuClose?: () => void
+  onItemClick?: (item: MenuItem) => void
 }
 
 export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
- position = "right",
- colors = ["var(--background)", "var(--popover)"],
- items = [],
- socialItems = [],
- displaySocials = true,
- displayItemNumbering = true,
- className,
- logoUrl = "",
- menuButtonColor = "var(--foreground)",
- openMenuButtonColor = "var(--primary)",
- accentColor = "var(--primary)",
- changeMenuColorOnOpen = true,
- isFixed = true,
- closeOnClickAway = true,
- onMenuClose,
- onItemClick,
+  position = "right",
+  className,
+  logoUrl = "",
+  accentColor = "var(--primary)",
+  isFixed = true,
 }) => {
- const navigate = useNavigate()
- const location = useLocation()
- const [open, setOpen] = useState(false)
- const userId = localStorage.getItem("user_id")
- const openRef = useRef(false)
- const panelRef = useRef<HTMLElement | null>(null)
- const preLayersRef = useRef<HTMLDivElement | null>(null)
- const preLayerElsRef = useRef<HTMLDivElement[]>([])
- const plusHRef = useRef<HTMLSpanElement | null>(null)
- const plusVRef = useRef<HTMLSpanElement | null>(null)
- const iconRef = useRef<HTMLSpanElement | null>(null)
- const textInnerRef = useRef<HTMLSpanElement | null>(null)
+  const navigate = useNavigate()
+  const location = useLocation()
+  const userId = typeof window !== "undefined" ? localStorage.getItem("user_id") : null
 
- const openTlRef = useRef<gsap.core.Timeline | null>(null)
- const closeTweenRef = useRef<gsap.core.Tween | null>(null)
- const spinTweenRef = useRef<gsap.core.Tween | null>(null)
- const textCycleAnimRef = useRef<gsap.core.Tween | null>(null)
- const colorTweenRef = useRef<gsap.core.Tween | null>(null)
- const toggleBtnRef = useRef<HTMLButtonElement | null>(null)
- const busyRef = useRef(false)
- const itemEntranceTweenRef = useRef<gsap.core.Tween | null>(null)
-
- useLayoutEffect(() => {
- const ctx = gsap.context(() => {
- const panel = panelRef.current
- const preContainer = preLayersRef.current
- const plusH = plusHRef.current
- const plusV = plusVRef.current
- const icon = iconRef.current
- const textInner = textInnerRef.current
- if (!panel || !plusH || !plusV || !icon || !textInner) return
-
- let preLayers: HTMLDivElement[] = []
- if (preContainer) {
- preLayers = Array.from(preContainer.querySelectorAll(".sm-prelayer"))
- }
- preLayerElsRef.current = preLayers
-
- const offscreen = position === "left" ? -100 : 100
- gsap.set([panel, ...preLayers], { xPercent: offscreen })
- gsap.set(plusH, { transformOrigin: "50% 50%", rotate: 0 })
- gsap.set(plusV, { transformOrigin: "50% 50%", rotate: 90 })
- gsap.set(icon, { rotate: 0, transformOrigin: "50% 50%" })
- gsap.set(textInner, { yPercent: 0 })
- if (toggleBtnRef.current) gsap.set(toggleBtnRef.current, { color: menuButtonColor })
- })
- return () => ctx.revert()
- }, [menuButtonColor, position])
-
-
- const playClose = useCallback(() => {
- openTlRef.current?.kill()
- openTlRef.current = null
- itemEntranceTweenRef.current?.kill()
-
- const panel = panelRef.current
- const layers = preLayerElsRef.current
- if (!panel) return
-
- const all = [...layers, panel]
- closeTweenRef.current?.kill()
- const offscreen = position === "left" ? -100 : 100
- closeTweenRef.current = gsap.to(all, {
- xPercent: offscreen,
- duration: 0.32,
- ease: "power3.in",
- overwrite: "auto",
- onComplete: () => {
- const itemEls = Array.from(panel.querySelectorAll(".sm-panel-itemLabel"))
- if (itemEls.length) {
- gsap.set(itemEls, { yPercent: 140, rotate: 10 })
- }
- const numberEls = Array.from(panel.querySelectorAll(".sm-panel-list[data-numbering] .sm-panel-item"))
- if (numberEls.length) {
- gsap.set(numberEls, { "--sm-num-opacity": 0 } as any)
- }
- const socialTitle = panel.querySelector(".sm-socials-title")
- const socialLinks = Array.from(panel.querySelectorAll(".sm-socials-link"))
- if (socialTitle) gsap.set(socialTitle, { opacity: 0 })
- if (socialLinks.length) gsap.set(socialLinks, { y: 25, opacity: 0 })
- busyRef.current = false
- },
- })
- }, [position])
-
- const animateIcon = useCallback((opening: boolean) => {
- const icon = iconRef.current
- if (!icon) return
- spinTweenRef.current?.kill()
- if (opening) {
- spinTweenRef.current = gsap.to(icon, { rotate: 225, duration: 0.8, ease: "power4.out", overwrite: "auto" })
- } else {
- spinTweenRef.current = gsap.to(icon, { rotate: 0, duration: 0.35, ease: "power3.inOut", overwrite: "auto" })
- }
- }, [])
-
- const animateColor = useCallback(
- (opening: boolean) => {
- const btn = toggleBtnRef.current
- if (!btn) return
- colorTweenRef.current?.kill()
- if (changeMenuColorOnOpen) {
- const targetColor = opening ? openMenuButtonColor : menuButtonColor
- colorTweenRef.current = gsap.to(btn, {
- color: targetColor,
- delay: 0.18,
- duration: 0.3,
- ease: "power2.out",
- })
- } else {
- gsap.set(btn, { color: menuButtonColor })
- }
- },
- [openMenuButtonColor, menuButtonColor, changeMenuColorOnOpen]
- )
-
- useEffect(() => {
- if (toggleBtnRef.current) {
- if (changeMenuColorOnOpen) {
- const targetColor = openRef.current ? openMenuButtonColor : menuButtonColor
- gsap.set(toggleBtnRef.current, { color: targetColor })
- } else {
- gsap.set(toggleBtnRef.current, { color: menuButtonColor })
- }
- }
- }, [changeMenuColorOnOpen, menuButtonColor, openMenuButtonColor])
-
- const animateText = useCallback((opening: boolean) => {
- const inner = textInnerRef.current
- if (!inner) return
- textCycleAnimRef.current?.kill()
-
- const currentLabel = opening ? "Menu" : "Close"
- const targetLabel = opening ? "Close" : "Menu"
- const cycles = 3
- const seq = [currentLabel]
- let last = currentLabel
- for (let i = 0; i < cycles; i++) {
- last = last === "Menu" ? "Close" : "Menu"
- seq.push(last)
- }
- if (last !== targetLabel) seq.push(targetLabel)
- seq.push(targetLabel)
-
- gsap.set(inner, { yPercent: 0 })
- const lineCount = seq.length
- const finalShift = ((lineCount - 1) / lineCount) * 100
- textCycleAnimRef.current = gsap.to(inner, {
- yPercent: -finalShift,
- duration: 0.5 + lineCount * 0.07,
- ease: "power4.out",
- })
- }, [])
-
- const closeMenu = useCallback(() => {
- if (openRef.current) {
- openRef.current = false
- setOpen(false)
- onMenuClose?.()
- playClose()
- animateIcon(false)
- animateColor(false)
- animateText(false)
- }
- }, [playClose, animateIcon, animateColor, animateText, onMenuClose])
-
- useEffect(() => {
- if (!closeOnClickAway || !open) return
-
- const handleClickOutside = (event: MouseEvent) => {
- const target = event.target as Node
- if (
- panelRef.current &&
- !panelRef.current.contains(target) &&
- toggleBtnRef.current &&
- !toggleBtnRef.current.contains(target)
- ) {
- closeMenu()
- }
- }
-
- document.addEventListener("mousedown", handleClickOutside)
- return () => {
- document.removeEventListener("mousedown", handleClickOutside)
- }
- }, [closeOnClickAway, open, closeMenu])
-
- return (
- <div
- className={(className ? className + " " : "") + "staggered-menu-wrapper" + (isFixed ? " fixed-wrapper" : "")}
- style={accentColor ? ({ "--sm-accent": accentColor } as any) : undefined}
- data-position={position}
- data-open={open || undefined}
- >
- <div ref={preLayersRef} className="sm-prelayers" aria-hidden="true">
- {(() => {
- const raw = colors && colors.length ? colors.slice(0, 4) : ["var(--background)", "var(--popover)"]
- let arr = [...raw]
- if (arr.length >= 3) {
- const mid = Math.floor(arr.length / 2)
- arr.splice(mid, 1)
- }
- return arr.map((c, i) => <div key={i} className="sm-prelayer" style={{ background: c }} />)
- })()}
- </div>
-  <header className="staggered-menu-header flex items-center justify-between gap-2 sm:gap-4" aria-label="Main navigation header">
-    {!(location.pathname.startsWith("/dashboard") ||
-      location.pathname.startsWith("/admin") ||
-      location.pathname.startsWith("/host/") ||
-      location.pathname.startsWith("/settings")) && logoUrl && (
-      <div className="sm-logo shrink-0 flex items-center gap-2" aria-label="Logo" onClick={() => navigate("/")} style={{ cursor: "pointer" }}>
-        <img
-          src={logoUrl}
-          alt="Ausaguide Logo"
-          className="sm-logo-img h-9 sm:h-10 w-auto rounded-lg block object-contain transition-all duration-300 hover:drop-shadow-[0_0_8px_rgba(49,121,120,0.6)]"
-          draggable={false}
-        />
-        <span className="text-base sm:text-lg font-bold text-white tracking-tight hidden sm:inline-block font-headline">Ausaguide</span>
-      </div>
-    )}
-
-    {/* Integrated Early Access Notification Badge / Waitlist Link */}
-    {location.pathname !== "/waitlist" && (
-      <Link
-        to="/waitlist"
-        className="sm-nav-early-access group inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full text-xs font-semibold transition-all duration-300"
+  return (
+    <div
+      className={(className ? className + " " : "") + "staggered-menu-wrapper" + (isFixed ? " fixed-wrapper" : "")}
+      style={accentColor ? ({ "--sm-accent": accentColor } as React.CSSProperties) : undefined}
+      data-position={position}
+    >
+      <header
+        className="staggered-menu-header flex items-center justify-between gap-2 sm:gap-4"
+        aria-label="Main navigation header"
       >
-        <Compass className="size-3.5 text-[#317978] group-hover:scale-110 transition-transform shrink-0" />
-        <span className="hidden md:inline font-medium">Early Access — We're testing with real users.</span>
-        <span className="inline md:hidden font-bold">Early Access</span>
-        <span className="hidden sm:inline font-bold underline decoration-[#317978] decoration-2 underline-offset-2 group-hover:text-white">
-          Join waitlist
-        </span>
-        <ArrowRight className="size-3 text-[#599D9C] group-hover:translate-x-0.5 transition-transform shrink-0" />
-      </Link>
-    )}
+        {!(
+          location.pathname.startsWith("/dashboard") ||
+          location.pathname.startsWith("/admin") ||
+          location.pathname.startsWith("/host/") ||
+          location.pathname.startsWith("/settings")
+        ) &&
+          logoUrl && (
+            <div
+              className="sm-logo shrink-0 flex items-center gap-2"
+              aria-label="Logo"
+              onClick={() => navigate("/")}
+              style={{ cursor: "pointer" }}
+            >
+              <img
+                src={logoUrl}
+                alt="Ausaguide Logo"
+                className="sm-logo-img h-9 sm:h-10 w-auto rounded-lg block object-contain transition-all duration-300 hover:drop-shadow-[0_0_8px_rgba(49,121,120,0.6)]"
+                draggable={false}
+              />
+              <span className="text-base sm:text-lg font-bold text-white tracking-tight hidden sm:inline-block font-headline">
+                Ausaguide
+              </span>
+            </div>
+          )}
 
-    <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-      {location.pathname !== "/tours" && (
-        <Link
-          to="/tours"
-          className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
+        {/* Desktop Search Bar */}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            const input = (e.currentTarget.elements.namedItem("q") as HTMLInputElement | null)?.value?.trim()
+            navigate(input ? `/explore?q=${encodeURIComponent(input)}` : "/explore")
+          }}
+          className="hidden md:flex items-center flex-1 max-w-sm mx-2"
         >
-          <Compass className="size-3.5 text-primary" />
-          <span>Explore Tours</span>
-        </Link>
-      )}
+          <div className="relative w-full flex items-center">
+            <Search className="size-3.5 text-muted-foreground absolute left-3 pointer-events-none" />
+            <input
+              name="q"
+              type="text"
+              placeholder="Search Kenya tours & hosts..."
+              className="w-full rounded-full border border-border/80 bg-background/80 pl-8 pr-3 py-1.5 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-[#0D6F73]"
+            />
+          </div>
+        </form>
 
-      {userId && location.pathname !== "/host/signup" && (
-        <div className="relative z-50 flex items-center gap-2">
-          <NotificationBell />
+        {/* Integrated Early Access Notification Badge / Waitlist Link */}
+        {location.pathname !== "/waitlist" && (
           <Link
-            to={localStorage.getItem("user_role") === "host" ? "/host/dashboard" : "/dashboard"}
-            aria-label="My Profile"
-            className="flex size-9 items-center justify-center rounded-full border border-[#0D6F73]/30 bg-white/90 text-[#0D6F73] hover:bg-[#0D6F73] hover:text-white transition-colors shadow-xs"
+            to="/waitlist"
+            className="sm-nav-early-access group inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full text-xs font-semibold transition-all duration-300 shrink-0"
           >
-            <User className="size-4" />
+            <Compass className="size-3.5 text-[#317978] group-hover:scale-110 transition-transform shrink-0" />
+            <span className="hidden lg:inline font-medium">Early Access — Join waitlist</span>
+            <span className="inline lg:hidden font-bold">Early Access</span>
+            <ArrowRight className="size-3 text-[#599D9C] group-hover:translate-x-0.5 transition-transform shrink-0" />
           </Link>
+        )}
+
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          {location.pathname !== "/explore" && (
+            <Link
+              to="/explore"
+              className="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <Compass className="size-3.5 text-primary" />
+              <span>Explore</span>
+            </Link>
+          )}
+
+          {userId && location.pathname !== "/host/signup" && (
+            <div className="relative z-50 flex items-center gap-2">
+              <NotificationBell />
+              <Link
+                to={localStorage.getItem("user_role") === "host" ? "/host/dashboard" : "/dashboard"}
+                aria-label="My Profile"
+                className="flex size-9 items-center justify-center rounded-full border border-[#0D6F73]/30 bg-white/90 text-[#0D6F73] hover:bg-[#0D6F73] hover:text-white transition-colors shadow-xs"
+              >
+                <User className="size-4" />
+              </Link>
+            </div>
+          )}
+
+          {!userId && (
+            <div className="flex items-center gap-2 sm:gap-2.5">
+              <Link
+                to="/auth?tab=signin"
+                className="inline-flex items-center justify-center rounded-full border border-[#0D6F73] bg-white/95 px-4 py-1.5 text-xs sm:text-sm font-bold text-[#0D6F73] hover:bg-[#0D6F73]/10 transition-colors"
+              >
+                Log In
+              </Link>
+              <Link
+                to="/auth?tab=signup"
+                className="inline-flex items-center justify-center rounded-full bg-[#F4A261] hover:bg-[#e5924f] px-4 py-1.5 text-xs sm:text-sm font-bold text-white shadow-xs transition-colors"
+              >
+                Sign Up
+              </Link>
+            </div>
+          )}
         </div>
-      )}
-      {!userId && (
-        <div className="flex items-center gap-2 sm:gap-2.5">
-          <Link
-            to="/auth?tab=signin"
-            className="inline-flex items-center justify-center rounded-full border border-[#0D6F73] bg-white/95 px-4 py-1.5 text-xs sm:text-sm font-bold text-[#0D6F73] hover:bg-[#0D6F73]/10 transition-colors"
-          >
-            Log In
-          </Link>
-          <Link
-            to="/auth?tab=signup"
-            className="inline-flex items-center justify-center rounded-full bg-[#F4A261] hover:bg-[#e5924f] px-4 py-1.5 text-xs sm:text-sm font-bold text-white shadow-xs transition-colors"
-          >
-            Sign Up
-          </Link>
-        </div>
-      )}
+      </header>
     </div>
-  </header>
-
- <aside id="staggered-menu-panel" ref={panelRef} className="staggered-menu-panel" aria-hidden={!open}>
- <div className="sm-panel-inner">
- <ul className="sm-panel-list" role="list" data-numbering={displayItemNumbering || undefined}>
- {items && items.length ? (
- items.map((it, idx) => (
- <li className="sm-panel-itemWrap" key={it.label + idx}>
- <button
- className="sm-panel-item text-left font-black tracking-tight"
- aria-label={it.ariaLabel}
- data-index={idx + 1}
- onClick={(e) => {
- if (it.onClick) {
- it.onClick(e)
- } else if (it.link) {
- navigate(it.link)
- }
- if (onItemClick) onItemClick(it)
- closeMenu()
- }}
- >
- <span className="sm-panel-itemLabel">{it.label}</span>
- </button>
- </li>
- ))
- ) : (
- <li className="sm-panel-itemWrap" aria-hidden="true">
- <span className="sm-panel-item">
- <span className="sm-panel-itemLabel">No items</span>
- </span>
- </li>
- )}
- </ul>
-
- {displaySocials && socialItems && socialItems.length > 0 && (
- <div className="sm-socials flex flex-col gap-6">
- <div className="sm-socials-group">
- <h4 className="sm-socials-title text-teal font-bold mb-3">Follow Us</h4>
- <ul className="sm-socials-list" role="list">
- {socialItems.map((soc, idx) => (
- <li key={soc.label + idx}>
- <a
- href={soc.link}
- target="_blank"
- rel="noopener noreferrer"
- className="sm-socials-link text-muted-foreground hover:text-primary font-semibold text-lg"
- >
- {soc.label}
- </a>
- </li>
- ))}
- </ul>
- </div>
- </div>
- )}
- </div>
- </aside>
- </div>
- )
+  )
 }
 
 export default StaggeredMenu

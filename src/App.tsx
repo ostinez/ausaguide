@@ -3,6 +3,8 @@ import { Routes, Route, useLocation, Navigate } from "react-router-dom"
 import { Analytics } from "@vercel/analytics/react"
 import { SpeedInsights } from "@vercel/speed-insights/react"
 import { Layout } from "@/components/layout/layout"
+import { HostLayout } from "@/components/layout/HostLayout"
+import { TravelerLayout } from "@/components/layout/TravelerLayout"
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute"
 import { trackEvent } from "@/lib/posthog"
 import { CookieBanner } from "@/components/layout/CookieBanner"
@@ -131,33 +133,6 @@ export default function App() {
             <Route path="/admin/*" element={<Navigate to="/admin2" replace />} />
             <Route path="/notifications" element={<NotificationsPage />} />
 
-            {/* Host routes */}
-            <Route element={<ProtectedRoute allowedRoles={["host", "admin"]} />}>
-              <Route path="/host-dashboard" element={<HostDashboardPage />} />
-              <Route path="/host/dashboard" element={<HostDashboardPage />} />
-              <Route path="/host/bookings" element={<Navigate to="/host-dashboard?tab=bookings" replace />} />
-              <Route path="/host/tours" element={<Navigate to="/host-dashboard?tab=tours" replace />} />
-              <Route path="/host/earnings" element={<HostEarningsDashboard />} />
-              <Route path="/dashboard/earnings" element={<HostEarningsDashboard />} />
-              <Route path="/host/tours/new" element={<NewTourPage />} />
-              <Route path="/create-tour" element={<NewTourPage />} />
-              <Route path="/host/tours/:id/edit" element={<EditTourPage />} />
-            </Route>
-
-            {/* General/Traveler routes */}
-            <Route element={<ProtectedRoute allowedRoles={["traveler", "host", "admin"]} />}>
-              <Route path="/dashboard" element={<DashboardPage />} />
-              <Route path="/bookings" element={<Navigate to="/dashboard" replace />} />
-              <Route path="/profile" element={<Navigate to="/settings" replace />} />
-              <Route path="/settings" element={<SettingsPage />} />
-              <Route path="/profile/edit" element={<SettingsPage />} />
-              <Route path="/wishlist" element={<WishlistPage />} />
-              <Route path="/journal" element={<JournalPage />} />
-              <Route path="/follow-requests" element={<FollowRequestsPage />} />
-              <Route path="/messages" element={<MessagesPage />} />
-              <Route path="/messages/:conversationId" element={<MessagesPage />} />
-            </Route>
-
             {/* Public routes */}
             <Route path="/about" element={<AboutPage />} />
             <Route path="/founder" element={<FounderPage />} />
@@ -183,6 +158,37 @@ export default function App() {
             <Route path="/thank-you" element={<ThankYouPage />} />
             <Route path="/health" element={<HealthPage />} />
             <Route path="*" element={<NotFound />} />
+          </Route>
+
+          {/* Host Workspace (Option C Sidebar + MobileNav) */}
+          <Route element={<ProtectedRoute allowedRoles={["host", "admin"]} />}>
+            <Route element={<HostLayout />}>
+              <Route path="/host-dashboard" element={<HostDashboardPage />} />
+              <Route path="/host/dashboard" element={<HostDashboardPage />} />
+              <Route path="/host/bookings" element={<Navigate to="/host/dashboard?tab=bookings" replace />} />
+              <Route path="/host/tours" element={<Navigate to="/host/dashboard?tab=tours" replace />} />
+              <Route path="/host/earnings" element={<HostEarningsDashboard />} />
+              <Route path="/dashboard/earnings" element={<HostEarningsDashboard />} />
+              <Route path="/host/tours/new" element={<NewTourPage />} />
+              <Route path="/create-tour" element={<NewTourPage />} />
+              <Route path="/host/tours/:id/edit" element={<EditTourPage />} />
+            </Route>
+          </Route>
+
+          {/* Traveler Workspace (Option C Sidebar + MobileNav) */}
+          <Route element={<ProtectedRoute allowedRoles={["traveler", "host", "admin"]} />}>
+            <Route element={<TravelerLayout />}>
+              <Route path="/dashboard" element={<DashboardPage />} />
+              <Route path="/bookings" element={<Navigate to="/dashboard" replace />} />
+              <Route path="/profile" element={<Navigate to="/settings" replace />} />
+              <Route path="/settings" element={<SettingsPage />} />
+              <Route path="/profile/edit" element={<SettingsPage />} />
+              <Route path="/wishlist" element={<WishlistPage />} />
+              <Route path="/journal" element={<JournalPage />} />
+              <Route path="/follow-requests" element={<FollowRequestsPage />} />
+              <Route path="/messages" element={<MessagesPage />} />
+              <Route path="/messages/:conversationId" element={<MessagesPage />} />
+            </Route>
           </Route>
 
           {/* Admin v2 Dashboard (Standalone Layout) */}
