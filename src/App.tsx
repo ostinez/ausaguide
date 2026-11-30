@@ -18,7 +18,7 @@ const TourDetailPage = lazy(() => import("@/pages/tour-detail"))
 const CheckoutPage = lazy(() => import("@/pages/checkout"))
 const ConfirmationPage = lazy(() => import("@/pages/confirmation"))
 const AuthPage = lazy(() => import("@/pages/auth"))
-const DashboardPage = lazy(() => import("@/pages/dashboard"))
+const DashboardPage = lazy(() => import("@/pages/TravelerDashboard"))
 const HostEarningsDashboard = lazy(() => import("@/pages/HostEarningsDashboard"))
 
 const Admin2Layout = lazy(() => import("@/components/admin2/Admin2Layout"))
