@@ -133,7 +133,7 @@ export default function AboutPage() {
  backgroundColor="#121214"
  >
  <div className="bg-card shadow-modern border border-border rounded-2xl overflow-hidden relative">
- <img
+ <img loading="lazy" decoding="async"
  src="https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?auto=format&fit=crop&w=800&q=80"
  alt="Beautiful Kenyan landscape sunset"
  className="w-full h-44 object-cover"
@@ -299,7 +299,7 @@ export default function AboutPage() {
  {/* Photo Column */}
  <div className="relative shrink-0">
  <div className="size-32 sm:size-40 rounded-full p-1 bg-gradient-to-br from-[#0D6F73] via-[#0D6F73]/50 to-[#0D6F73] shadow-[0_0_20px_rgba(13, 111, 115,0.25)]">
- <img
+ <img loading="lazy" decoding="async"
  src={founderPhoto}
  alt="Austin M. Mbote"
  className="w-full h-full object-cover rounded-full"

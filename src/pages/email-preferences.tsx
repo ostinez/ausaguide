@@ -74,7 +74,7 @@ export default function EmailPreferencesPage() {
  {/* Logo */}
  <div className="flex flex-col items-center gap-2 mb-6">
  <Link to="/" className="flex items-center gap-2">
- <img
+ <img loading="lazy" decoding="async"
  src="/logo-primary.png"
  alt="Ausaguide"
  width={160}

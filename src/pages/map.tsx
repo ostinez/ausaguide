@@ -602,7 +602,7 @@ export default function MapPage() {
             {/* Host Avatar */}
             <div className="relative size-14 shrink-0 rounded-2xl bg-[#184948] border border-[#317978]/60 flex items-center justify-center text-white text-xl font-bold overflow-hidden shadow-md">
               {selected.avatar_url ? (
-                <img src={selected.avatar_url} alt={selected.name} className="w-full h-full object-cover" />
+                <img loading="lazy" decoding="async" src={selected.avatar_url} alt={selected.name} className="w-full h-full object-cover" />
               ) : (
                 <span>{selected.name.charAt(0)}</span>
               )}

@@ -31,10 +31,11 @@ export function MobileNav() {
     }
 
     async function fetchUnreadCount() {
+      if (document.hidden) return
       try {
         const { count, error } = await supabase
           .from("messages")
-          .select("*", { count: "exact", head: true })
+          .select("id", { count: "exact", head: true })
           .eq("receiver_id", user?.id)
           .eq("read", false)
 
@@ -48,7 +49,14 @@ export function MobileNav() {
 
     fetchUnreadCount()
     const interval = setInterval(fetchUnreadCount, 30000)
-    return () => clearInterval(interval)
+    const handleVisibilityChange = () => {
+      if (!document.hidden) fetchUnreadCount()
+    }
+    document.addEventListener("visibilitychange", handleVisibilityChange)
+    return () => {
+      clearInterval(interval)
+      document.removeEventListener("visibilitychange", handleVisibilityChange)
+    }
   }, [user?.id])
 
   // Exclude from full-screen flows (auth, onboarding, call)

@@ -63,7 +63,7 @@ export function useMessages(
     try {
       const { data, error } = await supabase
         .from("messages")
-        .select("*")
+        .select("id, conversation_id, booking_id, sender_id, receiver_id, message, image_url, read, sender_type, notification_type, metadata, deleted_for_traveler, deleted_for_host, deleted_by_users, created_at")
         .eq("conversation_id", conversationId)
         .order("created_at", { ascending: true })
 

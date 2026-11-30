@@ -394,7 +394,7 @@ export default function TourDetailPage() {
  <div
  className="relative z-10 h-72 md:h-96 overflow-hidden bg-muted"
  >
- <img
+ <img loading="lazy" decoding="async"
  src={getTourImage(tour)}
  alt={tour.title}
  className="absolute inset-0 w-full h-full object-cover"
@@ -1110,7 +1110,7 @@ function ImageLightbox({ urls, initialIndex, onClose }: { urls: string[], initia
  </button>
  </div>
  <div className="flex-1 relative flex items-center justify-center p-2" onClick={e => e.stopPropagation()}>
- <img 
+ <img loading="lazy" decoding="async" 
  src={urls[currentIndex]} 
  alt={`Checkpoint detail ${currentIndex}`} 
  className="max-w-full max-h-full object-contain rounded-lg"

@@ -23,6 +23,8 @@ import {
  TrendingUp,
   ShieldAlert,
   ShieldCheck,
+  Video,
+  Map,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -59,6 +61,7 @@ export default function NewTourPage() {
  const navigate = useNavigate()
  const [currentStep, setCurrentStep] = useState(0)
  const [submitting, setSubmitting] = useState(false)
+ const [formatChosen, setFormatChosen] = useState(false)
   const [checkingHostStatus, setCheckingHostStatus] = useState(true)
   const [isVerifiedHost, setIsVerifiedHost] = useState(false)
   const [currentUserId, setCurrentUserId] = useState<string | null>(null)
@@ -384,6 +387,55 @@ export default function NewTourPage() {
         </div>
       )}
 
+      {/* Step 0: Choose Tour Format */}
+      {!formatChosen ? (
+        <div className="mt-6 space-y-6">
+          <div className="text-center space-y-2">
+            <h2 className="text-2xl font-bold tracking-tight text-foreground">What type of experience?</h2>
+            <p className="text-sm text-muted-foreground max-w-md mx-auto">
+              Choose how you want to connect with travelers. You can always create more tours later.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-2xl mx-auto">
+            {/* Physical Tour Card */}
+            <button
+              type="button"
+              onClick={() => { setTourType("in_person"); setFormatChosen(true) }}
+              className="group relative flex flex-col items-center gap-4 rounded-3xl border-2 border-border/60 bg-card p-8 text-center shadow-modern transition-all hover:border-primary hover:shadow-xl active:scale-[0.98] cursor-pointer"
+            >
+              <div className="flex size-16 items-center justify-center rounded-2xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                <Map className="size-8" />
+              </div>
+              <div className="space-y-1.5">
+                <h3 className="text-lg font-bold text-foreground">Physical Tour</h3>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  Meet your guests in person. Walk them through markets, neighborhoods, or nature trails.
+                </p>
+              </div>
+              <span className="text-[11px] font-medium text-primary/80">In-Person Experience →</span>
+            </button>
+
+            {/* Virtual Tour Card */}
+            <button
+              type="button"
+              onClick={() => { setTourType("virtual"); setFormatChosen(true) }}
+              className="group relative flex flex-col items-center gap-4 rounded-3xl border-2 border-border/60 bg-card p-8 text-center shadow-modern transition-all hover:border-primary hover:shadow-xl active:scale-[0.98] cursor-pointer"
+            >
+              <div className="flex size-16 items-center justify-center rounded-2xl bg-teal-500/10 text-teal-500 transition-colors group-hover:bg-teal-500 group-hover:text-white">
+                <Video className="size-8" />
+              </div>
+              <div className="space-y-1.5">
+                <h3 className="text-lg font-bold text-foreground">Virtual Tour</h3>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  Stream live from anywhere. Showcase your city, cook local meals, or share stories via video.
+                </p>
+              </div>
+              <span className="text-[11px] font-medium text-teal-500/80">Live Video Experience →</span>
+            </button>
+          </div>
+        </div>
+      ) : (
+      <>
       {/* Stepper progress */}
       <div className="mb-10 rounded-xl border border-border/40 bg-card shadow-modern p-4 ">
  <div className="flex justify-between">
@@ -978,8 +1030,8 @@ export default function NewTourPage() {
  {/* Navigation buttons */}
  <div className="flex items-center justify-between">
  <div className="flex items-center gap-2">
- <Button variant="ghost" onClick={prevStep} disabled={currentStep === 0}>
- <ChevronLeft className="size-4 mr-1" /> Previous
+ <Button variant="ghost" onClick={currentStep === 0 ? () => setFormatChosen(false) : prevStep}>
+ <ChevronLeft className="size-4 mr-1" /> {currentStep === 0 ? "Change Format" : "Previous"}
  </Button>
  <Button variant="outline" className="text-muted-foreground" onClick={() => navigate("/dashboard")}>
  Cancel
@@ -1017,7 +1069,7 @@ export default function NewTourPage() {
  <div className="group overflow-hidden rounded-2xl border border-border/60 bg-card shadow-lg transition-all duration-300 hover:shadow-xl">
  <div className="relative aspect-video overflow-hidden bg-muted">
  {coverImage ? (
- <img src={coverImage} alt={title} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+ <img loading="lazy" decoding="async" src={coverImage} alt={title} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
  ) : (
  <div className="flex h-full w-full flex-col items-center justify-center text-muted-foreground gap-2 bg-gradient-to-br from-primary/10 to-teal-500/10">
  <Eye className="size-8 opacity-40 animate-pulse text-primary" />
@@ -1080,6 +1132,8 @@ export default function NewTourPage() {
  </div>
  </div>
  </div>
+ </>
+ )}
  </div>
  </div>
  )

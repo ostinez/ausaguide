@@ -76,7 +76,7 @@ function PrivateJournalImage({ src, alt, className, onClick }: { src: string; al
  if (!signedUrl) return <div className={`bg-muted/20 animate-pulse ${className}`} />
 
  return (
- <img
+ <img loading="lazy" decoding="async"
  src={signedUrl}
  alt={alt}
  className={className}
@@ -340,7 +340,7 @@ export default function JournalPage() {
  {formImagePreview ? (
  <div className="relative inline-flex items-center gap-3 p-2 rounded-2xl border border-border/80 bg-background/90 shadow-sm max-w-sm">
  <div className="size-20 rounded-xl overflow-hidden shrink-0 border border-border/60 bg-muted">
- <img src={formImagePreview} alt="Preview" className="size-full object-cover" />
+ <img loading="lazy" decoding="async" src={formImagePreview} alt="Preview" className="size-full object-cover" />
  </div>
  <div className="flex-1 min-w-0 pr-6 space-y-1">
  <p className="text-xs font-bold text-foreground truncate">Photo Attached</p>

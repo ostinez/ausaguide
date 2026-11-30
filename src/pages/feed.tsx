@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from "react"
+import { useState, useEffect, useRef, useCallback, useMemo } from "react"
 import { useNavigate } from "react-router-dom"
 import {
   Rss, Globe, ImageIcon, X, Loader2, ChevronLeft, ChevronRight, ArrowLeft, AlertTriangle, Link2
@@ -104,7 +104,7 @@ function CreatePostCard({ currentUserId, onCreated }: { currentUserId: string; o
  <div className="grid grid-cols-2 gap-2 w-full max-w-md">
  {imagePreviews.map((preview, index) => (
  <div className="relative aspect-video rounded-xl overflow-hidden border border-border/40 group" key={index}>
- <img src={preview} alt={`Preview ${index}`} className="w-full h-full object-cover" />
+ <img loading="lazy" decoding="async" src={preview} alt={`Preview ${index}`} className="w-full h-full object-cover" />
  <button
  type="button"
  className="absolute top-1.5 right-1.5 size-6 rounded-full bg-black/60 flex items-center justify-center hover:bg-black/80 transition-colors z-10"
@@ -387,8 +387,8 @@ export default function FeedPage() {
  setPosts(prev => prev.map(p => p.id === postId ? { ...p, likes: newLikes } : p))
  }, [])
 
- // Filter & Sort Posts: Show followed users first in 'all' view
- const displayPosts = posts
+ // Filter & Sort Posts: Show followed users first in 'all' view (memoized)
+ const displayPosts = useMemo(() => posts
  .filter(post => {
  if (filter === "favorites") {
  return currentUserId ? (post.saves || []).some(s => s.user_id === currentUserId) : false
@@ -402,7 +402,7 @@ export default function FeedPage() {
  if (aFollowed !== bFollowed) return bFollowed - aFollowed
  }
  return new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
- })
+ }), [posts, filter, currentUserId, followingIds])
 
  return (
  <div className="min-h-screen bg-background pt-24 pb-20">

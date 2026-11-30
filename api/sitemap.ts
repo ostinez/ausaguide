@@ -7,6 +7,13 @@ const SUPABASE_ANON_KEY = process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPA
 const supabase = SUPABASE_URL && SUPABASE_ANON_KEY ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null
 const BASE_URL = "https://ausaguide.com"
 
+interface SitemapEntry {
+  loc: string
+  priority: string
+  changefreq: string
+  lastmod?: string
+}
+
 export default async function handler(_req: VercelRequest, res: VercelResponse) {
   try {
     let tours: any[] = []
@@ -31,7 +38,7 @@ export default async function handler(_req: VercelRequest, res: VercelResponse) 
     }
 
     // 3. Static public pages
-    const staticPages = [
+    const staticPages: SitemapEntry[] = [
       { loc: "/", priority: "1.0", changefreq: "daily" },
       { loc: "/tours", priority: "0.9", changefreq: "daily" },
       { loc: "/about", priority: "0.8", changefreq: "monthly" },
@@ -61,7 +68,7 @@ export default async function handler(_req: VercelRequest, res: VercelResponse) 
       changefreq: "weekly",
     }))
 
-    const allPages = [...staticPages, ...tourPages, ...hostPages]
+    const allPages: SitemapEntry[] = [...staticPages, ...tourPages, ...hostPages]
 
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

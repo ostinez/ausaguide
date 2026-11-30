@@ -73,7 +73,7 @@ function StepWelcome({ onNext }: { onNext: () => void }) {
         transition={{ type: "spring", stiffness: 200, damping: 14 }}
         className="select-none flex items-center justify-center py-2"
       >
-        <img
+        <img loading="lazy" decoding="async"
           src="/logo-primary.png"
           alt="Ausaguide Logo"
           className="h-16 sm:h-20 w-auto object-contain drop-shadow-md"
@@ -244,7 +244,7 @@ function StepProfile({
 
           const { data: profile } = await supabase
             .from("profiles")
-            .select("*")
+            .select("id, full_name, username, location, bio")
             .eq("id", user.id)
             .maybeSingle()
 

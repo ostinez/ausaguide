@@ -23,7 +23,7 @@ export default function SignupPage() {
         {/* Brand Header */}
         <div className="text-center mb-6 space-y-2">
           <Link to="/" className="inline-block transition-transform hover:scale-105">
-            <img
+            <img loading="lazy" decoding="async"
               src="/logo-primary.png"
               alt="Ausaguide Logo"
               className="h-10 w-auto mx-auto object-contain"

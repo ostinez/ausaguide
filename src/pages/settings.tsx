@@ -565,7 +565,7 @@ export default function SettingsPage() {
  <div className="relative size-20 shrink-0">
  <Avatar className="size-full border-2 border-primary/20">
  {avatarUrl ? (
- <img src={avatarUrl} alt={name} className="h-full w-full object-cover" />
+ <img loading="lazy" decoding="async" src={avatarUrl} alt={name} className="h-full w-full object-cover" />
  ) : (
  <AvatarFallback className="bg-primary/20 text-2xl font-bold text-primary">
  {getHostInitials(name)}
@@ -988,7 +988,7 @@ export default function SettingsPage() {
  <div className="flex flex-col sm:flex-row items-center gap-6 justify-center py-2 bg-card shadow-modern rounded-lg p-4">
  {/* QR Code */}
  <div className="bg-white p-2.5 rounded-lg shrink-0">
- <img
+ <img loading="lazy" decoding="async"
  src={`https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(
  `otpauth://totp/Ausaguide:${email}?secret=${tempSecret}&issuer=Ausaguide`
  )}`}

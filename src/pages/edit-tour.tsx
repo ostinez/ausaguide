@@ -799,7 +799,7 @@ export default function EditTourPage() {
  <div className="group overflow-hidden rounded-2xl border border-border bg-card shadow-lg">
  <div className="relative aspect-video bg-muted">
  {coverImage ? (
- <img src={coverImage} alt={title} className="h-full w-full object-cover" />
+ <img loading="lazy" decoding="async" src={coverImage} alt={title} className="h-full w-full object-cover" />
  ) : (
  <div className="flex h-full w-full items-center justify-center text-muted-foreground">Preview Image</div>
  )}

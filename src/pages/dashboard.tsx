@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react"
+import { useEffect, useState, useCallback, useMemo } from "react"
 import { Link, useNavigate, useSearchParams } from "react-router-dom"
 import { format } from "date-fns"
 import {
@@ -191,7 +191,7 @@ function TourRow({
  <div className="flex flex-col gap-4 rounded-2xl border border-border/60 bg-card p-4 transition-all duration-300 hover:border-primary/30 hover:shadow-md md:flex-row md:items-center">
  {/* Tour Image */}
  <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-muted md:size-24 shrink-0">
- <img
+ <img loading="lazy" decoding="async"
  src={mainImage}
  alt={tour.title}
  className="h-full w-full object-cover"
@@ -393,7 +393,7 @@ function BookingRow({
       // Retrieve host payout account information
       const { data: hostProf } = await supabase
         .from("profiles")
-        .select("*")
+        .select("id, full_name, phone, mpesa_phone")
         .eq("id", booking.host_id)
         .maybeSingle()
 
@@ -1660,7 +1660,7 @@ export default function DashboardPage() {
 
      const { data: rawData, error: rawError } = await supabase
        .from("urgent_requests")
-       .select("*")
+       .select("id, traveler_id, tour_id, title, description, preferred_date, budget, currency, status, expires_at, created_at")
        .eq("status", "pending")
        .gt("expires_at", now)
        .order("created_at", { ascending: false })
@@ -1958,7 +1958,17 @@ export default function DashboardPage() {
 
  const profile = hostProfile || travelerProfile
 
- const pendingCount = hostBookings.filter((b) => b.status === "pending").length
+ // Memoize all booking-derived values to prevent recalculation on every 1-second timer tick
+ const pendingBookings = useMemo(() => hostBookings.filter((b) => b.status === "pending"), [hostBookings])
+ const confirmedBookings = useMemo(() => hostBookings.filter((b) => b.status === "confirmed"), [hostBookings])
+ const completedBookings = useMemo(() => hostBookings.filter((b) => b.status === "completed"), [hostBookings])
+ const pastBookings = useMemo(() => hostBookings.filter((b) => b.status === "completed" || b.status === "declined"), [hostBookings])
+ const totalEarnings = useMemo(() => completedBookings.reduce((sum, b) => sum + (b.payment_amount || b.total_price || 0), 0), [completedBookings])
+ const recentSortedBookings = useMemo(() =>
+  [...hostBookings].sort((a, b) => new Date(b.created_at || b.booking_date).getTime() - new Date(a.created_at || a.booking_date).getTime()).slice(0, 5),
+  [hostBookings]
+ )
+ const pendingCount = pendingBookings.length
 
  function handleViewChange(v: string) {
  if (v === "earnings") {
@@ -2029,7 +2039,7 @@ export default function DashboardPage() {
 
  {profile?.avatar_url && (
  <Link to="/profile/edit" title="Edit Profile">
- <img
+ <img loading="lazy" decoding="async"
  src={profile.avatar_url}
  alt={profile.full_name}
  className="size-8 rounded-full object-cover border border-primary/20 hover:border-primary/50 transition-all cursor-pointer shadow-sm hover:scale-105"
@@ -2098,10 +2108,7 @@ export default function DashboardPage() {
  <div>
  <span className="text-xs font-semibold uppercase tracking-wider text-teal-300/80">Total Balance</span>
  <h3 className="text-3xl sm:text-4xl font-black tracking-tight text-white mt-1">
- KES {hostBookings
- .filter((b) => b.status === "completed")
- .reduce((sum, b) => sum + (b.payment_amount || b.total_price || 0), 0)
- .toLocaleString()}
+ KES {totalEarnings.toLocaleString()}
  </h3>
  </div>
  <div className="size-12 rounded-2xl bg-teal-500/20 border border-teal-400/20 flex items-center justify-center text-teal-300 shadow-inner">
@@ -2111,12 +2118,12 @@ export default function DashboardPage() {
  <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-teal-200/80 pt-4 border-t border-teal-800/40">
  <div className="flex items-center gap-1.5">
  <CheckCircle2 className="size-3.5 text-teal-400" />
- <span>{hostBookings.filter((b) => b.status === "completed").length} completed tours</span>
+ <span>{completedBookings.length} completed tours</span>
  </div>
- {hostBookings.filter((b) => b.status === "pending").length > 0 && (
+ {pendingBookings.length > 0 && (
  <div className="flex items-center gap-1.5 text-amber-300">
  <Clock className="size-3.5 text-amber-400" />
- <span>{hostBookings.filter((b) => b.status === "pending").length} pending confirmation</span>
+ <span>{pendingBookings.length} pending confirmation</span>
  </div>
  )}
  </div>
@@ -2143,9 +2150,9 @@ export default function DashboardPage() {
  >
  <Calendar className="size-4 text-primary" />
  <span>View Bookings</span>
- {hostBookings.filter((b) => b.status === "pending").length > 0 && (
+ {pendingBookings.length > 0 && (
  <span className="ml-1 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-amber-500 text-white">
- {hostBookings.filter((b) => b.status === "pending").length}
+ {pendingBookings.length}
  </span>
  )}
  </Button>
@@ -2184,10 +2191,7 @@ export default function DashboardPage() {
  {hostBookings.length === 0 ? (
  <p className="py-6 text-center text-sm text-muted-foreground">No transaction history yet.</p>
  ) : (
- [...hostBookings]
- .sort((a, b) => new Date(b.created_at || b.booking_date).getTime() - new Date(a.created_at || a.booking_date).getTime())
- .slice(0, 5)
- .map((b) => (
+ recentSortedBookings.map((b) => (
  <div key={b.id} className="py-3 flex items-center justify-between text-sm">
  <div className="space-y-0.5">
  <div className="font-semibold text-foreground">{b.tour?.title || "Experience Booking"}</div>
@@ -2263,9 +2267,9 @@ export default function DashboardPage() {
  <div>
  <CardTitle className="text-base font-bold flex items-center gap-2">
  My Bookings
- {hostBookings.filter((b) => b.status === "pending").length > 0 && (
+ {pendingBookings.length > 0 && (
  <span className="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-amber-500 text-white animate-pulse">
- {hostBookings.filter((b) => b.status === "pending").length} pending
+ {pendingBookings.length} pending
  </span>
  )}
  </CardTitle>
@@ -2278,12 +2282,12 @@ export default function DashboardPage() {
  </CardHeader>
  {bookingsOpen && (
  <CardContent className="px-6 pb-6 pt-2 space-y-6">
- {hostBookings.filter((b) => b.status === "pending").length > 0 && (
+ {pendingBookings.length > 0 && (
  <div className="space-y-3">
  <h4 className="text-xs font-semibold uppercase tracking-wider text-amber-500 flex items-center gap-1.5">
  <Clock className="size-3.5" /> Pending Confirmation
  </h4>
- {hostBookings.filter((b) => b.status === "pending").map((b) => (
+ {pendingBookings.map((b) => (
  <PendingBookingRow
  key={b.id}
  booking={b}
@@ -2298,21 +2302,21 @@ export default function DashboardPage() {
  <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
  <Calendar className="size-3.5" /> Confirmed & Upcoming
  </h4>
- {hostBookings.filter((b) => b.status === "confirmed").length === 0 ? (
+ {confirmedBookings.length === 0 ? (
  <p className="py-4 text-center text-xs text-muted-foreground">No upcoming confirmed tours.</p>
  ) : (
- hostBookings.filter((b) => b.status === "confirmed").map((b) => (
+ confirmedBookings.map((b) => (
  <BookingRow key={b.id} booking={b} onChat={handleChatClick} />
  ))
  )}
  </div>
 
- {hostBookings.filter((b) => b.status === "completed" || b.status === "declined").length > 0 && (
+ {pastBookings.length > 0 && (
  <div className="space-y-3 pt-2 border-t border-border/40">
  <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
  <CheckCircle2 className="size-3.5" /> Past Tours
  </h4>
- {hostBookings.filter((b) => b.status === "completed" || b.status === "declined").map((b) => (
+ {pastBookings.map((b) => (
  <BookingRow key={b.id} booking={b} onChat={handleChatClick} />
  ))}
  </div>
@@ -2343,7 +2347,7 @@ export default function DashboardPage() {
  </CardHeader>
  {profileSettingsOpen && (
  <CardContent className="px-6 pb-6 pt-2">
- <HostSettingsPanel hostId={hostProfile?.id || ""} pendingCount={hostBookings.filter((b) => b.status === "pending").length} />
+ <HostSettingsPanel hostId={hostProfile?.id || ""} pendingCount={pendingBookings.length} />
  </CardContent>
  )}
  </Card>

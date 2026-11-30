@@ -38,7 +38,7 @@ export function useUser(): UserState {
 
       const { data: profile, error } = await supabase
         .from("profiles")
-        .select("*")
+        .select("id, email, full_name, username, avatar_url, role, bio, location, phone, mpesa_phone, languages, host_type, host_tier, is_verified, verified_guide, verification_status, license_status, status, onboarding_completed, onboarding_step, created_at, updated_at")
         .eq("id", authUser.id)
         .maybeSingle()
 

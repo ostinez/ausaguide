@@ -3,7 +3,7 @@ import { useNavigate, Link } from "react-router-dom"
 import { ShieldCheck, ArrowRight, Compass, Sparkles, CheckCircle2, MapPin } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useSEO } from "@/hooks/useSEO"
-import { motion } from "framer-motion"
+import { motion } from "motion/react"
 
 export default function AccountVerifiedPage() {
   const navigate = useNavigate()

@@ -141,7 +141,7 @@ export default function WaitlistPage() {
         {/* Top Left Logo Header */}
         <header className="w-full flex items-center justify-start">
           <Link to="/" className="inline-flex items-center gap-2.5 group">
-            <img
+            <img loading="lazy" decoding="async"
               src="/logo-primary.png"
               alt="Ausaguide Logo"
               width={32}

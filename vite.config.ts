@@ -2,10 +2,11 @@ import path from "path"
 import tailwindcss from "@tailwindcss/vite"
 import react from "@vitejs/plugin-react"
 import { defineConfig } from "vitest/config"
+import { visualizer } from "rollup-plugin-visualizer"
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), visualizer({ filename: "bundle-report.html", gzipSize: true, brotliSize: true })],
   envPrefix: ["VITE_", "NEXT_PUBLIC_"],
   define: {
     "process.env.NEXT_PUBLIC_PAYMENTS_ENABLED": JSON.stringify(process.env.NEXT_PUBLIC_PAYMENTS_ENABLED ?? "false"),
@@ -27,6 +28,7 @@ export default defineConfig({
           "vendor-supabase": ["@supabase/supabase-js"],
           "vendor-icons": ["lucide-react"],
           "vendor-date": ["date-fns"],
+          "vendor-motion": ["motion"],
         },
       },
     },

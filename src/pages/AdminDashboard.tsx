@@ -435,7 +435,7 @@ export default function AdminDashboard() {
  let rawNotifs: any[] = []
 
  try {
- const { data, error } = await supabase.from("profiles").select("*").order("created_at", { ascending: false })
+ const { data, error } = await supabase.from("profiles").select("id, email, full_name, username, avatar_url, role, bio, location, phone, host_type, host_tier, is_verified, verified_guide, verification_status, license_status, status, banned, created_at").order("created_at", { ascending: false })
  if (error) console.error("Error fetching profiles:", error)
  else profs = data ?? []
  } catch (e) {
@@ -443,7 +443,7 @@ export default function AdminDashboard() {
  }
 
  try {
- const { data, error } = await supabase.from("hosts").select("*").order("created_at", { ascending: false })
+ const { data, error } = await supabase.from("hosts").select("id, user_id, full_name, email, phone, city, host_type, status, bio, license_url, created_at").order("created_at", { ascending: false })
  if (error) console.error("Error fetching hosts:", error)
  else hostApps = data ?? []
  } catch (e) {
@@ -451,7 +451,7 @@ export default function AdminDashboard() {
  }
 
  try {
- const { data, error } = await supabase.from("tours").select("*").order("created_at", { ascending: false })
+ const { data, error } = await supabase.from("tours").select("id, host_id, title, price, physical_price, virtual_price, currency, tour_type, category, location_name, is_published, rating, review_count, created_at").order("created_at", { ascending: false })
  if (error) console.error("Error fetching tours:", error)
  else rawTours = data ?? []
  } catch (e) {
@@ -459,7 +459,7 @@ export default function AdminDashboard() {
  }
 
  try {
- const { data, error } = await supabase.from("bookings").select("*").order("booking_date", { ascending: false })
+ const { data, error } = await supabase.from("bookings").select("id, tour_id, host_id, guest_id, guest_name, guest_email, guest_phone, booking_date, booking_time, guest_count, total_price, payment_amount, currency, status, payment_status, host_paid, dispute_status, created_at").order("booking_date", { ascending: false })
  if (error) console.error("Error fetching bookings:", error)
  else rawBks = data ?? []
  } catch (e) {
@@ -467,7 +467,7 @@ export default function AdminDashboard() {
  }
 
  try {
- const { data, error } = await supabase.from("waitlist").select("*").order("created_at", { ascending: false })
+ const { data, error } = await supabase.from("waitlist").select("id, email, name, role, city, created_at").order("created_at", { ascending: false })
  if (error) console.error("Error fetching waitlist:", error)
  else rawWaitlists = data ?? []
  } catch (e) {
@@ -475,7 +475,7 @@ export default function AdminDashboard() {
  }
 
  try {
- const { data, error } = await supabase.from("journals").select("*").order("created_at", { ascending: false })
+ const { data, error } = await supabase.from("journals").select("id, user_id, title, caption, image_url, location, created_at").order("created_at", { ascending: false })
  if (error) console.error("Error fetching journals:", error)
  else rawJournals = data ?? []
  } catch (e) {
@@ -483,7 +483,7 @@ export default function AdminDashboard() {
  }
 
  try {
- const { data, error } = await supabase.from("posts").select("*").order("created_at", { ascending: false })
+ const { data, error } = await supabase.from("posts").select("id, user_id, caption, media_url, media_type, location, likes_count, created_at").order("created_at", { ascending: false })
  if (error) console.error("Error fetching posts:", error)
  else rawPosts = data ?? []
  } catch (e) {
@@ -493,7 +493,7 @@ export default function AdminDashboard() {
  try {
  const { data, error } = await supabase
  .from("notifications")
- .select("*")
+ .select("id, user_id, type, title, message, metadata, read, created_at")
  .eq("type", "guide_application")
  .order("created_at", { ascending: false })
  if (error) console.error("Error fetching notifications:", error)

@@ -1054,7 +1054,7 @@ export default function AuthPage() {
         {/* Logo */}
         <div className="mb-8 flex flex-col items-center gap-2">
           <Link to="/" className="flex items-center gap-3 group">
-            <img
+            <img loading="lazy" decoding="async"
               src="/logo-primary.png"
               alt="Ausaguide"
               width={44}

@@ -349,7 +349,7 @@ function ProfileSidebar({
       try {
         const { data: prof } = await supabase
           .from("profiles")
-          .select("*")
+          .select("id, full_name, username, avatar_url, bio, location, role, host_tier, languages, is_verified, verified_guide")
           .eq("id", userId)
           .single()
         setProfile(prof)
