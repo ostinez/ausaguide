@@ -1,5 +1,5 @@
 import { supabase } from "@/lib/supabase"
-import { Sentry } from "@/lib/sentry"
+import { captureSentryError } from "@/lib/sentry"
 
 /**
  * Centrally logs technical errors:
@@ -18,12 +18,8 @@ export async function logErrorToDatabase(
   console.error(`[ErrorLogs][${context}]:`, error)
 
   try {
-    // Sentry capture
-    if (error instanceof Error) {
-      Sentry.captureException(error, { extra: { context, ...metadata } })
-    } else {
-      Sentry.captureMessage(`[${context}] ${errorMessage}`, { extra: metadata })
-    }
+    // Sentry capture (if initialized)
+    captureSentryError(error, context, metadata)
 
     // Determine current user if stored in session
     const userEmail = typeof window !== "undefined" ? localStorage.getItem("user_email") || null : null

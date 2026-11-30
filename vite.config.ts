@@ -23,12 +23,31 @@ export default defineConfig({
     chunkSizeWarningLimit: 600,
     rollupOptions: {
       output: {
-        manualChunks: {
-          "vendor-react": ["react", "react-dom", "react-router-dom"],
-          "vendor-supabase": ["@supabase/supabase-js"],
-          "vendor-icons": ["lucide-react"],
-          "vendor-date": ["date-fns"],
-          "vendor-motion": ["motion"],
+        manualChunks(id) {
+          if (!id.includes("node_modules")) return
+          if (
+            id.includes("/react/") ||
+            id.includes("\\react\\") ||
+            id.includes("/react-dom/") ||
+            id.includes("\\react-dom\\") ||
+            id.includes("/react-router") ||
+            id.includes("\\react-router") ||
+            id.includes("/scheduler/") ||
+            id.includes("\\scheduler\\")
+          ) {
+            return "vendor-react"
+          }
+          if (id.includes("@supabase")) return "vendor-supabase"
+          if (id.includes("recharts") || id.includes("d3-") || id.includes("victory-vendor")) {
+            return "vendor-recharts"
+          }
+          if (id.includes("@sentry")) return "vendor-sentry"
+          if (id.includes("posthog-js")) return "vendor-posthog"
+          if (id.includes("gsap")) return "vendor-gsap"
+          if (id.includes("lucide-react")) return "vendor-icons"
+          if (id.includes("date-fns")) return "vendor-date"
+          if (id.includes("motion")) return "vendor-motion"
+          if (id.includes("@radix-ui")) return "vendor-ui"
         },
       },
     },
