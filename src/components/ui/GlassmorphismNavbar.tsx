@@ -148,7 +148,7 @@ export function GlassmorphismNavbar({ className, ...props }: GlassmorphismNavbar
             <Link key={link.href} to={link.href}>
               <span
                 className={cn(
-                  "relative px-4 py-2 text-sm font-semibold rounded-full transition-all duration-300 block",
+                  "relative min-h-[48px] px-4 py-2 text-sm font-semibold rounded-full transition-all duration-300 inline-flex items-center",
                   isActive(link.href)
                     ? "text-primary bg-primary/10 font-bold"
                     : "text-foreground hover:text-primary hover:bg-muted/60"
@@ -190,7 +190,7 @@ export function GlassmorphismNavbar({ className, ...props }: GlassmorphismNavbar
                 {/* Profile Avatar Dropdown */}
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <button className="flex items-center gap-2 rounded-full border border-border bg-muted/40 px-4 py-1.5 hover:bg-muted hover:border-primary/40 transition-all duration-300 group cursor-pointer">
+                    <button className="flex items-center gap-2 min-h-[48px] rounded-full border border-border bg-muted/40 px-4 py-1.5 hover:bg-muted hover:border-primary/40 transition-all duration-300 group cursor-pointer">
                       {/* Avatar circle */}
                       <span className="flex size-7 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground shrink-0">
                         {userInitials}
@@ -245,16 +245,14 @@ export function GlassmorphismNavbar({ className, ...props }: GlassmorphismNavbar
                 <Link to="/auth">
                   <Button
                     variant="ghost"
-                    size="sm"
-                    className="text-foreground hover:text-primary hover:bg-muted rounded-full px-4 border border-border/80"
+                    className="min-h-[48px] text-foreground hover:text-primary hover:bg-muted rounded-full px-5 border border-border/80 font-semibold"
                   >
                     Log In
                   </Button>
                 </Link>
                 <Link to="/onboarding">
                   <Button
-                    size="sm"
-                    className="bg-primary text-primary-foreground border-0 hover:bg-primary/90 hover:scale-105 transition-all duration-300 font-bold shadow-md rounded-full px-5"
+                    className="min-h-[48px] bg-primary text-primary-foreground border-0 hover:bg-primary/90 hover:scale-105 transition-all duration-300 font-bold shadow-md rounded-full px-6"
                   >
                     Sign Up
                   </Button>
@@ -269,7 +267,7 @@ export function GlassmorphismNavbar({ className, ...props }: GlassmorphismNavbar
               <Button
                 variant="ghost"
                 size="icon"
-                className="md:hidden text-foreground hover:text-primary hover:bg-muted rounded-full"
+                className="md:hidden min-h-[48px] min-w-[48px] text-foreground hover:text-primary hover:bg-muted rounded-full"
               >
                 {mobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}
               </Button>

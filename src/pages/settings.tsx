@@ -519,19 +519,21 @@ export default function SettingsPage() {
  </div>
  </div>
 
- <div className="grid grid-cols-1 gap-6 lg:grid-cols-[200px_1fr]">
- {/* Sidebar Tabs */}
- <nav className="space-y-1.5">
+ <div className="space-y-6">
+ {/* Content Panel */}
+ <form onSubmit={handleSave} className="bg-white rounded-3xl p-6 sm:p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80">
+ {/* Horizontal Tabs inside the main card */}
+ <nav className="flex flex-wrap gap-2 border-b border-slate-100 pb-5 mb-6" aria-label="Settings sections">
  {tabs.map((tab) => (
  <button
  key={tab.id}
  type="button"
  onClick={() => setActiveTab(tab.id)}
  className={cn(
- "flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-sm font-semibold transition-colors text-left",
+ "inline-flex items-center gap-2 min-h-[48px] rounded-full px-5 text-sm font-semibold transition-colors",
  activeTab === tab.id
- ? "bg-[#0D6F73] text-white shadow-sm"
- : "text-slate-600 hover:bg-white hover:text-slate-900"
+ ? "bg-[#0D6F73] text-white shadow-sm font-bold"
+ : "bg-slate-100 text-slate-600 hover:bg-slate-200/70 hover:text-slate-900"
  )}
  >
  <tab.icon className="size-4" />
@@ -540,17 +542,14 @@ export default function SettingsPage() {
  ))}
  </nav>
 
- {/* Content Panel */}
- <div className="space-y-6">
- <form onSubmit={handleSave} className="rounded-3xl border border-slate-200/80 bg-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] p-6 sm:p-8">
  {activeTab === "personal" && (
  <div className="space-y-5">
  <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-lg font-bold text-foreground">Personal Information</h2>
+              <h2 className="text-lg font-bold text-slate-900">Personal Information</h2>
               {isVerified && (
                 <span
                   id="settings-identity-verified-badge"
-                  className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400"
+                  className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-700"
                 >
                   Identity Verified ✓
                 </span>
@@ -575,7 +574,7 @@ export default function SettingsPage() {
      )}
      <label
        title="Change profile photo"
-       className="absolute bottom-0 right-0 size-8 rounded-full bg-slate-900 hover:bg-slate-800 text-white flex items-center justify-center shadow-md ring-2 ring-white cursor-pointer transition-all"
+       className="absolute bottom-0 right-0 size-8 rounded-full bg-slate-700 hover:bg-slate-800 text-white flex items-center justify-center shadow-md ring-2 ring-white cursor-pointer transition-all"
      >
        <Pencil className="size-3.5" />
        <input
@@ -613,33 +612,33 @@ export default function SettingsPage() {
 
  <div className="grid gap-4 sm:grid-cols-2">
  <div className="space-y-1.5">
- <Label htmlFor="settings-name">Full Name</Label>
- <Input id="settings-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" required />
+ <Label htmlFor="settings-name" className="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Full Name</Label>
+ <Input id="settings-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" required className="h-12 rounded-2xl border border-slate-200 bg-white px-4 text-sm text-slate-900 focus:ring-2 focus:ring-[#0D6F73]/30" />
  </div>
  <div className="space-y-1.5">
- <Label htmlFor="settings-email">Email</Label>
- <Input id="settings-email" type="email" value={email} disabled className="bg-muted text-muted-foreground border-border/40" />
+ <Label htmlFor="settings-email" className="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Email</Label>
+ <Input id="settings-email" type="email" value={email} disabled className="h-12 rounded-2xl border border-slate-200 px-4 text-sm bg-slate-100 text-slate-500 cursor-not-allowed" />
  </div>
  <div className="space-y-1.5">
- <Label htmlFor="settings-phone">Phone</Label>
- <Input id="settings-phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+254 700 000 000" />
+ <Label htmlFor="settings-phone" className="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Phone</Label>
+ <Input id="settings-phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+254 700 000 000" className="h-12 rounded-2xl border border-slate-200 bg-white px-4 text-sm text-slate-900 focus:ring-2 focus:ring-[#0D6F73]/30" />
  </div>
  <div className="space-y-1.5">
- <Label htmlFor="settings-location">Location</Label>
- <Input id="settings-location" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Nairobi, Kenya" />
+ <Label htmlFor="settings-location" className="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Location</Label>
+ <Input id="settings-location" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Nairobi, Kenya" className="h-12 rounded-2xl border border-slate-200 bg-white px-4 text-sm text-slate-900 focus:ring-2 focus:ring-[#0D6F73]/30" />
  </div>
  <div className="space-y-1.5">
- <Label htmlFor="settings-languages">Languages (comma-separated)</Label>
- <Input id="settings-languages" value={languages} onChange={(e) => setLanguages(e.target.value)} placeholder="English, Swahili" />
+ <Label htmlFor="settings-languages" className="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Languages (comma-separated)</Label>
+ <Input id="settings-languages" value={languages} onChange={(e) => setLanguages(e.target.value)} placeholder="English, Swahili" className="h-12 rounded-2xl border border-slate-200 bg-white px-4 text-sm text-slate-900 focus:ring-2 focus:ring-[#0D6F73]/30" />
  </div>
  {role === "host" && (
  <div className="space-y-1.5">
- <Label htmlFor="settings-host-type">Host Type</Label>
+ <Label htmlFor="settings-host-type" className="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Host Type</Label>
  <select
  id="settings-host-type"
  value={hostType}
  onChange={(e) => setHostType(e.target.value)}
- className="w-full rounded-md border border-border/85 bg-background px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+ className="h-12 w-full rounded-2xl border border-slate-200 bg-white px-4 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0D6F73]/30"
  >
  <option value="local_host">Local Host</option>
  <option value="certified_guide">Certified Guide</option>
@@ -647,21 +646,21 @@ export default function SettingsPage() {
  </div>
  )}
  <div className="space-y-1.5 sm:col-span-2">
- <Label htmlFor="settings-bio">Bio</Label>
+ <Label htmlFor="settings-bio" className="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Bio</Label>
  <textarea
  id="settings-bio"
  value={bio}
  onChange={(e) => setBio(e.target.value)}
  placeholder="Tell us about yourself..."
  rows={4}
- className="w-full rounded-md border border-border/80 bg-background px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+ className="w-full rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-900 min-h-[120px] focus:outline-none focus:ring-2 focus:ring-[#0D6F73]/30"
  />
  </div>
 
  {/* Social Links */}
  <div className="sm:col-span-2 space-y-3">
- <Label className="text-sm font-semibold">Social Links</Label>
- <p className="text-xs text-muted-foreground -mt-1">Add your social profiles (TikTok, Instagram, Facebook, Reddit).</p>
+ <Label className="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Social Links</Label>
+ <p className="text-xs text-slate-500 -mt-1">Add your social profiles (TikTok, Instagram, Facebook, Reddit).</p>
  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
  {[
  { id: "settings-tiktok", label: "TikTok", placeholder: "https://tiktok.com/@yourhandle", value: tiktok, set: setTiktok },
@@ -670,14 +669,14 @@ export default function SettingsPage() {
  { id: "settings-reddit", label: "Reddit", placeholder: "https://reddit.com/u/yourhandle", value: reddit, set: setReddit },
  ].map(({ id, label, placeholder, value, set }) => (
  <div key={id} className="space-y-1">
- <Label htmlFor={id} className="text-xs text-muted-foreground">{label}</Label>
+ <Label htmlFor={id} className="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">{label}</Label>
  <Input
  id={id}
  type="text"
  placeholder={placeholder}
  value={value}
  onChange={(e) => set(e.target.value)}
- className="border-border/80 text-foreground placeholder:text-muted-foreground/50 text-sm"
+ className="h-12 rounded-2xl border border-slate-200 bg-white px-4 text-sm text-slate-900 focus:ring-2 focus:ring-[#0D6F73]/30"
  />
  </div>
  ))}
@@ -685,14 +684,13 @@ export default function SettingsPage() {
  </div>
  </div>
  <div className="space-y-1.5 sm:col-span-2">
- <Label>Account Role</Label>
- <div className="flex items-center gap-3">
- <Input value={role.toUpperCase()} disabled className="bg-muted text-muted-foreground border-border/40 font-semibold max-w-xs" />
+ <Label className="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Account Role</Label>
+ <div className="flex flex-wrap items-center gap-3">
+ <Input value={role.toUpperCase()} disabled className="h-12 rounded-2xl border border-slate-200 px-4 text-sm bg-slate-100 text-slate-500 cursor-not-allowed font-semibold max-w-xs" />
  <Button
  type="button"
  variant="outline"
- size="sm"
- className="rounded-full border-primary/40 text-primary hover:bg-primary/5"
+ className="min-h-[48px] rounded-full border-[#0D6F73]/40 text-[#0D6F73] hover:bg-[#0D6F73]/5 px-5 font-semibold"
  onClick={() => toast.success("Support ticket raised! Our team will contact you to review your role change request.")}
  >
  Request Role Change
@@ -1306,20 +1304,22 @@ export default function SettingsPage() {
  )}
 
  {activeTab !== "security" && activeTab !== "tours" && activeTab !== "verification" && (
- <div className="mt-8 flex items-center gap-3">
- <Button type="submit" className="rounded-full">Save Changes</Button>
+ <div className="mt-8 flex items-center justify-end gap-3 pt-6 border-t border-slate-100">
  {saved && (
- <span className="flex items-center gap-1.5 text-sm text-teal">
+ <span className="flex items-center gap-1.5 text-sm font-semibold text-[#0D6F73]">
  <CheckCircle2 className="size-4" />
  Changes saved!
  </span>
  )}
+ <Button type="submit" className="bg-[#0D6F73] hover:bg-[#095457] text-white min-h-[48px] rounded-full font-bold px-8">
+ Save Changes
+ </Button>
  </div>
  )}
  </form>
 
  {/* Hosting CTA Section */}
- <div className="rounded-3xl border border-[#0D6F73]/15 bg-white shadow-[0_10px_30px_-10px_rgba(13,111,115,0.08)] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+ <div className="rounded-3xl border border-slate-200/80 bg-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
    <div>
      <span className="text-xs font-bold uppercase tracking-wider text-[#0D6F73]">Hosting</span>
      <h3 className="text-lg font-bold text-slate-900 mt-0.5">Share your Kenya with the world</h3>
@@ -1330,12 +1330,11 @@ export default function SettingsPage() {
    <Link to="/host/signup" className="shrink-0">
      <Button
        type="button"
-       className="rounded-full bg-[#F4A261] hover:bg-[#e5924f] text-slate-950 font-bold px-6 h-11 shadow-sm"
+       className="min-h-[48px] rounded-full bg-[#F4A261] hover:bg-[#e5924f] text-slate-950 font-bold px-6 shadow-sm"
      >
        Become a Host
      </Button>
    </Link>
- </div>
  </div>
  </div>
  </div>

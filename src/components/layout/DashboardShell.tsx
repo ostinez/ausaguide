@@ -1,7 +1,7 @@
 import type React from "react"
 import { useState } from "react"
 import { Link, Outlet, useLocation } from "react-router-dom"
-import { Menu, X, LogOut } from "lucide-react"
+import { Menu, X, LogOut, User } from "lucide-react"
 import NotificationBell from "@/components/ui/NotificationBell"
 import { MobileNav } from "@/components/layout/MobileNav"
 import { GlobalUrgentHostNotifier } from "@/components/common/GlobalUrgentHostNotifier"
@@ -126,12 +126,11 @@ export function DashboardShell({
         </nav>
 
         {/* Sidebar Footer */}
-        <div className="border-t border-slate-100 p-4 flex items-center justify-between gap-2">
-          <NotificationBell />
+        <div className="border-t border-slate-100 p-4 flex items-center justify-end gap-2">
           <Link
             to="/logout"
             className={cn(
-              "inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors",
+              "inline-flex items-center gap-1.5 min-h-[48px] px-3 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors",
               isRail && "opacity-0 group-hover/rail:opacity-100 transition-opacity duration-150 whitespace-nowrap"
             )}
           >
@@ -211,6 +210,23 @@ export function DashboardShell({
       <div className={cn("min-h-svh flex flex-col bg-[#FAF9F6]", isRail ? "lg:pl-[104px]" : "lg:pl-[280px]")}>
         <main className="flex-1 p-4 sm:p-6 lg:p-8 pb-24 lg:pb-8">
           <div className="max-w-7xl mx-auto">
+            {/* Desktop Top Header Bar */}
+            <header className="hidden lg:flex justify-end items-center h-16 mb-4 gap-3">
+              <NotificationBell />
+              <Link
+                to="/settings"
+                className="flex items-center gap-2.5 min-h-[48px] px-3.5 rounded-full bg-white border border-slate-200/80 shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:border-[#0D6F73]/40 transition-colors"
+                title="Account Settings"
+              >
+                <span className="size-8 rounded-full bg-[#0D6F73]/10 text-[#0D6F73] flex items-center justify-center shrink-0">
+                  <User className="size-4" />
+                </span>
+                <span className="text-sm font-semibold text-slate-800 max-w-[140px] truncate">
+                  {localStorage.getItem("user_name") || "Account"}
+                </span>
+              </Link>
+            </header>
+
             {children ?? <Outlet />}
           </div>
         </main>

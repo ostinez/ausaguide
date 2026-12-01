@@ -333,12 +333,12 @@ export default function ToursPage() {
  <div className="flex flex-col gap-3.5 mt-6">
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
               <div className="relative max-w-md w-full">
-                <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
                 <Input
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Search tours or destinations..."
-                  className="h-11 rounded-full pl-9 pr-4 focus-visible:ring-primary border-white/15 bg-[#121216]"
+                  className="h-12 rounded-2xl border border-slate-200 bg-white pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:ring-[#0D6F73]"
                   aria-label="Search tours or destinations"
                 />
               </div>
@@ -346,7 +346,7 @@ export default function ToursPage() {
                 <Button
                   variant="outline"
                   onClick={() => navigate("/onboarding/interests")}
-                  className="h-11 px-4 rounded-full border-border/80 hover:border-primary/50 text-xs font-bold gap-1.5 shrink-0"
+                  className="min-h-[48px] px-5 rounded-full border-slate-200 bg-white text-slate-800 hover:border-[#0D6F73]/50 text-xs font-bold gap-1.5 shrink-0"
                   title="Personalize travel recommendations"
                 >
                   <Compass className="size-3.5 text-[#317978]" />
@@ -355,7 +355,7 @@ export default function ToursPage() {
                 </Button>
                 <Button
                   onClick={() => setUrgentMatchOpen(true)}
-                  className="h-11 px-6 rounded-full bg-gradient-to-r from-[#0B3037] to-[#0D6F73] hover:from-[#0B3037] hover:to-[#0D6F73] text-white font-bold shadow-lg hover:shadow-[0_4px_16px_rgba(13,111,115,0.3)] shrink-0 transition duration-300 cursor-pointer"
+                  className="min-h-[48px] px-6 rounded-full bg-gradient-to-r from-[#0B3037] to-[#0D6F73] hover:from-[#0B3037] hover:to-[#0D6F73] text-white font-bold shadow-lg hover:shadow-[0_4px_16px_rgba(13,111,115,0.3)] shrink-0 transition duration-300 cursor-pointer"
                 >
                   <Compass className="size-4 mr-2 animate-pulse" />
                   Find a Host Now
@@ -371,7 +371,7 @@ export default function ToursPage() {
               <select
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
-                className="h-9 px-3 rounded-full text-xs font-semibold bg-[#161622] border border-white/15 text-white focus:outline-none focus:border-teal-500 cursor-pointer"
+                className="h-12 px-4 rounded-2xl text-xs font-semibold bg-white border border-slate-200 text-slate-800 focus:outline-none focus:border-[#0D6F73] cursor-pointer"
                 aria-label="Filter by Category"
               >
                 <option value="all">All Categories</option>
@@ -387,7 +387,7 @@ export default function ToursPage() {
               <select
                 value={selectedLocation}
                 onChange={(e) => setSelectedLocation(e.target.value)}
-                className="h-9 px-3 rounded-full text-xs font-semibold bg-[#161622] border border-white/15 text-white focus:outline-none focus:border-teal-500 cursor-pointer"
+                className="h-12 px-4 rounded-2xl text-xs font-semibold bg-white border border-slate-200 text-slate-800 focus:outline-none focus:border-[#0D6F73] cursor-pointer"
                 aria-label="Filter by Location"
               >
                 <option value="all">All Locations</option>
@@ -407,7 +407,7 @@ export default function ToursPage() {
               <select
                 value={priceFilter}
                 onChange={(e) => setPriceFilter(e.target.value as PriceFilter)}
-                className="h-9 px-3 rounded-full text-xs font-semibold bg-[#161622] border border-white/15 text-white focus:outline-none focus:border-teal-500 cursor-pointer"
+                className="h-12 px-4 rounded-2xl text-xs font-semibold bg-white border border-slate-200 text-slate-800 focus:outline-none focus:border-[#0D6F73] cursor-pointer"
                 aria-label="Filter by Price Range"
               >
                 <option value="all">All Prices</option>
@@ -425,7 +425,7 @@ export default function ToursPage() {
                     setPriceFilter("all")
                     setQuery("")
                   }}
-                  className="h-9 px-3 text-xs text-teal-400 hover:text-teal-300 font-semibold underline underline-offset-2 transition-colors ml-auto sm:ml-0"
+                  className="min-h-[48px] px-4 text-xs text-teal-400 hover:text-teal-300 font-semibold underline underline-offset-2 transition-colors ml-auto sm:ml-0"
                 >
                   Reset Filters
                 </button>
@@ -452,10 +452,10 @@ export default function ToursPage() {
  setPriceFilter(priceFilter === f.value ? "all" : f.value)
  }
  className={cn(
- "rounded-full border px-4 py-1.5 text-sm font-medium transition-colors",
+ "min-h-[48px] rounded-full border px-5 text-sm font-medium transition-colors",
  priceFilter === f.value
- ? "border-primary bg-primary/20 text-primary"
- : "border-border bg-card text-muted-foreground hover:border-primary/60 hover:text-foreground"
+ ? "border-[#0D6F73] bg-[#0D6F73] text-white"
+ : "border-slate-200 bg-white text-slate-700 hover:border-[#0D6F73]/60"
  )}
  >
  {f.label}
@@ -465,14 +465,14 @@ export default function ToursPage() {
  </div>
 
  {/* View Switcher Toggle */}
- <div className="flex items-center gap-1 rounded-full border border-border bg-card p-1 self-start sm:self-center shrink-0">
+ <div className="flex items-center gap-1 rounded-full border border-slate-200 bg-white p-1 self-start sm:self-center shrink-0">
  <button
  onClick={() => toggleViewMode("grid")}
  className={cn(
- "rounded-full p-1.5 transition-all duration-200 cursor-pointer",
+ "min-h-[40px] min-w-[40px] flex items-center justify-center rounded-full p-2 transition-all duration-200 cursor-pointer",
  viewMode === "grid"
- ? "bg-primary text-primary-foreground shadow shadow-primary/20 scale-105"
- : "text-muted-foreground hover:text-foreground"
+ ? "bg-[#0D6F73] text-white shadow-sm"
+ : "text-slate-500 hover:text-slate-900"
  )}
  title="Grid View"
  aria-label="Grid View"
@@ -482,10 +482,10 @@ export default function ToursPage() {
  <button
  onClick={() => toggleViewMode("list")}
  className={cn(
- "rounded-full p-1.5 transition-all duration-200 cursor-pointer",
+ "min-h-[40px] min-w-[40px] flex items-center justify-center rounded-full p-2 transition-all duration-200 cursor-pointer",
  viewMode === "list"
- ? "bg-primary text-primary-foreground shadow shadow-primary/20 scale-105"
- : "text-muted-foreground hover:text-foreground"
+ ? "bg-[#0D6F73] text-white shadow-sm"
+ : "text-slate-500 hover:text-slate-900"
  )}
  title="List View"
  aria-label="List View"

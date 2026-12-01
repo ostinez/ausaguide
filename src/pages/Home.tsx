@@ -87,7 +87,7 @@ export default function Home() {
           </div>
           <Link
             to="/how-it-works"
-            className="w-full sm:w-auto rounded-full px-8 py-3.5 bg-gradient-to-r from-[#0D6F73] to-teal-500 hover:from-[#095255] hover:to-teal-600 text-white font-bold text-sm shadow-lg shadow-[#0D6F73]/20 flex items-center justify-center gap-2 shrink-0 transition-all hover:scale-[1.02]"
+            className="w-full sm:w-auto min-h-[48px] rounded-full px-8 py-3.5 bg-gradient-to-r from-[#0D6F73] to-teal-500 hover:from-[#095255] hover:to-teal-600 text-white font-bold text-sm shadow-lg shadow-[#0D6F73]/20 flex items-center justify-center gap-2 shrink-0 transition-all hover:scale-[1.02]"
           >
             <span>See How It Works</span>
             <ArrowRight className="size-4" />

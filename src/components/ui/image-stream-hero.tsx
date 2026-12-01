@@ -548,7 +548,7 @@ export function ImageStreamHero() {
             )}
             <Link
               to="/tours"
-              className="w-full sm:w-auto px-7 py-3 bento-btn-secondary font-bold rounded-2xl text-sm flex items-center justify-center gap-2 cursor-pointer min-h-[44px]"
+              className="w-full sm:w-auto px-7 py-3 bento-btn-secondary font-bold rounded-2xl text-sm flex items-center justify-center gap-2 cursor-pointer min-h-[48px]"
             >
               <Compass className="size-4 text-[#317978]" />
               <span>Explore Live Tours</span>

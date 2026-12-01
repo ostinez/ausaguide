@@ -349,8 +349,8 @@ function SignInForm() {
  className="space-y-4"
  >
  <div className="text-center space-y-1">
- <h3 className="text-lg font-bold text-white">Reset Password</h3>
- <p className="text-xs text-muted-foreground">
+ <h3 className="text-lg font-bold text-slate-900">Reset Password</h3>
+ <p className="text-xs text-slate-500">
  Enter your email and we'll send you a recovery link to set a new password.
  </p>
  </div>
@@ -363,29 +363,29 @@ function SignInForm() {
  )}
 
  {infoMessage && (
- <div className="flex items-start gap-2 rounded-xl border border-[#0D6F73]/30 bg-carbon-dark shadow-modern-glow border border-brand text-brand hover:bg-carbon/10 p-3 text-xs font-semibold text-[#0D6F73] animate-in fade-in">
+ <div className="flex items-start gap-2 rounded-xl border border-[#0D6F73]/30 bg-[#0D6F73]/10 p-3 text-xs font-semibold text-[#0D6F73] animate-in fade-in">
  <CheckCircle2 className="size-4 shrink-0 mt-0.5" />
  <span>{infoMessage}</span>
  </div>
  )}
 
  <div className="space-y-2">
- <Label htmlFor="reset-email">Email Address</Label>
+ <Label htmlFor="reset-email" className="text-xs font-semibold text-slate-700">Email Address</Label>
  <div className="relative">
- <Mail className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+ <Mail className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
  <Input
  id="reset-email"
  type="email"
  placeholder="you@example.com"
  value={email}
  onChange={(e) => setEmail(e.target.value)}
- className="pl-10 border-border/80 text-foreground placeholder:text-muted-foreground/50"
+ className="h-12 rounded-2xl border border-slate-200 bg-white px-4 pl-10 text-sm text-slate-900 placeholder:text-slate-400"
  required
  />
  </div>
  </div>
 
- <Button type="submit" className="w-full rounded-full py-5 text-sm font-semibold" disabled={resetLoading}>
+ <Button type="submit" className="w-full min-h-[48px] rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-sm font-bold" disabled={resetLoading}>
  {resetLoading ? <Spinner className="size-4 text-white animate-spin" /> : "Send Link"}
  </Button>
 
@@ -436,16 +436,16 @@ function SignInForm() {
  )}
 
  <div className="space-y-2">
- <Label htmlFor="signin-email">Email or Username</Label>
+ <Label htmlFor="signin-email" className="text-xs font-semibold text-slate-700">Email or Username</Label>
  <div className="relative">
- <User className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+ <User className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
  <Input
  id="signin-email"
  type="text"
  placeholder="Email or username"
  value={email}
  onChange={(e) => setEmail(e.target.value)}
- className="pl-10 border-border/80 text-foreground placeholder:text-muted-foreground/50"
+ className="h-12 rounded-2xl border border-slate-200 bg-white px-4 pl-10 text-sm text-slate-900 placeholder:text-slate-400"
  autoComplete="username"
  required
  />
@@ -454,7 +454,7 @@ function SignInForm() {
 
  <div className="space-y-2">
  <div className="flex items-center justify-between">
- <Label htmlFor="signin-password">Password</Label>
+ <Label htmlFor="signin-password" className="text-xs font-semibold text-slate-700">Password</Label>
  <button
  type="button"
  onClick={() => {
@@ -462,27 +462,27 @@ function SignInForm() {
  setError(null)
  setInfoMessage(null)
  }}
- className="text-xs text-primary hover:text-primary/80 transition-colors cursor-pointer"
+ className="text-xs font-semibold text-[#0D6F73] hover:text-[#095457] transition-colors cursor-pointer"
  >
  Forgot password?
  </button>
  </div>
  <div className="relative">
- <Lock className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+ <Lock className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
  <Input
  id="signin-password"
  type={showPassword ? "text" : "password"}
  placeholder="Enter your password"
  value={password}
  onChange={(e) => setPassword(e.target.value)}
- className="pl-10 pr-10 border-border/80 text-foreground placeholder:text-muted-foreground/50"
+ className="h-12 rounded-2xl border border-slate-200 bg-white px-4 pl-10 pr-10 text-sm text-slate-900 placeholder:text-slate-400"
  autoComplete="current-password"
  required
  />
  <button
  type="button"
  onClick={() => setShowPassword((s) => !s)}
- className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+ className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 transition-colors"
  aria-label={showPassword ? "Hide password" : "Show password"}
  >
  {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
@@ -490,7 +490,7 @@ function SignInForm() {
  </div>
  </div>
 
- <Button type="submit" className="w-full rounded-full py-5 text-sm font-semibold" disabled={loading}>
+ <Button type="submit" className="w-full min-h-[48px] rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-sm font-bold" disabled={loading}>
  {loading ? (
  <Spinner className="size-4 text-white animate-spin" />
  ) : (
@@ -502,7 +502,7 @@ function SignInForm() {
  <button
  type="button"
  onClick={handleResendConfirmation}
- className="text-xs text-muted-foreground hover:text-[#0D6F73] transition-colors underline focus:outline-none cursor-pointer"
+ className="text-xs text-slate-500 hover:text-[#0D6F73] transition-colors underline focus:outline-none cursor-pointer"
  >
  Didn't receive the confirmation email? Resend
  </button>
@@ -510,7 +510,7 @@ function SignInForm() {
 
  <div className="flex items-center gap-3">
  <Separator className="flex-1" />
- <span className="text-xs text-muted-foreground">or continue with</span>
+ <span className="text-xs text-slate-400">or continue with</span>
  <Separator className="flex-1" />
  </div>
 
@@ -518,7 +518,7 @@ function SignInForm() {
  type="button"
  variant="outline"
  onClick={handleGoogleSignIn}
- className="w-full rounded-full py-5 text-sm font-medium border-border/80 gap-2 flex items-center justify-center"
+ className="w-full min-h-[48px] rounded-full text-sm font-bold border-slate-200 bg-white hover:bg-slate-50 text-slate-800 gap-2 flex items-center justify-center"
  >
  <GoogleIcon />
  Continue with Google
@@ -796,14 +796,14 @@ export function SignUpForm() {
  )}
 
  <div className="space-y-2">
- <Label htmlFor="signup-name">Full name</Label>
+ <Label htmlFor="signup-name" className="text-xs font-semibold text-slate-700">Full name</Label>
  <div className="relative">
- <User className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+ <User className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
  <Input
  id="signup-name"
  type="text"
  placeholder="Your name"
- className="pl-10 border-border/80 text-foreground placeholder:text-muted-foreground/50"
+ className="h-12 rounded-2xl border border-slate-200 bg-white px-4 pl-10 text-sm text-slate-900 placeholder:text-slate-400"
  value={name}
  onChange={(e) => setName(e.target.value)}
  autoComplete="off"
@@ -813,15 +813,15 @@ export function SignUpForm() {
  </div>
 
  <div className="space-y-2">
- <Label htmlFor="signup-username">Username</Label>
+ <Label htmlFor="signup-username" className="text-xs font-semibold text-slate-700">Username</Label>
  <div className="relative">
- <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-muted-foreground">@</span>
+ <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">@</span>
  <Input
  id="signup-username"
  type="text"
  placeholder="username"
  className={cn(
-  "pl-7 pr-10 border-border/80 text-foreground placeholder:text-muted-foreground/50",
+  "h-12 rounded-2xl border border-slate-200 bg-white px-4 pl-8 pr-10 text-sm text-slate-900 placeholder:text-slate-400",
   usernameStatus === "available" && "border-emerald-500 focus-visible:ring-emerald-500/30",
   (usernameStatus === "taken" || usernameStatus === "invalid") && "border-destructive focus-visible:ring-destructive/30"
  )}
@@ -869,14 +869,14 @@ export function SignUpForm() {
  </div>
 
  <div className="space-y-2">
- <Label htmlFor="signup-email">Email</Label>
+ <Label htmlFor="signup-email" className="text-xs font-semibold text-slate-700">Email</Label>
  <div className="relative">
- <Mail className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+ <Mail className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
  <Input
  id="signup-email"
  type="email"
  placeholder="you@example.com"
- className="pl-10 border-border/80 text-foreground placeholder:text-muted-foreground/50"
+ className="h-12 rounded-2xl border border-slate-200 bg-white px-4 pl-10 text-sm text-slate-900 placeholder:text-slate-400"
  value={email}
  onChange={(e) => setEmail(e.target.value)}
  autoComplete="off"
@@ -886,14 +886,14 @@ export function SignUpForm() {
  </div>
 
  <div className="space-y-2">
- <Label htmlFor="signup-password">Password</Label>
+ <Label htmlFor="signup-password" className="text-xs font-semibold text-slate-700">Password</Label>
  <div className="relative">
- <Lock className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+ <Lock className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
  <Input
  id="signup-password"
  type={showPassword ? "text" : "password"}
  placeholder="Min 8 characters"
- className="pl-10 pr-10 border-border/80 text-foreground placeholder:text-muted-foreground/50"
+ className="h-12 rounded-2xl border border-slate-200 bg-white px-4 pl-10 pr-10 text-sm text-slate-900 placeholder:text-slate-400"
  value={password}
  onChange={(e) => setPassword(e.target.value)}
  required
@@ -901,7 +901,7 @@ export function SignUpForm() {
  <button
  type="button"
  onClick={() => setShowPassword((s) => !s)}
- className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+ className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 transition-colors"
  aria-label={showPassword ? "Hide password" : "Show password"}
  >
  {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
@@ -911,14 +911,14 @@ export function SignUpForm() {
  </div>
 
  <div className="space-y-2">
- <Label htmlFor="signup-confirm-password">Confirm password</Label>
+ <Label htmlFor="signup-confirm-password" className="text-xs font-semibold text-slate-700">Confirm password</Label>
  <div className="relative">
- <Lock className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+ <Lock className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
  <Input
  id="signup-confirm-password"
  type={showConfirmPassword ? "text" : "password"}
  placeholder="Re-enter your password"
- className="pl-10 pr-10 border-border/80 text-foreground placeholder:text-muted-foreground/50"
+ className="h-12 rounded-2xl border border-slate-200 bg-white px-4 pl-10 pr-10 text-sm text-slate-900 placeholder:text-slate-400"
  value={confirmPassword}
  onChange={(e) => setConfirmPassword(e.target.value)}
  required
@@ -979,7 +979,7 @@ export function SignUpForm() {
  </Label>
  </div>
 
- <Button type="submit" className="w-full rounded-full py-5 text-sm font-semibold gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer" disabled={loading || !agreedToTerms}>
+ <Button type="submit" className="w-full min-h-[48px] rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-sm font-bold gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer" disabled={loading || !agreedToTerms}>
  {loading ? (
  <span className="flex items-center gap-2">
  <Spinner className="size-4 text-white animate-spin" />
@@ -1044,10 +1044,10 @@ export default function AuthPage() {
 
 
  return (
- <div className="flex min-h-screen items-center justify-center bg-background px-4 py-24">
+ <div className="flex min-h-screen items-center justify-center bg-[#FAF9F6] px-4 py-24">
  {/* Ambient glow */}
  <div className="pointer-events-none fixed inset-0 overflow-hidden">
- <div className="absolute -top-40 left-1/2 h-[500px] w-[700px] -translate-x-1/2 rounded-full bg-primary/8 blur-3xl" />
+ <div className="absolute -top-40 left-1/2 h-[500px] w-[700px] -translate-x-1/2 rounded-full bg-[#0D6F73]/5 blur-3xl" />
  </div>
 
  <div className="relative z-10 w-full max-w-md">
@@ -1061,42 +1061,42 @@ export default function AuthPage() {
               height={44}
               className="h-11 w-11 rounded-xl block object-contain transition-transform group-hover:scale-105"
             />
-            <span className="text-2xl font-black tracking-tight text-white font-headline">
+            <span className="text-2xl font-black tracking-tight text-slate-900 font-headline">
               Ausaguide
             </span>
           </Link>
- <p className="text-sm text-muted-foreground">
+ <p className="text-sm text-slate-500">
  Discover Kenya through local eyes
  </p>
- <div className="mt-2 text-xs font-semibold text-[#0D6F73] px-2.5 py-1 rounded-full bg-carbon-dark shadow-modern-glow border border-brand text-brand hover:bg-carbon/10 border border-[#0D6F73]/20 inline-block">
+ <div className="mt-2 text-xs font-semibold text-[#0D6F73] px-3 py-1 rounded-full bg-[#0D6F73]/10 border border-[#0D6F73]/20 inline-block">
  Early access — testing in progress
  </div>
  </div>
 
- <Card className="border-border/60 shadow-(--shadow-3)">
+ <Card className="bg-white rounded-3xl p-6 sm:p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80">
  <Tabs value={activeTab} onValueChange={handleTabChange}>
- <CardHeader className="pb-4">
+ <CardHeader className="p-0 pb-6">
  {becomeHost && (
- <div className="mb-4 rounded-xl border border-primary/20 bg-primary/10 p-4 text-center animate-in fade-in">
- <p className="text-sm font-semibold text-primary">
+ <div className="mb-4 rounded-2xl border border-[#0D6F73]/20 bg-[#0D6F73]/10 p-4 text-center animate-in fade-in">
+ <p className="text-sm font-semibold text-[#0D6F73]">
  Sign up to become a host and share your world with travelers.
  </p>
  </div>
  )}
- <TabsList className="w-full">
- <TabsTrigger value="signin" className="flex-1">
+ <TabsList className="w-full min-h-[48px] rounded-full p-1 bg-slate-100">
+ <TabsTrigger value="signin" className="flex-1 min-h-[40px] rounded-full font-bold">
  Log In
  </TabsTrigger>
  <TabsTrigger
  value="signup"
- className="flex-1"
+ className="flex-1 min-h-[40px] rounded-full font-bold"
  >
  Sign Up
  </TabsTrigger>
  </TabsList>
  </CardHeader>
 
- <CardContent>
+ <CardContent className="p-0">
  <TabsContent value="signin" className="mt-0">
  <SignInForm />
  </TabsContent>

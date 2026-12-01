@@ -595,11 +595,11 @@ export default function TourDetailPage() {
  </>
  )}
 
- <section>
- <h2 className="scroll-m-20 text-2xl font-semibold tracking-tight text-foreground">
+ <section className="space-y-4">
+ <h2 className="scroll-m-20 text-2xl font-bold tracking-tight text-slate-900">
  Your host
  </h2>
- <div className="mt-5 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+ <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
  <div className="flex items-start gap-4">
  <Avatar className="size-16 shrink-0">
  <AvatarImage src={tour.host?.avatar_url ?? ""} alt={hostName} className="object-cover" />
@@ -728,17 +728,17 @@ export default function TourDetailPage() {
  </p>
  </div>
  )}
- <div className="rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-3)]">
+ <div className="bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 text-slate-900">
  {/* Tour Booking Type Toggle Selector */}
- <div className="flex gap-2 mb-5 bg-muted/40 p-1 rounded-xl">
+ <div className="flex gap-2 mb-5 bg-slate-100 p-1 rounded-2xl">
  <button
  type="button"
  onClick={() => setBookingType('physical')}
  className={cn(
- "flex-1 py-2 text-xs font-semibold rounded-lg transition-all",
+ "flex-1 min-h-[48px] text-xs font-semibold rounded-xl transition-all",
  bookingType === 'physical'
- ? "bg-background text-foreground shadow-sm font-bold"
- : "text-muted-foreground hover:text-foreground"
+ ? "bg-white text-slate-900 shadow-sm font-bold"
+ : "text-slate-500 hover:text-slate-900"
  )}
  >
  In-Person
@@ -747,10 +747,10 @@ export default function TourDetailPage() {
  type="button"
  onClick={() => setBookingType('virtual')}
  className={cn(
- "flex-1 py-2 text-xs font-semibold rounded-lg transition-all",
+ "flex-1 min-h-[48px] text-xs font-semibold rounded-xl transition-all",
  bookingType === 'virtual'
- ? "bg-background text-foreground shadow-sm font-bold"
- : "text-muted-foreground hover:text-foreground"
+ ? "bg-white text-slate-900 shadow-sm font-bold"
+ : "text-slate-500 hover:text-slate-900"
  )}
  >
  Virtual Live
@@ -866,24 +866,24 @@ export default function TourDetailPage() {
  <Users className="size-4 text-primary" />
  Guests
  </p>
- <div className="flex items-center justify-between rounded-xl border border-border bg-muted/40 px-4 py-3">
+ <div className="flex items-center justify-between rounded-2xl border border-slate-200 bg-[#FAF9F6] px-4 py-2">
  <Button
  variant="outline"
  size="icon"
- className="size-8 rounded-full"
+ className="size-12 min-h-[48px] min-w-[48px] rounded-full border-slate-200 bg-white"
  onClick={() => setGuests((g) => Math.max(1, g - 1))}
  disabled={guests <= 1}
  aria-label="Decrease guests"
  >
  <Minus className="size-4" />
  </Button>
- <span className="text-base font-semibold tabular-nums text-foreground">
+ <span className="text-base font-semibold tabular-nums text-slate-900">
  {guests} {guests === 1 ? "guest" : "guests"}
  </span>
  <Button
  variant="outline"
  size="icon"
- className="size-8 rounded-full"
+ className="size-12 min-h-[48px] min-w-[48px] rounded-full border-slate-200 bg-white"
  onClick={() => setGuests((g) => Math.min(tour.max_guests, g + 1))}
  disabled={guests >= tour.max_guests}
  aria-label="Increase guests"
@@ -983,7 +983,7 @@ export default function TourDetailPage() {
  className="w-full rounded-full block"
  >
  <Button
- className="w-full rounded-full py-6 text-base font-semibold"
+ className="w-full min-h-[48px] rounded-full text-base font-bold bg-[#0D6F73] hover:bg-[#095457] text-white"
  disabled={!selectedDate || !selectedTime || checkingDuplicate}
  onClick={handleBookNow}
  >
