@@ -364,7 +364,7 @@ export default function ToursPage() {
             </div>
 
             {/* Filter Dropdowns */}
-            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 pt-1">
               <span className="text-xs font-semibold text-white/50 mr-1">Filter by:</span>
 
               {/* Category Dropdown */}

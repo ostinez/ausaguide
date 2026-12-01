@@ -54,13 +54,13 @@ export function DashboardShell({
 
   return (
     <div className="min-h-svh bg-[#FAF9F6] text-slate-900">
-      {/* ── Desktop Fixed Left Sidebar (md and up) ───────────────────── */}
+      {/* ── Desktop Fixed Left Sidebar (lg and up) ───────────────────── */}
       <aside
         className={cn(
-          "hidden md:flex md:fixed md:inset-y-0 md:left-0 md:z-40 md:flex-col border-r border-slate-200/80 bg-white",
+          "hidden lg:flex lg:fixed lg:top-4 lg:bottom-4 lg:left-4 lg:z-40 lg:flex-col rounded-3xl border border-slate-200/80 bg-white shadow-[0_8px_30px_rgb(0,0,0,0.04)]",
           isRail
-            ? "md:w-[76px] hover:md:w-64 transition-[width] duration-200 ease-out group/rail overflow-hidden shadow-sm hover:shadow-xl"
-            : "md:w-64"
+            ? "lg:w-[76px] hover:lg:w-64 transition-[width] duration-200 ease-out group/rail overflow-hidden hover:shadow-xl"
+            : "lg:w-64"
         )}
       >
         {/* Brand Header */}
@@ -151,8 +151,8 @@ export function DashboardShell({
         </div>
       </aside>
 
-      {/* ── Mobile Top Header & Secondary Drawer (< md) ───────────────── */}
-      <header className="sticky top-0 z-40 flex md:hidden items-center justify-between px-4 h-14 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+      {/* ── Mobile & Tablet Top Header & Secondary Drawer (< lg) ──────── */}
+      <header className="sticky top-0 z-40 flex lg:hidden items-center justify-between px-4 h-14 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
         <Link to="/" className="flex items-center gap-2 min-w-0">
           <img
             src="/logo-primary.png"
@@ -218,8 +218,8 @@ export function DashboardShell({
       )}
 
       {/* ── Main Content Area ─────────────────────────────────────────── */}
-      <div className={cn("min-h-svh flex flex-col", isRail ? "md:pl-[76px]" : "md:pl-64")}>
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 pb-24 md:pb-8">
+      <div className={cn("min-h-svh flex flex-col bg-[#FAF9F6]", isRail ? "lg:pl-[104px]" : "lg:pl-[280px]")}>
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 pb-24 lg:pb-8">
           <div className="max-w-7xl mx-auto">
             {children ?? <Outlet />}
           </div>

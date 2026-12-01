@@ -1,47 +1,75 @@
 import { useEffect, useState, useCallback } from "react"
 import { Link, useNavigate } from "react-router-dom"
-import { Calendar, ArrowRight } from "lucide-react"
+import { format } from "date-fns/format"
+import { Calendar, ArrowRight, Video, Heart } from "lucide-react"
 import { supabase } from "@/lib/supabase"
 import type { Booking } from "@/lib/types"
-import { BookingRow } from "@/components/dashboard/BookingRow"
 import { Button } from "@/components/ui/button"
 import { SkeletonDashboard } from "@/components/ui/Skeleton"
 import { cn } from "@/lib/utils"
 
-type TourTab = "upcoming" | "past" | "cancelled"
+type TourTab = "upcoming" | "past" | "cancelled" | "wishlist"
+
+interface WishlistTour {
+  id: string
+  title: string
+  price: number
+  image_url: string
+}
+
+const FALLBACK_IMAGE =
+  "https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?w=600&q=80"
 
 export default function MyTours() {
   const navigate = useNavigate()
   const userId = localStorage.getItem("user_id")
   const [bookings, setBookings] = useState<Booking[]>([])
+  const [wishlist, setWishlist] = useState<WishlistTour[]>([])
   const [activeTab, setActiveTab] = useState<TourTab>("upcoming")
   const [loading, setLoading] = useState(true)
 
-  const loadBookings = useCallback(async () => {
+  const loadData = useCallback(async () => {
     if (!userId) {
       setLoading(false)
       return
     }
     try {
-      const { data } = await supabase
-        .from("bookings")
-        .select("*, tour:tours(id, title, images, location_name)")
-        .eq("guest_id", userId)
-        .order("created_at", { ascending: false })
-      setBookings((data as unknown as Booking[]) ?? [])
+      const [bookingsRes, wishRes] = await Promise.all([
+        supabase
+          .from("bookings")
+          .select("*, tour:tours(id, title, images, location_name, tour_type), host:profiles!bookings_host_id_fkey(full_name)")
+          .eq("guest_id", userId)
+          .order("created_at", { ascending: false }),
+        supabase
+          .from("wishlists")
+          .select("id, tour:tours(id, title, price, images)")
+          .eq("user_id", userId),
+      ])
+
+      setBookings((bookingsRes.data as unknown as Booking[]) ?? [])
+      const mappedWish: WishlistTour[] = (wishRes.data ?? [])
+        .filter((w: any) => w.tour)
+        .map((w: any) => ({
+          id: w.tour.id,
+          title: w.tour.title ?? "Experience",
+          price: w.tour.price ?? 0,
+          image_url: w.tour.images?.[0] ?? FALLBACK_IMAGE,
+        }))
+      setWishlist(mappedWish)
     } finally {
       setLoading(false)
     }
   }, [userId])
 
   useEffect(() => {
-    loadBookings()
-  }, [loadBookings])
+    loadData()
+  }, [loadData])
 
-  const filtered = bookings.filter((b) => {
+  const filteredBookings = bookings.filter((b) => {
     if (activeTab === "upcoming") return b.status === "confirmed" || b.status === "pending"
     if (activeTab === "past") return b.status === "completed"
-    return b.status === "cancelled" || b.status === "declined"
+    if (activeTab === "cancelled") return b.status === "cancelled" || b.status === "declined"
+    return false
   })
 
   if (loading) {
@@ -54,20 +82,23 @@ export default function MyTours() {
 
   return (
     <div className="space-y-6 pb-16">
+      {/* Header & Tabs */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-black tracking-tight text-slate-900">My Tours</h1>
-          <p className="text-sm text-slate-500 mt-1">Manage your upcoming, past, and cancelled trips.</p>
+          <p className="text-sm text-slate-500 mt-0.5">
+            Manage your upcoming, past, cancelled, and saved journeys.
+          </p>
         </div>
 
-        <div className="inline-flex gap-1.5 rounded-full bg-white border border-slate-200 p-1.5 shadow-xs">
-          {(["upcoming", "past", "cancelled"] as TourTab[]).map((tab) => (
+        <div className="inline-flex flex-wrap gap-1.5 rounded-full bg-white border border-slate-200/80 p-1.5 shadow-sm">
+          {(["upcoming", "past", "cancelled", "wishlist"] as TourTab[]).map((tab) => (
             <button
               key={tab}
               type="button"
               onClick={() => setActiveTab(tab)}
               className={cn(
-                "px-4 py-1.5 rounded-full text-xs font-bold capitalize transition-all",
+                "px-4 py-1.5 rounded-full text-xs font-bold capitalize transition-all active:scale-95",
                 activeTab === tab
                   ? "bg-[#0D6F73] text-white"
                   : "text-slate-600 hover:text-slate-900"
@@ -79,32 +110,130 @@ export default function MyTours() {
         </div>
       </div>
 
-      <div className="rounded-3xl bg-white border border-slate-200/80 shadow-sm p-4 sm:p-6 space-y-3">
-        {filtered.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-14 gap-3 text-center">
+      {/* Wishlist Grid */}
+      {activeTab === "wishlist" ? (
+        wishlist.length === 0 ? (
+          <div className="bg-white rounded-3xl p-12 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 flex flex-col items-center text-center gap-3">
             <div className="size-12 rounded-2xl bg-[#0D6F73]/10 text-[#0D6F73] flex items-center justify-center">
-              <Calendar className="size-5" />
+              <Heart className="size-5" />
             </div>
-            <p className="font-semibold text-slate-700">No {activeTab} tours</p>
+            <p className="font-bold text-slate-800">No saved tours yet</p>
             <Link to="/tours">
               <Button className="rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-xs font-bold">
-                Explore Tours
-                <ArrowRight className="size-3.5 ml-1.5" />
+                Explore Tours <ArrowRight className="size-3.5 ml-1.5" />
               </Button>
             </Link>
           </div>
         ) : (
-          filtered.map((b) => (
-            <BookingRow
-              key={b.id}
-              booking={b}
-              showTour
-              onChat={(booking) => navigate(`/messages?bookingId=${booking.id}`)}
-              onRefresh={loadBookings}
-            />
-          ))
-        )}
-      </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {wishlist.map((item) => (
+              <div
+                key={item.id}
+                className="bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between gap-4"
+              >
+                <div className="space-y-4">
+                  <div className="relative h-44 rounded-2xl overflow-hidden">
+                    <img src={item.image_url} alt={item.title} className="w-full h-full object-cover" loading="lazy" />
+                  </div>
+                  <h3 className="text-base font-extrabold text-slate-900 leading-snug">{item.title}</h3>
+                </div>
+                <div className="flex items-center justify-between pt-3 border-t border-slate-100">
+                  <span className="text-2xl font-black text-slate-900">KSh {item.price.toLocaleString()}</span>
+                  <Link to={`/tours/${item.id}`}>
+                    <Button className="rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-xs font-bold px-4">
+                      View Tour
+                    </Button>
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
+        )
+      ) : filteredBookings.length === 0 ? (
+        <div className="bg-white rounded-3xl p-12 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 flex flex-col items-center text-center gap-3">
+          <div className="size-12 rounded-2xl bg-[#0D6F73]/10 text-[#0D6F73] flex items-center justify-center">
+            <Calendar className="size-5" />
+          </div>
+          <p className="font-bold text-slate-800">No {activeTab} tours</p>
+          <Link to="/tours">
+            <Button className="rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-xs font-bold">
+              Explore Tours <ArrowRight className="size-3.5 ml-1.5" />
+            </Button>
+          </Link>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredBookings.map((b) => {
+            const tourTitle = b.tour?.title || "Kenya Experience"
+            const tourImg = b.tour?.images?.[0] || FALLBACK_IMAGE
+            const hostName = (b as any).host?.full_name || "Local Host"
+            const dateStr = b.booking_date
+              ? format(new Date(b.booking_date), "MMM d, yyyy")
+              : "Upcoming"
+            const isVirtual = b.tour?.tour_type === "virtual"
+
+            return (
+              <div
+                key={b.id}
+                className="bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between gap-4"
+              >
+                <div className="space-y-4">
+                  <div className="relative h-44 rounded-2xl overflow-hidden">
+                    <img src={tourImg} alt={tourTitle} className="w-full h-full object-cover" loading="lazy" />
+                    <span
+                      className={cn(
+                        "absolute top-3 left-3 px-3 py-1 rounded-full text-[11px] font-bold shadow-sm capitalize",
+                        b.status === "confirmed"
+                          ? "bg-emerald-500 text-white"
+                          : b.status === "completed"
+                          ? "bg-[#0D6F73] text-white"
+                          : "bg-[#F4A261] text-slate-950"
+                      )}
+                    >
+                      {b.status}
+                    </span>
+                  </div>
+
+                  <div>
+                    <h3 className="text-base font-extrabold text-slate-900 leading-snug">{tourTitle}</h3>
+                    <p className="text-xs text-slate-500 mt-1">
+                      Host: <strong className="text-slate-700">{hostName}</strong>
+                    </p>
+                    <p className="text-xs text-slate-500 mt-0.5 flex items-center gap-1.5">
+                      <Calendar className="size-3.5 text-[#0D6F73]" />
+                      {dateStr}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between pt-3 border-t border-slate-100">
+                  <span className="text-2xl font-black text-slate-900">
+                    KSh {(b.total_price ?? 0).toLocaleString()}
+                  </span>
+                  {isVirtual && b.status === "confirmed" ? (
+                    <Button
+                      type="button"
+                      onClick={() => navigate(`/messages?bookingId=${b.id}`)}
+                      className="rounded-full bg-[#F4A261] hover:bg-[#e5924f] text-slate-950 text-xs font-bold px-4 gap-1.5"
+                    >
+                      <Video className="size-3.5" />
+                      Join Call
+                    </Button>
+                  ) : (
+                    <Button
+                      type="button"
+                      onClick={() => navigate(`/confirmation/${b.id}`)}
+                      className="rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-xs font-bold px-4"
+                    >
+                      View Ticket
+                    </Button>
+                  )}
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      )}
     </div>
   )
 }

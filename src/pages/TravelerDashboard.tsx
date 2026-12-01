@@ -64,7 +64,7 @@ export default function TravelerDashboard() {
       const [profileRes, bookingsRes] = await Promise.all([
         supabase
           .from("profiles")
-          .select("full_name, email, avatar_url, travel_interests")
+          .select("full_name, email, avatar_url, travel_interests, best_travel_days")
           .eq("id", userId)
           .maybeSingle(),
         supabase
@@ -72,6 +72,8 @@ export default function TravelerDashboard() {
           .select("id, status, total_price")
           .eq("guest_id", userId),
       ])
+
+      console.log("[TravelerDashboard] profile:", profileRes.data)
 
       if (profileRes.data) {
         if (profileRes.data.full_name) setFullName(profileRes.data.full_name)
@@ -178,7 +180,7 @@ export default function TravelerDashboard() {
   return (
     <div className="space-y-6 pb-16">
       {/* ── Top Row: Profile Header Card ── */}
-      <div className="rounded-3xl p-6 shadow-sm bg-white border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] bg-white border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           {avatarUrl ? (
             <img
@@ -222,7 +224,7 @@ export default function TravelerDashboard() {
       </div>
 
       {/* ── 3 Stat Cards ── */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Link to="/financials" className="block group">
           <StatCard
             icon={TrendingUp}
@@ -256,9 +258,9 @@ export default function TravelerDashboard() {
       </div>
 
       {/* ── Middle Row: Analytics Grid ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Card: Travel Activity */}
-        <div className="lg:col-span-2 rounded-3xl p-6 shadow-sm bg-white border border-slate-200/80 flex flex-col justify-between gap-4">
+        <div className="lg:col-span-2 rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] bg-white border border-slate-200/80 flex flex-col justify-between gap-4">
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-lg font-bold text-slate-900">Travel Activity</h2>
@@ -304,7 +306,7 @@ export default function TravelerDashboard() {
         </div>
 
         {/* Right Card: Tour Interests PieChart */}
-        <div className="rounded-3xl p-6 shadow-sm bg-white border border-slate-200/80 flex flex-col justify-between gap-4">
+        <div className="lg:col-span-1 rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] bg-white border border-slate-200/80 flex flex-col justify-between gap-4">
           <div>
             <h2 className="text-lg font-bold text-slate-900">Tour Interests</h2>
             <p className="text-xs text-slate-500 mt-0.5">

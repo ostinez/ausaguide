@@ -113,7 +113,7 @@ export default function Financials() {
       </div>
 
       {/* Top Row: Total Spent, Total Saved, Pending Refunds */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-100">
           <div className="flex items-center justify-between">
             <p className="text-slate-500 text-xs font-semibold tracking-wide uppercase">

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { useNavigate, Link, useSearchParams } from "react-router-dom"
-import { User, Bell, Lock, Tag, CheckCircle2, Settings, Shield, DollarSign, MapPin, ExternalLink, ArrowLeft, BadgeCheck, Upload, Clock } from "lucide-react"
+import { User, Bell, Lock, Tag, CheckCircle2, Settings, Shield, DollarSign, MapPin, ExternalLink, ArrowLeft, BadgeCheck, Upload, Clock, Pencil } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
@@ -15,7 +15,6 @@ import { PlusSpinner } from "@/components/ui/PlusSpinner"
 import { validatePhone } from "@/lib/validation"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { getHostInitials } from "@/lib/tour-utils"
-import Dropzone from "@/components/ui/Dropzone"
 import OtpInput from "@/components/ui/OtpInput"
 import { Switch } from "@/components/ui/switch"
 
@@ -543,7 +542,7 @@ export default function SettingsPage() {
 
  {/* Content Panel */}
  <div className="space-y-6">
- <form onSubmit={handleSave} className="rounded-3xl border border-slate-200/80 bg-white shadow-[0_10px_30px_-10px_rgba(13,111,115,0.08)] p-6 sm:p-8">
+ <form onSubmit={handleSave} className="rounded-3xl border border-slate-200/80 bg-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] p-6 sm:p-8">
  {activeTab === "personal" && (
  <div className="space-y-5">
  <div className="flex flex-wrap items-center justify-between gap-2">
@@ -558,47 +557,58 @@ export default function SettingsPage() {
               )}
             </div>
  
- <div className="flex flex-col sm:flex-row items-center gap-6 pb-4 border-b border-border/40">
- <div className="relative size-20 shrink-0">
- <Avatar className="size-full border-2 border-primary/20">
- {avatarUrl ? (
- <img loading="lazy" decoding="async" src={avatarUrl} alt={name} className="h-full w-full object-cover" />
- ) : (
- <AvatarFallback className="bg-primary/20 text-2xl font-bold text-primary">
- {getHostInitials(name)}
- </AvatarFallback>
- )}
- </Avatar>
- {uploadingAvatar && (
- <div className="absolute inset-0 flex items-center justify-center rounded-full bg-black/60 -[1px]">
- <Spinner className="size-6 text-primary" />
- </div>
- )}
- </div>
- <div className="flex-1 w-full space-y-2">
- <Label>Profile Picture</Label>
- <Dropzone
- bucket="avatars"
- multiple={false}
- value={avatarUrl ? [avatarUrl] : []}
- onChange={async (urls) => {
- const newUrl = urls[0] || null
- setAvatarUrl(newUrl)
- if (userId) {
- try {
- await updateProfile(userId, { avatar_url: newUrl })
- toast.success("Profile photo updated!")
- window.dispatchEvent(new Event("profile-updated"))
- } catch (err) {
- console.error("Auto-save avatar failed:", err)
- toast.error("Failed to auto-save profile photo.")
- }
- }
- }}
- onUploadingChange={setUploadingAvatar}
- aspectRatio="square"
- />
- </div>
+ <div className="flex flex-col items-center justify-center pb-4 border-b border-slate-100">
+   <div className="relative size-28">
+     <Avatar className="size-full border-4 border-[#FAF9F6] shadow-md">
+       {avatarUrl ? (
+         <img loading="lazy" decoding="async" src={avatarUrl} alt={name} className="h-full w-full object-cover" />
+       ) : (
+         <AvatarFallback className="bg-[#0D6F73]/15 text-2xl font-bold text-[#0D6F73]">
+           {getHostInitials(name)}
+         </AvatarFallback>
+       )}
+     </Avatar>
+     {uploadingAvatar && (
+       <div className="absolute inset-0 flex items-center justify-center rounded-full bg-black/50">
+         <Spinner className="size-6 text-white" />
+       </div>
+     )}
+     <label
+       title="Change profile photo"
+       className="absolute bottom-0 right-0 size-8 rounded-full bg-slate-900 hover:bg-slate-800 text-white flex items-center justify-center shadow-md ring-2 ring-white cursor-pointer transition-all"
+     >
+       <Pencil className="size-3.5" />
+       <input
+         type="file"
+         accept="image/*"
+         className="hidden"
+         onChange={async (e) => {
+           const file = e.target.files?.[0]
+           if (!file || !userId) return
+           setUploadingAvatar(true)
+           try {
+             const ext = file.name.split(".").pop() || "jpg"
+             const path = `avatars/${userId}-${Date.now()}.${ext}`
+             const { error: uploadErr } = await supabase.storage
+               .from("avatars")
+               .upload(path, file, { upsert: true })
+             if (uploadErr) throw uploadErr
+             const { data: pub } = supabase.storage.from("avatars").getPublicUrl(path)
+             setAvatarUrl(pub.publicUrl)
+             await updateProfile(userId, { avatar_url: pub.publicUrl })
+             toast.success("Profile photo updated!")
+             window.dispatchEvent(new Event("profile-updated"))
+           } catch (err) {
+             console.error("Avatar upload failed:", err)
+             toast.error("Failed to upload profile photo.")
+           } finally {
+             setUploadingAvatar(false)
+           }
+         }}
+       />
+     </label>
+   </div>
+   <p className="text-xs text-slate-400 mt-3">Click the pencil icon to update your photo</p>
  </div>
 
  <div className="grid gap-4 sm:grid-cols-2">

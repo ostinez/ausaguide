@@ -1,539 +1,334 @@
-import { useState, useEffect, useRef, useCallback, useMemo } from "react"
-import { useNavigate } from "react-router-dom"
+import { useState } from "react"
+import { Link } from "react-router-dom"
 import {
-  Rss, Globe, ImageIcon, X, Loader2, ChevronLeft, ChevronRight, ArrowLeft, AlertTriangle, Link2
+  Plus,
+  Heart,
+  MessageCircle,
+  Share2,
+  BadgeCheck,
+  Globe,
 } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { supabase } from "@/lib/supabase"
-import { fetchPosts, createPost, toggleFollow, fetchUserFollows, type Post, type PostLiker } from "@/lib/api/content"
-import { cn } from "@/lib/utils"
 import { toast } from "sonner"
-import { useSEO } from "@/hooks/useSEO"
-import { SkeletonPostCard } from "@/components/ui/Skeleton"
-import { PostCard } from "@/components/feed/PostCard"
+import { cn } from "@/lib/utils"
 
-
-
-function CreatePostCard({ currentUserId, onCreated }: { currentUserId: string; onCreated: (p: Post) => void }) {
- const [content, setContent] = useState("")
- const [imageFiles, setImageFiles] = useState<File[]>([])
- const [imagePreviews, setImagePreviews] = useState<string[]>([])
- const [saving, setSaving] = useState(false)
- const [showSocials, setShowSocials] = useState(false)
- const [instagram, setInstagram] = useState("")
- const [tiktok, setTiktok] = useState("")
- const [facebook, setFacebook] = useState("")
- const [reddit, setReddit] = useState("")
- const fileRef = useRef<HTMLInputElement>(null)
-
- const handleImages = (files: FileList) => {
- const validFiles: File[] = []
- const previews: string[] = []
-
- const remainingSlots = 4 - imageFiles.length
- const count = Math.min(files.length, remainingSlots)
-
- for (let i = 0; i < count; i++) {
- const file = files[i]
- if (file.size > 5 * 1024 * 1024) {
- toast.error(`${file.name} is too large (max 5MB)`)
- continue
- }
- validFiles.push(file)
- previews.push(URL.createObjectURL(file))
- }
-
- setImageFiles(prev => [...prev, ...validFiles])
- setImagePreviews(prev => [...prev, ...previews])
- }
-
- const removeImage = (index: number) => {
- setImageFiles(prev => prev.filter((_, i) => i !== index))
- setImagePreviews(prev => prev.filter((_, i) => i !== index))
- }
-
- const handleSubmit = async () => {
- if (!content.trim() && imageFiles.length === 0) return
- setSaving(true)
- try {
- const uploadPromises = imageFiles.map(async (file) => {
- const ext = file.name.split(".").pop() || "jpeg"
- const path = `${currentUserId}/${Date.now()}_${Math.random().toString(36).slice(2, 6)}.${ext}`
- const { error: upErr } = await supabase.storage.from("posts").upload(path, file)
- if (upErr) throw upErr
- const { data: { publicUrl } } = supabase.storage.from("posts").getPublicUrl(path)
- return publicUrl
- })
-
- const imageUrls = await Promise.all(uploadPromises)
-
- const post = await createPost(currentUserId, content, imageUrls, {
- instagram: instagram.trim() || null,
- tiktok: tiktok.trim() || null,
- facebook: facebook.trim() || null,
- reddit: reddit.trim() || null,
- })
- onCreated(post)
- setContent("")
- setImageFiles([])
- setImagePreviews([])
- setInstagram("")
- setTiktok("")
- setFacebook("")
- setReddit("")
- setShowSocials(false)
- toast.success("Post shared!")
- } catch (err: any) {
- toast.error(err.message ?? "Failed to post.")
- } finally {
- setSaving(false)
- }
- }
-
- return (
- <div className="rounded-2xl border border-border/60 bg-card shadow-modern p-4 space-y-3">
- <textarea
-        id="new-post-input"
-        placeholder="Share a travel moment, tip, or story…"
-        value={content}
-        onChange={e => setContent(e.target.value)}
-        rows={6}
-        className="w-full bg-transparent text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none min-h-[180px] overflow-y-auto resize-y leading-relaxed"
-      />
- {imagePreviews.length > 0 && (
- <div className="grid grid-cols-2 gap-2 w-full max-w-md">
- {imagePreviews.map((preview, index) => (
- <div className="relative aspect-video rounded-xl overflow-hidden border border-border/40 group" key={index}>
- <img loading="lazy" decoding="async" src={preview} alt={`Preview ${index}`} className="w-full h-full object-cover" />
- <button
- type="button"
- className="absolute top-1.5 right-1.5 size-6 rounded-full bg-black/60 flex items-center justify-center hover:bg-black/80 transition-colors z-10"
- onClick={() => removeImage(index)}
- >
- <X className="size-3.5 text-white" />
- </button>
- </div>
- ))}
- </div>
- )}
- {/* Social Links Expandable Section */}
- <div className="space-y-2 border-t border-border/20 pt-2">
- <button
- type="button"
- onClick={() => setShowSocials(!showSocials)}
- className="text-xs text-muted-foreground hover:text-primary transition-colors flex items-center gap-1.5 font-semibold"
- >
- <Link2 className="size-3.5" />
- <span>{showSocials ? "Hide Social Links" : "Add Social Links"}</span>
- </button>
- {showSocials && (
- <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 bg-card shadow-modern rounded-xl border border-white/5 animate-in fade-in duration-200">
- {[
- { id: "post-instagram", label: "Instagram", placeholder: "@handle or URL", value: instagram, set: setInstagram },
- { id: "post-tiktok", label: "TikTok", placeholder: "@handle or URL", value: tiktok, set: setTiktok },
- { id: "post-facebook", label: "Facebook", placeholder: "handle or URL", value: facebook, set: setFacebook },
- { id: "post-reddit", label: "Reddit", placeholder: "username or URL", value: reddit, set: setReddit },
- ].map(({ id, label, placeholder, value, set }) => (
- <div key={id} className="space-y-1">
- <label htmlFor={id} className="text-[10px] font-bold text-muted-foreground uppercase">{label}</label>
- <input
- id={id}
- type="text"
- placeholder={placeholder}
- value={value}
- onChange={e => set(e.target.value)}
- className="w-full rounded-lg border border-border/60 bg-background/50 px-2.5 py-1.5 text-xs text-foreground placeholder:text-muted-foreground/45 focus:outline-none focus:ring-1 focus:ring-primary"
- />
- </div>
- ))}
- </div>
- )}
- </div>
-
- <div className="flex items-center justify-between border-t border-border/40 pt-3">
- <div className="flex items-center gap-2">
- <input
- ref={fileRef}
- type="file"
- accept="image/*"
- multiple
- className="hidden"
- onChange={e => { if (e.target.files) handleImages(e.target.files); e.target.value = "" }}
- />
- <button
- onClick={() => fileRef.current?.click()}
- disabled={imageFiles.length >= 4}
- className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
- >
- <ImageIcon className="size-4" /> Photo ({imageFiles.length}/4)
- </button>
- </div>
- <Button
- id="post-submit-btn"
- size="sm"
- className="rounded-full px-5 bg-carbon-dark shadow-modern-glow border border-brand text-brand hover:bg-carbon hover:bg-[#6b47d6] text-white text-xs font-semibold"
- onClick={handleSubmit}
- disabled={saving || (!content.trim() && imageFiles.length === 0)}
- >
- {saving ? <Loader2 className="size-3 animate-spin" /> : "Post"}
- </Button>
- </div>
- </div>
- )
+interface StoryItem {
+  id: string
+  name: string
+  avatar: string
 }
 
-function PrivatePostImage({ src, alt, className, onClick }: { src: string; alt?: string; className?: string; onClick?: () => void }) {
- const [signedUrl, setSignedUrl] = useState<string | null>(null)
-
- useEffect(() => {
- let active = true
- async function load() {
- try {
- let path = src
- if (src.includes("/object/public/posts/")) {
- path = src.split("/object/public/posts/")[1]
- } else if (src.includes("/object/sign/posts/")) {
- path = src.split("/object/sign/posts/")[1]?.split("?")[0]
- } else if (src.includes("/object/public/chat-images/")) {
- path = src.split("/object/public/chat-images/")[1]
- const { data, error } = await supabase.storage.from("chat-images").createSignedUrl(path, 3600)
- if (!error && data?.signedUrl && active) {
- setSignedUrl(data.signedUrl)
- return
- }
- }
- const { data, error } = await supabase.storage.from("posts").createSignedUrl(path, 3600)
- if (!error && data?.signedUrl && active) {
- setSignedUrl(data.signedUrl)
- } else if (active) {
- setSignedUrl(src)
- }
- } catch {
- if (active) setSignedUrl(src)
- }
- }
- if (src) load()
- return () => { active = false }
- }, [src])
-
- if (!signedUrl) return <div className={cn("bg-muted/20 animate-pulse rounded-xl w-full h-full min-h-[4rem]", className)} />
-
- return (
- <img
- src={signedUrl}
- alt={alt}
- className={className}
- onClick={onClick}
- loading="lazy"
- />
- )
+interface FeedPost {
+  id: string
+  author: string
+  avatar: string
+  buddies: number
+  isHost: boolean
+  timestamp: string
+  snippet: string
+  transport: number
+  food: number
+  activities: number
+  budgetTag: "#StrictBudget" | "#WorthTheSplurge"
+  likes: number
+  comments: number
 }
 
+const STORIES: StoryItem[] = [
+  {
+    id: "s1",
+    name: "David K.",
+    avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&q=80",
+  },
+  {
+    id: "s2",
+    name: "Sarah",
+    avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&q=80",
+  },
+  {
+    id: "s3",
+    name: "Grace N.",
+    avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&q=80",
+  },
+  {
+    id: "s4",
+    name: "Hassan",
+    avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&q=80",
+  },
+]
 
+const MOCK_POSTS: FeedPost[] = [
+  {
+    id: "post-1",
+    author: "Sarah",
+    avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&q=80",
+    buddies: 38,
+    isHost: false,
+    timestamp: "2h ago",
+    snippet:
+      "Diani was amazing, but I learned a lot about the hidden costs of beach transfers and reef gear. Here is my honest breakdown so you can plan smarter!",
+    transport: 5000,
+    food: 3500,
+    activities: 2000,
+    budgetTag: "#StrictBudget",
+    likes: 42,
+    comments: 9,
+  },
+  {
+    id: "post-2",
+    author: "Grace Nanjala",
+    avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&q=80",
+    buddies: 142,
+    isHost: true,
+    timestamp: "5h ago",
+    snippet:
+      "Guided a sunrise walk along the Talek river today! If you're planning a Mara trip this month, here's what a typical day costs on the ground.",
+    transport: 6500,
+    food: 2800,
+    activities: 4200,
+    budgetTag: "#WorthTheSplurge",
+    likes: 87,
+    comments: 19,
+  },
+  {
+    id: "post-3",
+    author: "David Kamau",
+    avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&q=80",
+    buddies: 94,
+    isHost: true,
+    timestamp: "1d ago",
+    snippet:
+      "Nairobi National Park at 6:30 AM is unbeatable. Kept transport tight by sharing a safari van with two other AusaGuide travelers.",
+    transport: 3200,
+    food: 1800,
+    activities: 4000,
+    budgetTag: "#StrictBudget",
+    likes: 64,
+    comments: 14,
+  },
+]
 
-function ImageLightbox({ urls, initialIndex, onClose }: { urls: string[], initialIndex: number, onClose: () => void }) {
- const [currentIndex, setCurrentIndex] = useState(initialIndex)
+export default function Feed() {
+  const [likedIds, setLikedIds] = useState<Set<string>>(new Set())
 
- useEffect(() => {
- const handleKeyDown = (e: KeyboardEvent) => {
- if (e.key === 'Escape') onClose()
- if (e.key === 'ArrowLeft') setCurrentIndex(prev => (prev > 0 ? prev - 1 : urls.length - 1))
- if (e.key === 'ArrowRight') setCurrentIndex(prev => (prev < urls.length - 1 ? prev + 1 : 0))
- }
- window.addEventListener('keydown', handleKeyDown)
- document.body.style.overflow = 'hidden'
- return () => {
- window.removeEventListener('keydown', handleKeyDown)
- document.body.style.overflow = ''
- }
- }, [urls.length, onClose])
-
- return (
- <div className="fixed inset-0 z-[150] bg-black/95 flex flex-col" onClick={onClose}>
- <div className="flex justify-between items-center p-4">
- <span className="text-white text-sm font-medium">{currentIndex + 1} / {urls.length}</span>
- <button onClick={onClose} className="p-2 bg-black/50 hover:bg-card shadow-modern rounded-full text-white transition-colors">
- <X className="size-5" />
- </button>
- </div>
- <div className="flex-1 relative flex items-center justify-center p-2" onClick={e => e.stopPropagation()}>
- <PrivatePostImage 
- src={urls[currentIndex]} 
- alt="Expanded view" 
- className="max-w-full max-h-full object-contain"
- />
- 
- {urls.length > 1 && (
- <>
- <button 
- className="absolute left-4 p-3 bg-black/50 hover:bg-card shadow-modern rounded-full text-white transition-colors"
- onClick={(e) => { e.stopPropagation(); setCurrentIndex(prev => (prev > 0 ? prev - 1 : urls.length - 1)) }}
- >
- <ChevronLeft className="size-6" />
- </button>
- <button 
- className="absolute right-4 p-3 bg-black/50 hover:bg-card shadow-modern rounded-full text-white transition-colors"
- onClick={(e) => { e.stopPropagation(); setCurrentIndex(prev => (prev < urls.length - 1 ? prev + 1 : 0)) }}
- >
- <ChevronRight className="size-6" />
- </button>
- </>
- )}
- </div>
- </div>
- )
-}
-
-// PostCard component is imported from "@/components/feed/PostCard"
-
-
-export default function FeedPage() {
- useSEO({
- title: "Ausaguide Community Feed",
- description: "Posts, tips, and stories from Ausaguide travelers and local hosts in Kenya.",
- url: "https://ausaguide.com/feed",
- })
- const navigate = useNavigate()
- const [currentUserId, setCurrentUserId] = useState<string | null>(null)
- const [posts, setPosts] = useState<Post[]>([])
- const [followingIds, setFollowingIds] = useState<string[]>([])
- const [loading, setLoading] = useState(true)
- const [feedError, setFeedError] = useState(false)
- const [filter, setFilter] = useState<"all" | "favorites">("all")
- const [lightboxData, setLightboxData] = useState<{ urls: string[], index: number } | null>(null)
-
- useEffect(() => {
- supabase.auth.getUser().then(({ data }) => {
- const uid = data.user?.id ?? null
- setCurrentUserId(uid)
- if (uid) {
- fetchUserFollows(uid).then(setFollowingIds).catch(console.error)
- }
- })
- }, [])
-
- const loadFeed = async () => {
-    setLoading(true)
-    setFeedError(false)
-    try {
-      const data = await fetchPosts()
-      setPosts(data ?? [])
-    } catch (err) {
-      console.error("[FeedPage] Error loading posts:", err)
-      setPosts([])
-      setFeedError(false)
-    } finally {
-      setLoading(false)
-    }
+  const toggleLike = (id: string) => {
+    setLikedIds((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
   }
 
- // Real-time Postgres subscriptions for likes and saves
- useEffect(() => {
- // Debounce timer to avoid rapid refetches from realtime
- let refetchTimer: ReturnType<typeof setTimeout> | null = null
- const scheduleRefetch = () => {
- if (refetchTimer) clearTimeout(refetchTimer)
- refetchTimer = setTimeout(() => {
- fetchPosts().then(setPosts).catch(console.error)
- }, 1500)
- }
+  const handleCopyLink = (postId: string) => {
+    const url = `${window.location.origin}/feed#${postId}`
+    navigator.clipboard?.writeText(url).catch(() => {})
+    toast.success("Post link copied to clipboard!")
+  }
 
- const likesChannel = supabase
- .channel("feed-likes-realtime")
- .on(
- "postgres_changes",
- { event: "*", schema: "public", table: "likes" },
- scheduleRefetch
- )
- .subscribe()
+  return (
+    <div className="space-y-6 pb-24 relative">
+      <div>
+        <h1 className="text-2xl font-black tracking-tight text-slate-900">
+          Community Feed
+        </h1>
+        <p className="text-sm text-slate-500 mt-0.5">
+          Real travel stories, live moments, and honest trip budgets.
+        </p>
+      </div>
 
- const savesChannel = supabase
- .channel("feed-saves-realtime")
- .on(
- "postgres_changes",
- { event: "*", schema: "public", table: "saves" },
- scheduleRefetch
- )
- .subscribe()
+      {/* Safety Filter Banner */}
+      <div className="rounded-2xl bg-[#0D6F73]/8 border border-[#0D6F73]/20 px-4 py-3 text-xs font-medium text-[#0D6F73]">
+        🛡️ For your safety, sharing phone numbers or external links in posts is restricted to keep the AusaGuide community secure.
+      </div>
 
- return () => {
- if (refetchTimer) clearTimeout(refetchTimer)
- likesChannel.unsubscribe()
- savesChannel.unsubscribe()
- supabase.removeChannel(likesChannel)
- supabase.removeChannel(savesChannel)
- }
- }, [])
+      {/* Top Section: Stories */}
+      <div className="rounded-3xl p-5 sm:p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] bg-white border border-slate-200/80">
+        <div className="overflow-x-auto flex gap-4 pb-1">
+          {/* Your Story */}
+          <button
+            type="button"
+            onClick={() => toast.info("Story upload coming soon!")}
+            className="flex flex-col items-center gap-1.5 shrink-0 min-h-10 transition-transform active:scale-95"
+          >
+            <div className="size-16 rounded-full border-2 border-dashed border-[#0D6F73]/50 bg-[#FAF9F6] flex items-center justify-center text-[#0D6F73]">
+              <Plus className="size-6" />
+            </div>
+            <span className="text-[11px] font-bold text-slate-700">Your Story</span>
+          </button>
 
- useEffect(() => {
- loadFeed()
- }, [])
+          {STORIES.map((story) => (
+            <button
+              key={story.id}
+              type="button"
+              className="flex flex-col items-center gap-1.5 shrink-0 min-h-10 transition-transform active:scale-95"
+            >
+              <div className="size-16 rounded-full p-[2.5px] bg-gradient-to-tr from-[#F4A261] via-rose-500 to-[#0D6F73] overflow-hidden">
+                <img
+                  src={story.avatar}
+                  alt={story.name}
+                  className="w-full h-auto aspect-square rounded-full object-cover border-2 border-white"
+                  loading="lazy"
+                />
+              </div>
+              <span className="text-[11px] font-semibold text-slate-600">{story.name}</span>
+            </button>
+          ))}
+        </div>
+      </div>
 
- const handleFollowToggle = async (authorId: string) => {
- if (!currentUserId) return
- const isFollowing = followingIds.includes(authorId)
- try {
- await toggleFollow(currentUserId, authorId, !isFollowing)
- setFollowingIds(prev =>
- isFollowing ? prev.filter(id => id !== authorId) : [...prev, authorId]
- )
- toast.success(isFollowing ? "Unfollowed user." : "Following user!")
- } catch (err: any) {
- toast.error(err.message || "Failed to update follow status.")
- }
- }
+      {/* Feed List */}
+      <div className="max-w-2xl mx-auto w-full px-4 space-y-6">
+        {MOCK_POSTS.map((post) => {
+          const liked = likedIds.has(post.id)
+          const total = post.transport + post.food + post.activities
 
- const handleLikesChange = useCallback((postId: string, newLikes: PostLiker[]) => {
- setPosts(prev => prev.map(p => p.id === postId ? { ...p, likes: newLikes } : p))
- }, [])
+          return (
+            <article
+              key={post.id}
+              id={post.id}
+              className="rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] bg-white border border-slate-200/80 space-y-4"
+            >
+              {/* Header */}
+              <div className="flex items-center gap-3">
+                <div className="size-11 rounded-full overflow-hidden border border-slate-200 shrink-0">
+                  <img
+                    src={post.avatar}
+                    alt={post.author}
+                    className="w-full h-auto aspect-square object-cover"
+                    loading="lazy"
+                  />
+                </div>
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-extrabold text-sm text-slate-900">
+                      {post.author}
+                    </span>
+                    {post.isHost ? (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#0D6F73] text-white">
+                        <BadgeCheck className="size-3" />
+                        Verified Host
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">
+                        Traveler
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-2 text-[11px] text-slate-500 mt-0.5">
+                    <span>{post.buddies} Travel Buddies</span>
+                    <span>·</span>
+                    <span>{post.timestamp}</span>
+                    <Globe className="size-3 text-slate-400" />
+                  </div>
+                </div>
+              </div>
 
- // Filter & Sort Posts: Show followed users first in 'all' view (memoized)
- const displayPosts = useMemo(() => posts
- .filter(post => {
- if (filter === "favorites") {
- return currentUserId ? (post.saves || []).some(s => s.user_id === currentUserId) : false
- }
- return true
- })
- .sort((a, b) => {
- if (filter === "all") {
- const aFollowed = followingIds.includes(a.user_id) ? 1 : 0
- const bFollowed = followingIds.includes(b.user_id) ? 1 : 0
- if (aFollowed !== bFollowed) return bFollowed - aFollowed
- }
- return new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
- }), [posts, filter, currentUserId, followingIds])
+              {/* Body */}
+              <p className="text-sm text-slate-700 leading-relaxed">{post.snippet}</p>
 
- return (
- <div className="min-h-screen bg-background pt-24 pb-20">
- <div className="mx-auto max-w-xl px-4 space-y-5">
- {/* Header */}
- <div className="flex items-center justify-between mb-2">
- <div className="flex items-center gap-3">
- <button
- onClick={() => window.history.length > 1 ? navigate(-1) : navigate("/dashboard")}
- aria-label="Go back"
- className="p-2.5 hover:bg-muted/40 rounded-xl transition-all min-h-[44px] min-w-[44px] flex items-center justify-center active:scale-95"
- title="Back"
- >
- <ArrowLeft className="size-5" />
- </button>
- <div className="size-9 rounded-full bg-carbon-dark shadow-modern-glow border border-brand text-brand hover:bg-carbon/10 border border-[#0D6F73]/20 flex items-center justify-center">
- <Rss className="size-4 text-[#0D6F73]" />
- </div>
- <div>
- <h1 className="text-xl font-bold tracking-tight text-white">Community Feed</h1>
- <span className="flex items-center gap-1.5">
- <Globe className="size-3.5 text-[#0D6F73]" />
- Public Shared Space
- </span>
- </div>
- </div>
- </div>
+              {/* Journal Link */}
+              <div>
+                <Link
+                  to="/journal"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-xs font-bold px-4 min-h-10 shadow-sm transition-all active:scale-95"
+                >
+                  <span>📖 Read the full story in my Journal</span>
+                </Link>
+              </div>
 
- {/* Create post (logged in only) */}
- {currentUserId && (
- <CreatePostCard
- currentUserId={currentUserId}
- onCreated={post => setPosts(prev => [post, ...prev])}
- />
- )}
- {!currentUserId && (
- <div className="rounded-2xl border border-border/60 bg-card shadow-modern p-4 text-center space-y-2">
- <p className="text-sm text-muted-foreground">Sign in to share your travel stories</p>
- <Button size="sm" className="rounded-full" onClick={() => navigate("/auth")}>Sign in</Button>
- </div>
- )}
+              {/* Trip Budget Breakdown */}
+              <div className="rounded-2xl bg-[#FAF9F6] border border-slate-200/80 p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <p className="text-xs font-extrabold uppercase tracking-wide text-slate-700">
+                    Trip Budget Breakdown
+                  </p>
+                  <span className="text-[11px] font-bold text-[#0D6F73]">
+                    Total: KES {total.toLocaleString()}
+                  </span>
+                </div>
 
- {/* Filters Panel (Tabs) */}
- {currentUserId && (
- <div className="flex border-b border-border/40 gap-6">
- <button
- onClick={() => setFilter("all")}
- className={cn(
- "pb-3 text-sm font-semibold transition-all relative",
- filter === "all" ? "text-primary" : "text-muted-foreground hover:text-foreground"
- )}
- >
- All Posts
- {filter === "all" && (
- <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary rounded-full" />
- )}
- </button>
- <button
- onClick={() => setFilter("favorites")}
- className={cn(
- "pb-3 text-sm font-semibold transition-all relative flex items-center gap-1",
- filter === "favorites" ? "text-primary" : "text-muted-foreground hover:text-foreground"
- )}
- >
- <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-3.5">
- <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
- </svg>
- Favorites
- {filter === "favorites" && (
- <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary rounded-full" />
- )}
- </button>
- </div>
- )}
+                <div className="space-y-2 text-xs font-semibold text-slate-700">
+                  <div className="flex items-center justify-between">
+                    <span>🚗 Transport</span>
+                    <span className="font-bold text-slate-900">
+                      KES {post.transport.toLocaleString()}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span>🍲 Food</span>
+                    <span className="font-bold text-slate-900">
+                      KES {post.food.toLocaleString()}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span>🎟️ Activities</span>
+                    <span className="font-bold text-slate-900">
+                      KES {post.activities.toLocaleString()}
+                    </span>
+                  </div>
+                </div>
 
- {/* Feed */}
- {loading ? (
- <div className="space-y-4 animate-in fade-in duration-300">
- <SkeletonPostCard />
- <SkeletonPostCard />
- <SkeletonPostCard className="hidden sm:block" />
- <SkeletonPostCard className="hidden sm:block" />
- </div>
- ) : feedError ? (
- <div className="flex flex-col items-center gap-4 py-16 text-center animate-in fade-in duration-300">
- <div className="size-14 rounded-full bg-red-500/10 flex items-center justify-center">
- <AlertTriangle className="size-6 text-red-500" />
- </div>
- <div>
- <p className="text-sm font-semibold text-white">Couldn't load the feed</p>
- <p className="text-xs text-muted-foreground mt-1">There was a problem connecting to the server.</p>
- </div>
- <button
- onClick={loadFeed}
- className="px-4 py-2 rounded-full bg-carbon-dark shadow-modern-glow border border-brand text-brand hover:bg-carbon text-white text-xs font-semibold hover:bg-[#6b47d6] transition-colors"
- >
- Try Again
- </button>
- </div>
- ) : displayPosts.length === 0 ? (
- <div className="flex flex-col items-center gap-3 py-16 text-center animate-in fade-in duration-300">
- <Globe className="size-10 text-muted-foreground/40" />
- <p className="text-sm text-muted-foreground">
- {filter === "favorites" ? "No saved posts yet." : "No posts yet. Be the first to share!"}
- </p>
- </div>
- ) : (
- <div className="space-y-4 animate-in fade-in duration-300">
- {displayPosts.map(post => (
- <PostCard
- key={post.id}
- post={post}
- currentUserId={currentUserId}
- isFollowing={followingIds.includes(post.user_id)}
- onFollowToggle={handleFollowToggle}
- onLikesChange={handleLikesChange}
- onDelete={id => setPosts(prev => prev.filter(p => p.id !== id))}
- onImageClick={(urls, index) => setLightboxData({ urls, index })}
- />
- ))}
- </div>
- )}
- </div>
+                <div className="flex justify-end pt-1">
+                  <span
+                    className={cn(
+                      "inline-flex items-center px-3 py-1 rounded-full text-[11px] font-bold",
+                      post.budgetTag === "#StrictBudget"
+                        ? "bg-emerald-100 text-emerald-700"
+                        : "bg-[#F4A261]/25 text-[#b8621d]"
+                    )}
+                  >
+                    {post.budgetTag}
+                  </span>
+                </div>
+              </div>
 
- {lightboxData && (
- <ImageLightbox 
- urls={lightboxData.urls} 
- initialIndex={lightboxData.index} 
- onClose={() => setLightboxData(null)} 
- />
- )}
- </div>
- )
+              {/* Action Bar */}
+              <div className="flex items-center justify-between pt-3 border-t border-slate-100 text-xs font-bold text-slate-600">
+                <div className="flex items-center gap-4">
+                  <button
+                    type="button"
+                    onClick={() => toggleLike(post.id)}
+                    className={cn(
+                      "inline-flex items-center gap-1.5 transition-colors",
+                      liked ? "text-rose-500" : "hover:text-rose-500"
+                    )}
+                  >
+                    <Heart className={cn("size-4", liked && "fill-rose-500")} />
+                    <span>{post.likes + (liked ? 1 : 0)}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => toast.info("Comments opening soon!")}
+                    className="inline-flex items-center gap-1.5 hover:text-[#0D6F73] transition-colors"
+                  >
+                    <MessageCircle className="size-4" />
+                    <span>{post.comments}</span>
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => handleCopyLink(post.id)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-[#0D6F73]/10 hover:text-[#0D6F73] transition-colors"
+                >
+                  <Share2 className="size-3.5" />
+                  <span>Copy Link</span>
+                </button>
+              </div>
+            </article>
+          )
+        })}
+      </div>
+
+      {/* Floating Action Button (FAB) */}
+      <button
+        type="button"
+        onClick={() => toast.info("Share Experience composer coming soon!")}
+        className="fixed bottom-20 md:bottom-8 right-6 md:right-8 z-30 rounded-full bg-[#F4A261] hover:bg-[#e5924f] text-slate-950 font-extrabold text-sm px-5 py-3.5 shadow-lg inline-flex items-center gap-2 transition-all active:scale-95"
+      >
+        <Plus className="size-4" />
+        <span>Share Experience</span>
+      </button>
+    </div>
+  )
 }

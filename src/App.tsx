@@ -58,7 +58,7 @@ const WaitlistPage = lazy(() => import("@/pages/Waitlist"))
 const AboutPage = lazy(() => import("@/pages/about"))
 const FounderPage = lazy(() => import("@/pages/Founder"))
 const JournalPage = lazy(() => import("@/pages/journal"))
-const FeedPage = lazy(() => import("@/pages/feed"))
+const FeedPage = lazy(() => import("@/pages/Feed"))
 const TravelerProfilePage = lazy(() => import("@/pages/traveler-profile"))
 const TermsPage = lazy(() => import("@/pages/legal/terms"))
 const PrivacyPage = lazy(() => import("@/pages/legal/privacy"))
@@ -137,7 +137,6 @@ export default function App() {
             {/* Public routes */}
             <Route path="/about" element={<AboutPage />} />
             <Route path="/founder" element={<FounderPage />} />
-            <Route path="/help" element={<HelpPage />} />
             <Route path="/host-waitlist" element={<HostWaitlistPage />} />
             <Route path="/waitlist" element={<WaitlistPage />} />
             <Route path="/email-preferences" element={<EmailPreferencesPage />} />
@@ -145,7 +144,6 @@ export default function App() {
             {/* Temporary admin setup page - remove after first login */}
             <Route path="/admin-setup" element={<AdminSetupPage />} />
             <Route path="/logout" element={<LogoutPage />} />
-            <Route path="/feed" element={<FeedPage />} />
             <Route path="/traveler/:id" element={<TravelerProfilePage />} />
             <Route path="/terms" element={<TermsPage />} />
             <Route path="/privacy" element={<PrivacyPage />} />
@@ -183,12 +181,14 @@ export default function App() {
               <Route path="/dashboard" element={<DashboardPage />} />
               <Route path="/financials" element={<FinancialsPage />} />
               <Route path="/my-tours" element={<MyToursPage />} />
+              <Route path="/feed" element={<FeedPage />} />
               <Route path="/bookings" element={<Navigate to="/my-tours" replace />} />
               <Route path="/profile" element={<Navigate to="/settings" replace />} />
               <Route path="/settings" element={<SettingsPage />} />
               <Route path="/profile/edit" element={<SettingsPage />} />
               <Route path="/wishlist" element={<WishlistPage />} />
               <Route path="/journal" element={<JournalPage />} />
+              <Route path="/help" element={<HelpPage />} />
               <Route path="/follow-requests" element={<FollowRequestsPage />} />
               <Route path="/messages" element={<MessagesPage />} />
               <Route path="/messages/:conversationId" element={<MessagesPage />} />

@@ -1,279 +1,158 @@
 import { useState } from "react"
-import { Mail, ChevronDown, ChevronUp, HelpCircle, BookOpen, Users, CreditCard, XCircle, Settings } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { cn } from "@/lib/utils"
-import { useSEO } from "@/hooks/useSEO"
+import {
+  Search,
+  Rocket,
+  CreditCard,
+  ShieldCheck,
+  Home,
+  ChevronDown,
+  Smartphone,
+  Play,
+} from "lucide-react"
 
-const FAQ_CATEGORIES = [
+const CATEGORIES = [
   {
-    id: "booking",
-    icon: BookOpen,
-    label: "How to Book",
-    color: "text-primary",
-    bg: "bg-primary/10",
-    questions: [
-      {
-        q: "How do I book a tour?",
-        a: "Browse tours on the /tours page, select one you love, pick a date and number of guests on the calendar, then click 'Book Now' to complete your booking via the checkout form.",
-      },
-      {
-        q: "Can I book for a group?",
-        a: "Yes! Set the number of guests when selecting your date. The host's maximum guest limit will be enforced automatically.",
-      },
-      {
-        q: "What payment methods are accepted?",
-        a: "We accept M-PESA Express STK Push and major credit/debit cards via IntaSend. Your payment is held securely until the booking is confirmed.",
-      },
-      {
-        q: "When is my payment charged?",
-        a: "Your payment is authorized immediately at checkout. If a host declines your booking, a full refund is processed automatically.",
-      },
-    ],
+    title: "Getting Started",
+    desc: "Account setup, profiles, and live tour previews.",
+    icon: Rocket,
+    accent: false,
   },
   {
-    id: "host",
-    icon: Users,
-    label: "Becoming a Host",
-    color: "text-teal",
-    bg: "bg-teal/10",
-    questions: [
-      {
-        q: "How do I become a host?",
-        a: "Visit /host/signup and fill out the application form. Include your bio, host type (Local Host or Certified Guide), and a video introduction. We review applications within 48 hours.",
-      },
-      {
-        q: "What types of hosts are there?",
-        a: "We have two tiers: Local Hosts (passionate locals who love sharing their neighbourhood) and Certified Guides (licensed tourism professionals with formal certifications).",
-      },
-      {
-        q: "How much do hosts earn?",
-        a: "Hosts keep 80% of every booking. Ausaguide retains a 20% platform fee to cover operations, marketing, and traveler support.",
-      },
-      {
-        q: "Can I set my own schedule?",
-        a: "Absolutely. You control your availability — days, hours, and guest limits — directly from your host dashboard. You can toggle busy status any time.",
-      },
-    ],
-  },
-  {
-    id: "cancellation",
-    icon: XCircle,
-    label: "Cancellation Policy",
-    color: "text-destructive",
-    bg: "bg-destructive/10",
-    questions: [
-      {
-        q: "What is the cancellation policy?",
-        a: "Travelers can cancel up to 48 hours before a tour for a full refund. Cancellations within 48 hours are non-refundable unless the host declines the booking.",
-      },
-      {
-        q: "What if the host cancels?",
-        a: "If a host cancels a confirmed booking, you will receive a full refund automatically and we will help you find an alternative tour.",
-      },
-      {
-        q: "How do I cancel a booking?",
-        a: "Go to your dashboard, find the booking, and click 'Cancel'. Eligible refunds are processed to your original payment method within 5–7 business days.",
-      },
-    ],
-  },
-  {
-    id: "account",
-    icon: Settings,
-    label: "Account Setup",
-    color: "text-primary",
-    bg: "bg-primary/10",
-    questions: [
-      {
-        q: "How do I create an account?",
-        a: "Visit /auth and sign in with your email. The system will auto-create a traveler profile. You can update your name, bio, and preferences in /settings.",
-      },
-      {
-        q: "Can I switch between traveler and host?",
-        a: "Your account can be both! Apply to become a host at /host/signup. Once approved, your dashboard will show both host and traveler sections.",
-      },
-      {
-        q: "How do I reset my password?",
-        a: "On the login page, click 'Forgot password'. We'll send a reset link to your email within minutes.",
-      },
-    ],
-  },
-  {
-    id: "billing",
+    title: "Booking & Payments",
+    desc: "M-Pesa, card payments, refunds, and receipts.",
     icon: CreditCard,
-    label: "Billing",
-    color: "text-teal",
-    bg: "bg-teal/10",
-    questions: [
-      {
-        q: "How does billing work?",
-        a: "Payments are processed securely via IntaSend. You'll receive a receipt by email after each successful booking.",
-      },
-      {
-        q: "Are there hidden fees?",
-        a: "No. The price shown on tour cards is the price you pay. There are no additional booking or service fees for travelers.",
-      },
-      {
-        q: "How do hosts receive payouts?",
-        a: "Host earnings are disbursed directly to your M-PESA number via IntaSend Payouts once the tour is marked as completed by the host.",
-      },
-    ],
+    accent: false,
+  },
+  {
+    title: "Safety & Verification",
+    desc: "Verified local guides, TRA licenses, and live checks.",
+    icon: ShieldCheck,
+    accent: false,
+  },
+  {
+    title: "Hosting",
+    desc: "Creating tours, payouts, and host guidelines.",
+    icon: Home,
+    accent: true,
   },
 ]
 
-function AccordionItem({ question, answer }: { question: string; answer: string }) {
-  const [open, setOpen] = useState(false)
-  return (
-    <div className="border-b border-border/50 last:border-0">
-      <button
-        className="flex w-full items-center justify-between py-4 text-left text-sm font-medium text-foreground transition-colors hover:text-primary"
-        onClick={() => setOpen((o) => !o)}
-      >
-        <span>{question}</span>
-        {open ? (
-          <ChevronUp className="size-4 shrink-0 text-muted-foreground" />
-        ) : (
-          <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
-        )}
-      </button>
-      {open && (
-        <p className="pb-4 text-sm leading-relaxed text-muted-foreground">{answer}</p>
-      )}
-    </div>
-  )
-}
+const FAQS = [
+  {
+    q: "How do live virtual tour previews work before I book?",
+    a: "You can book a quick live video session with a verified local host to inspect destinations, ask questions in real time, and verify conditions before committing to an in-person trip.",
+  },
+  {
+    q: "When can I message a host directly?",
+    a: "For community safety, direct messaging unlocks automatically once you have a booking record with that host.",
+  },
+  {
+    q: "How do I become a verified host on AusaGuide?",
+    a: "Click \"Become a Host\" in Settings or the sidebar to submit your profile, ID, and optional TRA guide license for review.",
+  },
+]
 
 export default function HelpPage() {
-  useSEO({
-    title: "Help Center & FAQ",
-    description:
-      "Find answers about virtual tour booking, payment processing, and host guidelines.",
-    url: "https://ausaguide.com/help",
-  })
-  const [activeCategory, setActiveCategory] = useState("booking")
-  const [formSent, setFormSent] = useState(false)
-  const [sending, setSending] = useState(false)
+  const [search, setSearch] = useState("")
 
-  const category = FAQ_CATEGORIES.find((c) => c.id === activeCategory)!
-
-  async function handleContactSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault()
-    setSending(true)
-    await new Promise((r) => setTimeout(r, 1000))
-    setSending(false)
-    setFormSent(true)
-  }
+  const filteredFaqs = FAQS.filter(
+    (item) =>
+      item.q.toLowerCase().includes(search.toLowerCase()) ||
+      item.a.toLowerCase().includes(search.toLowerCase())
+  )
 
   return (
-    <div className="min-h-screen bg-background pt-20 pb-24">
-      {/* Glow */}
-      <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -top-40 left-1/2 h-[600px] w-[800px] -translate-x-1/2 rounded-full bg-primary/5 blur-3xl" />
+    <div className="min-h-full bg-[#FAF9F6] text-slate-900 space-y-8 pb-16">
+      <div>
+        <h1 className="text-2xl font-black tracking-tight text-slate-900">
+          How can we help you?
+        </h1>
+        <p className="text-sm text-slate-500 mt-0.5">
+          Search our knowledge base or browse popular topics.
+        </p>
       </div>
 
-      <div className="relative z-10 mx-auto max-w-5xl px-4">
-        {/* Header */}
-        <div className="mb-12 text-center">
-          <div className="mx-auto mb-4 flex size-14 items-center justify-center rounded-2xl bg-primary/10">
-            <HelpCircle className="size-7 text-primary" />
-          </div>
-          <h1 className="text-4xl font-extrabold tracking-tight text-foreground">Help Centre</h1>
-          <p className="mt-3 text-muted-foreground">
-            Everything you need to know about Ausaguide — bookings, hosting, and more.
+      {/* Search Bar */}
+      <div className="relative max-w-xl">
+        <Search className="size-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <input
+          type="text"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search help articles..."
+          className="w-full rounded-full border border-slate-200 bg-white pl-11 pr-5 py-3 text-sm text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0D6F73]/30"
+        />
+      </div>
+
+      {/* Category Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        {CATEGORIES.map((cat) => {
+          const Icon = cat.icon
+          return (
+            <div
+              key={cat.title}
+              className="rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] bg-white border border-slate-200/80 hover:-translate-y-1 transition-all duration-200 space-y-2"
+            >
+              <div
+                className={
+                  cat.accent
+                    ? "size-10 rounded-2xl bg-[#F4A261]/20 text-[#d97d34] flex items-center justify-center"
+                    : "size-10 rounded-2xl bg-[#0D6F73]/10 text-[#0D6F73] flex items-center justify-center"
+                }
+              >
+                <Icon className="size-5" />
+              </div>
+              <h2 className="text-sm font-extrabold text-slate-900">{cat.title}</h2>
+              <p className="text-xs text-slate-500">{cat.desc}</p>
+            </div>
+          )
+        })}
+      </div>
+
+      {/* Popular Questions Accordion */}
+      <div className="rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] bg-white border border-slate-200/80 space-y-3">
+        <h2 className="text-base font-extrabold text-slate-900 mb-2">
+          Popular Questions
+        </h2>
+
+        {filteredFaqs.map((faq, idx) => (
+          <details
+            key={faq.q}
+            open={idx === 0}
+            className="group rounded-2xl border border-slate-200/80 bg-[#FAF9F6] p-4"
+          >
+            <summary className="cursor-pointer font-bold text-sm text-slate-900 list-none flex items-center justify-between gap-3">
+              <span>{faq.q}</span>
+              <ChevronDown className="size-4 text-slate-400 shrink-0" />
+            </summary>
+            <p className="text-xs text-slate-600 mt-2 leading-relaxed">{faq.a}</p>
+          </details>
+        ))}
+      </div>
+
+      {/* Dark Bottom CTA */}
+      <div className="rounded-3xl p-8 bg-slate-950 text-white shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+        <div>
+          <h3 className="text-xl font-black tracking-tight">Get the AusaGuide App</h3>
+          <p className="text-xs text-slate-300 mt-1">
+            Explore live tours, chat with hosts, and access your tickets anywhere.
           </p>
         </div>
-
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[240px_1fr]">
-          {/* Sidebar */}
-          <nav className="space-y-1">
-            {FAQ_CATEGORIES.map((cat) => (
-              <button
-                key={cat.id}
-                onClick={() => setActiveCategory(cat.id)}
-                className={cn(
-                  "flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-colors text-left",
-                  activeCategory === cat.id
-                    ? "bg-primary/10 text-primary"
-                    : "text-muted-foreground hover:bg-card hover:text-foreground"
-                )}
-              >
-                <span className={cn("flex size-7 items-center justify-center rounded-lg", cat.bg)}>
-                  <cat.icon className={cn("size-4", cat.color)} />
-                </span>
-                {cat.label}
-              </button>
-            ))}
-          </nav>
-
-          {/* FAQ Content */}
-          <div>
-            <div className="rounded-2xl border border-border bg-card shadow-modern p-6">
-              <div className="flex items-center gap-3 mb-6">
-                <span className={cn("flex size-9 items-center justify-center rounded-xl", category.bg)}>
-                  <category.icon className={cn("size-5", category.color)} />
-                </span>
-                <h2 className="text-xl font-bold text-foreground">{category.label}</h2>
-              </div>
-              <div>
-                {category.questions.map((item) => (
-                  <AccordionItem key={item.q} question={item.q} answer={item.a} />
-                ))}
-              </div>
-            </div>
-
-            {/* Contact Form */}
-            <div className="mt-8 rounded-2xl border border-border bg-card shadow-modern p-6">
-              <div className="flex items-center gap-3 mb-6">
-                <span className="flex size-9 items-center justify-center rounded-xl bg-teal/10">
-                  <Mail className="size-5 text-teal" />
-                </span>
-                <div>
-                  <h2 className="text-xl font-bold text-foreground">Still need help?</h2>
-                  <p className="text-xs text-muted-foreground">We respond within 24 hours</p>
-                </div>
-              </div>
-
-              {formSent ? (
-                <div className="flex flex-col items-center py-8 text-center">
-                  <div className="flex size-12 items-center justify-center rounded-full bg-teal/10 mb-3">
-                    <Mail className="size-6 text-teal" />
-                  </div>
-                  <h3 className="font-semibold text-foreground">Message sent!</h3>
-                  <p className="text-sm text-muted-foreground mt-1">We'll get back to you within 24 hours.</p>
-                  <Button size="sm" variant="ghost" className="mt-4" onClick={() => setFormSent(false)}>
-                    Send another message
-                  </Button>
-                </div>
-              ) : (
-                <form onSubmit={handleContactSubmit} className="space-y-4">
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <div className="space-y-1.5">
-                      <Label htmlFor="help-email">Email</Label>
-                      <Input id="help-email" type="email" placeholder="you@example.com" required />
-                    </div>
-                    <div className="space-y-1.5">
-                      <Label htmlFor="help-subject">Subject</Label>
-                      <Input id="help-subject" placeholder="What's this about?" required />
-                    </div>
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="help-message">Message</Label>
-                    <textarea
-                      id="help-message"
-                      rows={4}
-                      required
-                      placeholder="Describe your issue in detail..."
-                      className="w-full resize-none rounded-md border border-border/80 bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors"
-                    />
-                  </div>
-                  <Button type="submit" disabled={sending} className="rounded-full">
-                    {sending ? "Sending..." : "Send Message"}
-                  </Button>
-                </form>
-              )}
-            </div>
-          </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            className="rounded-2xl bg-white text-slate-950 px-5 py-2.5 text-xs font-extrabold inline-flex items-center gap-2"
+          >
+            <Smartphone className="size-4" />
+            App Store
+          </button>
+          <button
+            type="button"
+            className="rounded-2xl bg-[#0D6F73] text-white px-5 py-2.5 text-xs font-extrabold inline-flex items-center gap-2"
+          >
+            <Play className="size-4" />
+            Google Play
+          </button>
         </div>
       </div>
     </div>
