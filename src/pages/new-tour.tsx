@@ -401,36 +401,44 @@ export default function NewTourPage() {
             <button
               type="button"
               onClick={() => { setTourType("in_person"); setFormatChosen(true) }}
-              className="group relative flex flex-col items-center gap-4 rounded-3xl border-2 border-border/60 bg-card p-8 text-center shadow-modern transition-all hover:border-primary hover:shadow-xl active:scale-[0.98] cursor-pointer"
+              className={`group relative flex flex-col items-center gap-4 rounded-3xl border-2 p-6 text-center shadow-[0_8px_30px_rgb(0,0,0,0.04)] transition-all hover:border-[#0D6F73] active:scale-[0.98] cursor-pointer ${
+                tourType === "in_person"
+                  ? "border-[#0D6F73] bg-[#0D6F73]/5"
+                  : "border-slate-200 bg-white"
+              }`}
             >
-              <div className="flex size-16 items-center justify-center rounded-2xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+              <div className="flex size-16 items-center justify-center rounded-2xl bg-[#0D6F73]/10 text-[#0D6F73] transition-colors group-hover:bg-[#0D6F73] group-hover:text-white">
                 <Map className="size-8" />
               </div>
               <div className="space-y-1.5">
-                <h3 className="text-lg font-bold text-foreground">Physical Tour</h3>
-                <p className="text-xs text-muted-foreground leading-relaxed">
+                <h3 className="text-lg font-bold text-slate-900">Physical Tour</h3>
+                <p className="text-xs text-slate-500 leading-relaxed">
                   Meet your guests in person. Walk them through markets, neighborhoods, or nature trails.
                 </p>
               </div>
-              <span className="text-[11px] font-medium text-primary/80">In-Person Experience →</span>
+              <span className="text-[11px] font-semibold text-[#0D6F73]">In-Person Experience →</span>
             </button>
 
             {/* Virtual Tour Card */}
             <button
               type="button"
               onClick={() => { setTourType("virtual"); setFormatChosen(true) }}
-              className="group relative flex flex-col items-center gap-4 rounded-3xl border-2 border-border/60 bg-card p-8 text-center shadow-modern transition-all hover:border-primary hover:shadow-xl active:scale-[0.98] cursor-pointer"
+              className={`group relative flex flex-col items-center gap-4 rounded-3xl border-2 p-6 text-center shadow-[0_8px_30px_rgb(0,0,0,0.04)] transition-all hover:border-[#0D6F73] active:scale-[0.98] cursor-pointer ${
+                tourType === "virtual"
+                  ? "border-[#0D6F73] bg-[#0D6F73]/5"
+                  : "border-slate-200 bg-white"
+              }`}
             >
-              <div className="flex size-16 items-center justify-center rounded-2xl bg-teal-500/10 text-teal-500 transition-colors group-hover:bg-teal-500 group-hover:text-white">
+              <div className="flex size-16 items-center justify-center rounded-2xl bg-[#0D6F73]/10 text-[#0D6F73] transition-colors group-hover:bg-[#0D6F73] group-hover:text-white">
                 <Video className="size-8" />
               </div>
               <div className="space-y-1.5">
-                <h3 className="text-lg font-bold text-foreground">Virtual Tour</h3>
-                <p className="text-xs text-muted-foreground leading-relaxed">
+                <h3 className="text-lg font-bold text-slate-900">Virtual Tour</h3>
+                <p className="text-xs text-slate-500 leading-relaxed">
                   Stream live from anywhere. Showcase your city, cook local meals, or share stories via video.
                 </p>
               </div>
-              <span className="text-[11px] font-medium text-teal-500/80">Live Video Experience →</span>
+              <span className="text-[11px] font-semibold text-[#0D6F73]">Live Video Experience →</span>
             </button>
           </div>
         </div>
@@ -489,6 +497,7 @@ export default function NewTourPage() {
  placeholder="e.g. Traditional Swahili Feasts in Lamu"
  value={title}
  onChange={(e) => setTitle(e.target.value)}
+ className="h-12 rounded-2xl border border-slate-200 bg-white px-4 text-sm"
  />
  </div>
 
@@ -496,7 +505,7 @@ export default function NewTourPage() {
  <div className="space-y-2">
  <Label htmlFor="tour-category">Category</Label>
  <Select value={category} onValueChange={(val) => setCategory(val as TourCategory)}>
- <SelectTrigger id="tour-category">
+ <SelectTrigger id="tour-category" className="h-12 rounded-2xl border border-slate-200 bg-white px-4 text-sm">
  <SelectValue placeholder="Select Category" />
  </SelectTrigger>
  <SelectContent>
@@ -518,6 +527,7 @@ export default function NewTourPage() {
  step="0.5"
  value={duration}
  onChange={(e) => setDuration(e.target.value)}
+ className="h-12 rounded-2xl border border-slate-200 bg-white px-4 text-sm"
  />
  </div>
  </div>
@@ -526,7 +536,7 @@ export default function NewTourPage() {
  <div className="space-y-2">
  <Label htmlFor="tour-type">Experience Type</Label>
  <Select value={tourType} onValueChange={(val) => setTourType(val as TourType)}>
- <SelectTrigger id="tour-type">
+ <SelectTrigger id="tour-type" className="h-12 rounded-2xl border border-slate-200 bg-white px-4 text-sm">
  <SelectValue placeholder="Select Type" />
  </SelectTrigger>
  <SelectContent>
@@ -550,6 +560,7 @@ export default function NewTourPage() {
  min="1"
  value={maxGuests}
  onChange={(e) => setMaxGuests(e.target.value)}
+ className="h-12 rounded-2xl border border-slate-200 bg-white px-4 text-sm"
  />
  </div>
  </div>
@@ -561,6 +572,7 @@ export default function NewTourPage() {
  placeholder="e.g. Nairobi, Kenya or Diani Beach"
  value={locationName}
  onChange={(e) => setLocationName(e.target.value)}
+ className="h-12 rounded-2xl border border-slate-200 bg-white px-4 text-sm"
  />
  <p className="text-xs text-muted-foreground">
  {tourType === "virtual"
@@ -596,9 +608,9 @@ export default function NewTourPage() {
  value={customTag}
  onChange={(e) => setCustomTag(e.target.value)}
  onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addCustomTag())}
- className="max-w-[200px]"
+ className="max-w-[200px] h-12 rounded-2xl border border-slate-200 bg-white px-4 text-sm"
  />
- <Button variant="outline" size="sm" type="button" onClick={addCustomTag}>
+ <Button variant="outline" size="sm" type="button" onClick={addCustomTag} className="min-h-[48px] rounded-full px-5">
  Add
  </Button>
  </div>
@@ -702,6 +714,7 @@ export default function NewTourPage() {
  placeholder="e.g. We'll meet at the KICC Tower entrance near the fountain"
  value={meetingPoint}
  onChange={(e) => setMeetingPoint(e.target.value)}
+ className="h-12 rounded-2xl border border-slate-200 bg-white px-4 text-sm"
  />
  <p className="text-xs text-muted-foreground">Describe the landmark or exact spot where you will gather.</p>
  </div>
@@ -881,7 +894,7 @@ export default function NewTourPage() {
    setPrice(e.target.value)
  }
  }}
- className="pl-9"
+ className="h-12 rounded-2xl border border-slate-200 bg-white pl-9 pr-4 text-sm"
  />
  </div>
  </div>
@@ -901,7 +914,7 @@ export default function NewTourPage() {
                       setPrice(e.target.value)
                     }
                   }}
- className="pl-9"
+ className="h-12 rounded-2xl border border-slate-200 bg-white pl-9 pr-4 text-sm"
  />
  </div>
  </div>
@@ -922,6 +935,7 @@ export default function NewTourPage() {
  max="100"
  value={groupDiscount}
  onChange={(e) => setGroupDiscount(e.target.value)}
+ className="h-12 rounded-2xl border border-slate-200 bg-white px-4 text-sm"
  />
  </div>
 
@@ -933,6 +947,7 @@ export default function NewTourPage() {
  min="2"
  value={groupSizeThreshold}
  onChange={(e) => setGroupSizeThreshold(e.target.value)}
+ className="h-12 rounded-2xl border border-slate-200 bg-white px-4 text-sm"
  />
  </div>
  </div>
@@ -1002,9 +1017,9 @@ export default function NewTourPage() {
  type="time"
  value={newTimeSlot}
  onChange={(e) => setNewTimeSlot(e.target.value)}
- className="max-w-[160px]"
+ className="max-w-[160px] h-12 rounded-2xl border border-slate-200 bg-white px-4 text-sm"
  />
- <Button variant="outline" size="sm" type="button" onClick={addTimeSlot}>
+ <Button variant="outline" size="sm" type="button" onClick={addTimeSlot} className="min-h-[48px] rounded-full px-5">
  <Plus className="size-4 mr-1" /> Add Slot
  </Button>
  </div>

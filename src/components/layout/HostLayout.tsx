@@ -4,6 +4,7 @@ import {
   LayoutDashboard,
   Map,
   CalendarCheck,
+  Wallet,
   MessageSquare,
   Settings,
   Plus,
@@ -12,9 +13,10 @@ import { DashboardShell, type DashboardNavItem } from "./DashboardShell"
 
 const HOST_NAV_ITEMS: DashboardNavItem[] = [
   { label: "Overview", to: "/host/dashboard", icon: LayoutDashboard, exact: true },
-  { label: "My Tours", to: "/host/tours/new", icon: Map },
-  { label: "Bookings", to: "/host/dashboard?tab=bookings", icon: CalendarCheck },
-  { label: "Messages", to: "/messages", icon: MessageSquare },
+  { label: "My Tours", to: "/host/tours", icon: Map },
+  { label: "Bookings", to: "/host/bookings", icon: CalendarCheck },
+  { label: "Earnings", to: "/host/earnings", icon: Wallet },
+  { label: "Chats", to: "/messages", icon: MessageSquare },
   { label: "Settings", to: "/settings", icon: Settings },
 ]
 
@@ -22,7 +24,7 @@ export function HostLayout({ children }: { children?: React.ReactNode }) {
   const createTourButton = (
     <Link
       to="/host/tours/new"
-      className="flex items-center justify-center gap-2 w-full rounded-2xl bg-[#0D6F73] hover:bg-[#095457] text-white font-bold py-2.5 px-4 text-sm shadow-sm transition-all"
+      className="flex items-center justify-center gap-2 w-full min-h-[48px] rounded-full bg-[#F4A261] hover:bg-[#e78f48] text-slate-950 font-bold px-4 text-sm shadow-sm transition-all"
     >
       <Plus className="size-4" />
       <span>Create Tour</span>
