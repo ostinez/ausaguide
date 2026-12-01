@@ -21,6 +21,7 @@ const AuthPage = lazy(() => import("@/pages/auth"))
 const DashboardPage = lazy(() => import("@/pages/TravelerDashboard"))
 const TravelerOnboardingPage = lazy(() => import("@/pages/TravelerOnboarding"))
 const MyToursPage = lazy(() => import("@/pages/MyTours"))
+const FinancialsPage = lazy(() => import("@/pages/Financials"))
 const HostEarningsDashboard = lazy(() => import("@/pages/HostEarningsDashboard"))
 
 const Admin2Layout = lazy(() => import("@/components/admin2/Admin2Layout"))
@@ -180,6 +181,7 @@ export default function App() {
             <Route path="/traveler-onboarding" element={<TravelerOnboardingPage />} />
             <Route element={<TravelerLayout />}>
               <Route path="/dashboard" element={<DashboardPage />} />
+              <Route path="/financials" element={<FinancialsPage />} />
               <Route path="/my-tours" element={<MyToursPage />} />
               <Route path="/bookings" element={<Navigate to="/my-tours" replace />} />
               <Route path="/profile" element={<Navigate to="/settings" replace />} />

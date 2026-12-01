@@ -1,59 +1,58 @@
-import { useEffect, useState, useCallback } from "react"
+import { useEffect, useState, useCallback, useMemo } from "react"
 import { Link, useNavigate } from "react-router-dom"
-import { Calendar, TrendingUp, Clock, Heart, ArrowRight, MapPin } from "lucide-react"
+import {
+  Calendar,
+  TrendingUp,
+  CheckCircle2,
+  Pencil,
+  ShieldCheck,
+  PiggyBank,
+  ArrowRight,
+} from "lucide-react"
+import {
+  ResponsiveContainer,
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  PieChart,
+  Pie,
+  Cell,
+} from "recharts"
 import { StatCard } from "@/components/dashboard/StatCard"
-import { BookingRow } from "@/components/dashboard/BookingRow"
 import { supabase } from "@/lib/supabase"
 import type { Booking } from "@/lib/types"
 import { Button } from "@/components/ui/button"
 import { SkeletonDashboard } from "@/components/ui/Skeleton"
+import { toast } from "sonner"
 
-// ─── Fallback wishlist items (shown when Supabase table is empty) ──────────────
-const FALLBACK_WISHLIST = [
-  {
-    id: "fallback-1",
-    title: "Nairobi National Park Safari",
-    price: 4500,
-    image_url:
-      "https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?w=600&q=80",
-  },
-  {
-    id: "fallback-2",
-    title: "Maasai Mara Sunrise Walk",
-    price: 7800,
-    image_url:
-      "https://images.unsplash.com/photo-1516426122078-c23e76319801?w=600&q=80",
-  },
-  {
-    id: "fallback-3",
-    title: "Diani Beach Snorkelling",
-    price: 3200,
-    image_url:
-      "https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?w=600&q=80",
-  },
+const ACTIVITY_MOCK_DATA = [
+  { month: "Jul", hours: 4 },
+  { month: "Aug", hours: 7 },
+  { month: "Sep", hours: 5 },
+  { month: "Oct", hours: 10 },
+  { month: "Nov", hours: 14 },
+  { month: "Dec", hours: 11 },
 ]
 
-// ─── Types ─────────────────────────────────────────────────────────────────────
-interface WishlistItem {
-  id: string
-  title: string
-  price: number
-  image_url: string
-}
+const PIE_COLORS = ["#0D6F73", "#F4A261", "#599D9C", "#168A8F"]
 
-// ─── Main Component ────────────────────────────────────────────────────────────
 export default function TravelerDashboard() {
   const navigate = useNavigate()
   const userId = localStorage.getItem("user_id")
-  const userName = localStorage.getItem("user_name") || "there"
 
+  const [fullName, setFullName] = useState<string>(
+    () => localStorage.getItem("user_name") || "Explorer"
+  )
+  const [email, setEmail] = useState<string>("")
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null)
+  const [travelInterests, setTravelInterests] = useState<string[]>([])
   const [bookings, setBookings] = useState<Booking[]>([])
-  const [wishlist, setWishlist] = useState<WishlistItem[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [savedIds, setSavedIds] = useState<Set<string>>(new Set())
 
-  // ── Fetch data ───────────────────────────────────────────────────────────────
   const loadData = useCallback(async () => {
     if (!userId) {
       setError("Please log in to view your dashboard.")
@@ -62,39 +61,29 @@ export default function TravelerDashboard() {
     }
 
     try {
-      // Bookings
-      const { data: bookingData, error: bookingError } = await supabase
-        .from("bookings")
-        .select("*, tour:tours(id, title, images, location_name)")
-        .eq("guest_id", userId)
-        .order("created_at", { ascending: false })
+      const [profileRes, bookingsRes] = await Promise.all([
+        supabase
+          .from("profiles")
+          .select("full_name, email, avatar_url, travel_interests")
+          .eq("id", userId)
+          .maybeSingle(),
+        supabase
+          .from("bookings")
+          .select("id, status, total_price")
+          .eq("guest_id", userId),
+      ])
 
-      if (bookingError) throw bookingError
-      setBookings((bookingData as unknown as Booking[]) ?? [])
-
-      // Wishlist — try joining the tours table for image + price
-      const { data: wishData } = await supabase
-        .from("wishlists")
-        .select("id, tour:tours(id, title, price, images)")
-        .eq("user_id", userId)
-        .limit(6)
-
-      if (wishData && wishData.length > 0) {
-        const mapped: WishlistItem[] = wishData
-          .filter((w: any) => w.tour)
-          .map((w: any) => ({
-            id: w.tour.id,
-            title: w.tour.title ?? "Experience",
-            price: w.tour.price ?? 0,
-            image_url:
-              w.tour.images?.[0] ??
-              "https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?w=600&q=80",
-          }))
-        setWishlist(mapped.length > 0 ? mapped : FALLBACK_WISHLIST)
-        setSavedIds(new Set(mapped.map((m) => m.id)))
-      } else {
-        setWishlist(FALLBACK_WISHLIST)
+      if (profileRes.data) {
+        if (profileRes.data.full_name) setFullName(profileRes.data.full_name)
+        if (profileRes.data.email) setEmail(profileRes.data.email)
+        if (profileRes.data.avatar_url) setAvatarUrl(profileRes.data.avatar_url)
+        if (Array.isArray((profileRes.data as any).travel_interests)) {
+          setTravelInterests((profileRes.data as any).travel_interests)
+        }
       }
+
+      if (bookingsRes.error) throw bookingsRes.error
+      setBookings((bookingsRes.data as unknown as Booking[]) ?? [])
     } catch (err: any) {
       console.error("[TravelerDashboard] load error:", err)
       setError(err?.message ?? "Failed to load dashboard data.")
@@ -107,41 +96,62 @@ export default function TravelerDashboard() {
     loadData()
   }, [loadData])
 
-  // ── Derived stats ────────────────────────────────────────────────────────────
-  const upcomingTrips = bookings.filter(
-    (b) => b.status === "confirmed" || b.status === "pending"
-  )
-  const completedTours = bookings.filter((b) => b.status === "completed")
-  const totalSpent = bookings
-    .filter((b) => b.status === "completed" || b.status === "confirmed")
-    .reduce((sum, b) => sum + (b.total_price ?? 0), 0)
+  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file || !userId) return
+    try {
+      const ext = file.name.split(".").pop() || "jpg"
+      const path = `avatars/${userId}-${Date.now()}.${ext}`
+      const { error: uploadErr } = await supabase.storage
+        .from("avatars")
+        .upload(path, file, { upsert: true })
+      if (uploadErr) throw uploadErr
 
-  const handleChat = (b: Booking) => navigate(`/messages?bookingId=${b.id}`)
-
-  // ── Toggle wishlist heart ────────────────────────────────────────────────────
-  const toggleSave = async (tourId: string) => {
-    if (!userId) return
-    if (savedIds.has(tourId)) {
+      const { data: pub } = supabase.storage.from("avatars").getPublicUrl(path)
       await supabase
-        .from("wishlists")
-        .delete()
-        .eq("user_id", userId)
-        .eq("tour_id", tourId)
-      setSavedIds((prev) => {
-        const next = new Set(prev)
-        next.delete(tourId)
-        return next
-      })
-    } else {
-      await supabase.from("wishlists").insert({ user_id: userId, tour_id: tourId })
-      setSavedIds((prev) => new Set(prev).add(tourId))
+        .from("profiles")
+        .update({ avatar_url: pub.publicUrl })
+        .eq("id", userId)
+
+      setAvatarUrl(pub.publicUrl)
+      toast.success("Profile picture updated!")
+    } catch (err: any) {
+      toast.error(err?.message || "Could not upload profile picture.")
     }
   }
 
-  // ── Loading / error states ───────────────────────────────────────────────────
+  // ── Derived stats ──────────────────────────────────────────────────────────
+  const upcomingTrips = useMemo(
+    () => bookings.filter((b) => b.status === "confirmed" || b.status === "pending").length,
+    [bookings]
+  )
+  const completedTours = useMemo(
+    () => bookings.filter((b) => b.status === "completed").length,
+    [bookings]
+  )
+  const totalSpent = useMemo(
+    () =>
+      bookings
+        .filter((b) => b.status === "completed" || b.status === "confirmed")
+        .reduce((sum, b) => sum + (b.total_price ?? 0), 0),
+    [bookings]
+  )
+
+  const pieData = useMemo(() => {
+    if (travelInterests.length > 0) {
+      const weight = Math.round(100 / travelInterests.length)
+      return travelInterests.map((name) => ({ name, value: weight }))
+    }
+    return [
+      { name: "Safari", value: 50 },
+      { name: "Beach", value: 30 },
+      { name: "Culture", value: 20 },
+    ]
+  }, [travelInterests])
+
   if (loading) {
     return (
-      <div className="animate-in fade-in duration-300 p-6">
+      <div className="p-6">
         <SkeletonDashboard role="traveler" />
       </div>
     )
@@ -158,168 +168,214 @@ export default function TravelerDashboard() {
     )
   }
 
-  // ── UI ───────────────────────────────────────────────────────────────────────
+  const initials = fullName
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase()
+
   return (
-    <div className="space-y-8 px-1 pb-16">
-
-      {/* ── Greeting ── */}
-      <div>
-        <h1 className="text-2xl font-black tracking-tight text-slate-900">
-          Welcome back, {typeof userName === "string" ? userName.split(" ")[0] : "there"} 👋
-        </h1>
-        <p className="text-sm text-slate-500 mt-1">Track your upcoming adventures and saved experiences.</p>
-      </div>
-
-      {/* ── Stat Cards ── */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <StatCard
-          icon={Calendar}
-          label="Upcoming Trips"
-          value={upcomingTrips.length.toString()}
-          subtitle={upcomingTrips.length === 1 ? "1 trip soon" : upcomingTrips.length > 1 ? "Exciting travels ahead!" : "No trips yet"}
-        />
-        <StatCard
-          icon={Clock}
-          label="Completed Tours"
-          value={completedTours.length.toString()}
-          accent
-          subtitle={completedTours.length > 0 ? "Great memories made!" : "Complete your first tour"}
-        />
-        <StatCard
-          icon={TrendingUp}
-          label="Total Spent"
-          value={`KSh ${totalSpent.toLocaleString()}`}
-          subtitle="Across all paid bookings"
-        />
-      </div>
-
-      {/* ── Recent Bookings ── */}
-      <div className="rounded-3xl bg-[#FAF9F6] border border-[#0D6F73]/10 shadow-[0_10px_30px_-10px_rgba(13,111,115,0.10)] overflow-hidden">
-        <div className="px-6 py-5 border-b border-[#0D6F73]/10">
-          <h2 className="text-lg font-bold text-slate-900">Recent Bookings</h2>
-          <p className="text-sm text-slate-500 mt-0.5">Your upcoming and past experiences</p>
-        </div>
-
-        <div className="divide-y divide-[#0D6F73]/8">
-          {bookings.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-14 gap-4">
-              <div className="size-14 rounded-2xl bg-[#0D6F73]/10 flex items-center justify-center">
-                <MapPin className="size-6 text-[#0D6F73]" />
-              </div>
-              <div className="text-center">
-                <p className="font-semibold text-slate-700">No bookings yet</p>
-                <p className="text-sm text-slate-400 mt-1">Discover your next adventure</p>
-              </div>
-              <Link to="/tours">
-                <Button className="rounded-full bg-[#0D6F73] hover:bg-[#0B5F63] text-white font-semibold mt-1">
-                  Browse Tours
-                  <ArrowRight className="size-4 ml-1" />
-                </Button>
-              </Link>
-            </div>
+    <div className="space-y-6 pb-16">
+      {/* ── Top Row: Profile Header Card ── */}
+      <div className="rounded-3xl p-6 shadow-sm bg-white border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
+          {avatarUrl ? (
+            <img
+              src={avatarUrl}
+              alt={fullName}
+              className="size-16 rounded-full object-cover border-2 border-[#0D6F73]/20 shrink-0"
+            />
           ) : (
-            <div className="p-4 space-y-3">
-              {bookings.slice(0, 8).map((b) => (
-                <BookingRow
-                  key={b.id}
-                  booking={b}
-                  showTour
-                  onChat={handleChat}
-                  onRefresh={loadData}
-                />
-              ))}
-              {bookings.length > 8 && (
-                <div className="pt-2 flex justify-center">
-                  <Button variant="outline" size="sm" className="rounded-full border-[#0D6F73]/30 text-[#0D6F73]">
-                    View all {bookings.length} bookings
-                  </Button>
-                </div>
-              )}
+            <div className="size-16 rounded-full bg-[#0D6F73]/10 text-[#0D6F73] font-black text-lg flex items-center justify-center shrink-0">
+              {initials || "EX"}
             </div>
           )}
-        </div>
-      </div>
-
-      {/* ── Saved / Wishlist ── */}
-      <div>
-        <div className="flex items-center justify-between mb-4">
           <div>
-            <h2 className="text-lg font-bold text-slate-900">Saved Experiences</h2>
-            <p className="text-sm text-slate-500 mt-0.5">Tours you've hearted for later</p>
-          </div>
-          <Link to="/wishlist">
-            <Button variant="ghost" size="sm" className="rounded-full text-[#0D6F73] font-semibold hover:bg-[#0D6F73]/10">
-              View all
-              <ArrowRight className="size-4 ml-1" />
-            </Button>
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {wishlist.map((item) => (
-            <div
-              key={item.id}
-              className="group rounded-3xl overflow-hidden bg-[#FAF9F6] border border-[#0D6F73]/10 shadow-[0_10px_30px_-10px_rgba(13,111,115,0.12)] hover:-translate-y-0.5 hover:shadow-[0_16px_36px_-12px_rgba(13,111,115,0.18)] transition-all duration-200"
-            >
-              {/* Image */}
-              <div className="relative h-44 overflow-hidden">
-                <img
-                  src={item.image_url}
-                  alt={item.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  loading="lazy"
+            <div className="flex items-center gap-2">
+              <h1 className="text-2xl font-black tracking-tight text-slate-900">
+                {fullName}
+              </h1>
+              <label
+                title="Update Profile Picture"
+                className="inline-flex items-center justify-center size-7 rounded-full bg-slate-100 hover:bg-[#0D6F73]/10 text-slate-600 hover:text-[#0D6F73] cursor-pointer transition-all"
+              >
+                <Pencil className="size-3.5" />
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleAvatarUpload}
+                  className="hidden"
                 />
-                {/* Heart button */}
-                <button
-                  onClick={() => toggleSave(item.id)}
-                  className="absolute top-3 right-3 size-9 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center shadow-md hover:scale-110 transition-all"
-                  aria-label={savedIds.has(item.id) ? "Remove from wishlist" : "Save to wishlist"}
-                >
-                  <Heart
-                    className={`size-4 transition-colors ${
-                      savedIds.has(item.id)
-                        ? "fill-[#0D6F73] text-[#0D6F73]"
-                        : "text-slate-400"
-                    }`}
-                  />
-                </button>
-              </div>
-
-              {/* Details */}
-              <div className="p-4">
-                <h3 className="font-semibold text-slate-900 leading-snug line-clamp-2">
-                  {item.title}
-                </h3>
-                <p className="text-sm font-bold text-[#0D6F73] mt-1">
-                  KSh {item.price.toLocaleString()}
-                  <span className="font-normal text-slate-400"> / person</span>
-                </p>
-                <Link to={`/tours/${item.id}`}>
-                  <Button
-                    size="sm"
-                    className="mt-3 w-full rounded-2xl bg-[#0D6F73] hover:bg-[#0B5F63] text-white text-xs font-semibold"
-                  >
-                    View Tour
-                  </Button>
-                </Link>
-              </div>
+              </label>
             </div>
-          ))}
+            {email && <p className="text-sm text-slate-500">{email}</p>}
+          </div>
         </div>
-      </div>
 
-      {/* ── CTA Footer ── */}
-      <div className="flex justify-center pt-4">
         <Link to="/tours">
-          <Button
-            variant="outline"
-            className="rounded-full border-[#0D6F73]/40 text-[#0D6F73] hover:bg-[#0D6F73]/8 font-semibold"
-          >
-            Discover More Tours
-            <ArrowRight className="size-4 ml-1" />
+          <Button className="rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-xs font-bold px-5 h-10">
+            Explore Tours
+            <ArrowRight className="size-3.5 ml-1.5" />
           </Button>
         </Link>
       </div>
+
+      {/* ── 3 Stat Cards ── */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <Link to="/financials" className="block group">
+          <StatCard
+            icon={TrendingUp}
+            label="Total Spent"
+            value={`KSh ${totalSpent.toLocaleString()}`}
+            subtitle="View financial overview →"
+            className="cursor-pointer group-hover:bg-slate-50"
+          />
+        </Link>
+
+        <Link to="/my-tours" className="block group">
+          <StatCard
+            icon={Calendar}
+            label="Upcoming Trips"
+            value={upcomingTrips.toString()}
+            subtitle="View scheduled tours →"
+            className="cursor-pointer group-hover:bg-slate-50"
+          />
+        </Link>
+
+        <Link to="/my-tours" className="block group">
+          <StatCard
+            icon={CheckCircle2}
+            label="Completed"
+            value={completedTours.toString()}
+            accent
+            subtitle="Past experiences →"
+            className="cursor-pointer group-hover:bg-slate-50"
+          />
+        </Link>
+      </div>
+
+      {/* ── Middle Row: Analytics Grid ── */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        {/* Left Card: Travel Activity */}
+        <div className="lg:col-span-2 rounded-3xl p-6 shadow-sm bg-white border border-slate-200/80 flex flex-col justify-between gap-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-lg font-bold text-slate-900">Travel Activity</h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Active hours exploring &amp; booking live tours
+              </p>
+            </div>
+            <span className="text-xs font-bold text-[#0D6F73] bg-[#0D6F73]/10 px-3 py-1 rounded-full">
+              Last 6 Months
+            </span>
+          </div>
+
+          <div className="h-56 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={ACTIVITY_MOCK_DATA} margin={{ top: 8, right: 12, left: -16, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="travelActivityGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#0D6F73" stopOpacity={0.32} />
+                    <stop offset="95%" stopColor="#0D6F73" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="#0D6F73" strokeOpacity={0.08} />
+                <XAxis dataKey="month" tick={{ fill: "#64748b", fontSize: 12 }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fill: "#64748b", fontSize: 12 }} axisLine={false} tickLine={false} />
+                <Tooltip
+                  contentStyle={{
+                    borderRadius: "16px",
+                    border: "1px solid rgba(13,111,115,0.15)",
+                    backgroundColor: "#FAF9F6",
+                  }}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="hours"
+                  stroke="#0D6F73"
+                  strokeWidth={2.5}
+                  fillOpacity={1}
+                  fill="url(#travelActivityGrad)"
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        {/* Right Card: Tour Interests PieChart */}
+        <div className="rounded-3xl p-6 shadow-sm bg-white border border-slate-200/80 flex flex-col justify-between gap-4">
+          <div>
+            <h2 className="text-lg font-bold text-slate-900">Tour Interests</h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Based on your traveler profile
+            </p>
+          </div>
+
+          <div className="h-44 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  data={pieData}
+                  dataKey="value"
+                  nameKey="name"
+                  innerRadius={42}
+                  outerRadius={68}
+                  paddingAngle={4}
+                >
+                  {pieData.map((_, idx) => (
+                    <Cell key={idx} fill={PIE_COLORS[idx % PIE_COLORS.length]} />
+                  ))}
+                </Pie>
+                <Tooltip />
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
+
+          <div className="space-y-1.5 text-xs font-semibold text-slate-600">
+            {pieData.map((entry, idx) => (
+              <div key={entry.name} className="flex items-center justify-between">
+                <span className="flex items-center gap-2">
+                  <span
+                    className="size-2.5 rounded-full"
+                    style={{ backgroundColor: PIE_COLORS[idx % PIE_COLORS.length] }}
+                  />
+                  {entry.name}
+                </span>
+                <span className="font-bold text-slate-900">{entry.value}%</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* ── Bottom Card: Value Saved with AusaGuide ── */}
+      <Link
+        to="/financials"
+        className="block rounded-3xl p-6 shadow-sm bg-gradient-to-r from-[#0D6F73] to-[#138A8F] text-white hover:-translate-y-0.5 hover:shadow-md transition-all duration-200"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <div className="size-14 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
+              <ShieldCheck className="size-7 text-[#F4A261]" />
+            </div>
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-white/80">
+                Value Saved with AusaGuide
+              </p>
+              <p className="text-3xl font-black text-white mt-0.5">KES 15,000</p>
+              <p className="text-xs text-white/80 mt-0.5">
+                By verifying destinations live before booking.
+              </p>
+            </div>
+          </div>
+
+          <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/15 text-xs font-bold self-start sm:self-auto">
+            <PiggyBank className="size-4 text-[#F4A261]" />
+            See Breakdown →
+          </span>
+        </div>
+      </Link>
     </div>
   )
 }
