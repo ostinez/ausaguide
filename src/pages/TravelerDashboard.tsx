@@ -65,7 +65,7 @@ export default function TravelerDashboard() {
       // Bookings
       const { data: bookingData, error: bookingError } = await supabase
         .from("bookings")
-        .select("*, tour:tours(id, title, cover_image_url, location)")
+        .select("*, tour:tours(id, title, images, location_name)")
         .eq("guest_id", userId)
         .order("created_at", { ascending: false })
 
@@ -75,7 +75,7 @@ export default function TravelerDashboard() {
       // Wishlist — try joining the tours table for image + price
       const { data: wishData } = await supabase
         .from("wishlists")
-        .select("id, tour:tours(id, title, price, cover_image_url)")
+        .select("id, tour:tours(id, title, price, images)")
         .eq("user_id", userId)
         .limit(6)
 
@@ -87,7 +87,7 @@ export default function TravelerDashboard() {
             title: w.tour.title ?? "Experience",
             price: w.tour.price ?? 0,
             image_url:
-              w.tour.cover_image_url ??
+              w.tour.images?.[0] ??
               "https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?w=600&q=80",
           }))
         setWishlist(mapped.length > 0 ? mapped : FALLBACK_WISHLIST)

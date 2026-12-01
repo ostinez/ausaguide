@@ -195,13 +195,13 @@ export default function ToursPage() {
       try {
         const { data } = await supabase
           .from("tours")
-          .select("cover_image_url")
-          .not("cover_image_url", "is", null)
+          .select("images")
+          .not("images", "is", null)
           .order("views_count", { ascending: false })
           .limit(5)
 
         const urls = (data ?? [])
-          .map((t: any) => t.cover_image_url)
+          .map((t: any) => t.images?.[0])
           .filter((url: unknown): url is string => typeof url === "string" && url.trim().length > 0)
 
         if (urls.length > 0) {

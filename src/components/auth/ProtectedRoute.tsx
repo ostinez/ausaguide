@@ -16,6 +16,7 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
  const [userRole, setUserRole] = useState<string | null>(null)
  const [isPendingHost, setIsPendingHost] = useState(false)
  const [hostNeedsOnboarding, setHostNeedsOnboarding] = useState(false)
+ const [travelerNeedsOnboarding, setTravelerNeedsOnboarding] = useState(false)
  const [hasAgreedToTerms, setHasAgreedToTerms] = useState(true)
  const [currentUserId, setCurrentUserId] = useState<string>("")
 
@@ -36,7 +37,7 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
  // Fetch user role, banned status, and verification credentials
  const { data: profile } = await supabase
  .from("profiles")
- .select("role, banned, host_tier, host_type, status, license_status, tra_number, verified_guide, verification_status, is_verified, onboarding_completed, mpesa_phone, phone")
+ .select("role, banned, host_tier, host_type, status, license_status, tra_number, verified_guide, verification_status, is_verified, onboarding_completed, traveler_onboarding_completed, mpesa_phone, phone")
  .eq("id", session.user.id)
  .maybeSingle()
 
@@ -138,12 +139,17 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
   role === "host" &&
   (!profile?.onboarding_completed || (!(profile as any)?.mpesa_phone && !profile?.phone))
  )
+ const needsTravelerOnboarding = Boolean(
+  role === "traveler" &&
+  (profile as any)?.traveler_onboarding_completed !== true
+ )
 
  if (active) {
  setAuthenticated(true)
  setUserRole(role)
  setIsPendingHost(isPending)
  setHostNeedsOnboarding(needsHostOnboarding)
+ setTravelerNeedsOnboarding(needsTravelerOnboarding)
  setHasAgreedToTerms(agreedToTerms)
  setLoading(false)
  }
@@ -176,6 +182,10 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
 
  if (hostNeedsOnboarding && location.pathname !== "/onboarding") {
  return <Navigate to="/onboarding" replace />
+ }
+
+ if (travelerNeedsOnboarding && location.pathname !== "/traveler-onboarding") {
+ return <Navigate to="/traveler-onboarding" replace />
  }
 
  // TASK 4: T&C Gate strictly blocks dashboard and protected area access until user agrees

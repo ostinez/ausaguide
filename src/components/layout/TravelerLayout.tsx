@@ -1,13 +1,23 @@
 import type React from "react"
-import { Home, Compass, Calendar, MessageSquare, User } from "lucide-react"
+import {
+  LayoutDashboard,
+  Briefcase,
+  MessageSquare,
+  Compass,
+  BookOpen,
+  User,
+  HelpCircle,
+} from "lucide-react"
 import { DashboardShell, type DashboardNavItem } from "./DashboardShell"
 
 const TRAVELER_NAV_ITEMS: DashboardNavItem[] = [
-  { label: "Home", to: "/", icon: Home, exact: true },
-  { label: "Explore", to: "/tours", icon: Compass },
-  { label: "Bookings", to: "/dashboard", icon: Calendar },
-  { label: "Messages", to: "/messages", icon: MessageSquare },
-  { label: "Profile", to: "/settings", icon: User },
+  { label: "Dashboard", to: "/dashboard", icon: LayoutDashboard, exact: true },
+  { label: "My Tours", to: "/my-tours", icon: Briefcase },
+  { label: "Chats", to: "/messages", icon: MessageSquare },
+  { label: "Feed", to: "/feed", icon: Compass },
+  { label: "My Journal", to: "/journal", icon: BookOpen },
+  { label: "Profile Settings", to: "/settings", icon: User },
+  { label: "FAQ & Help", to: "/help", icon: HelpCircle },
 ]
 
 export function TravelerLayout({ children }: { children?: React.ReactNode }) {

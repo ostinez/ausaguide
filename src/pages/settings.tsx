@@ -48,14 +48,14 @@ export default function SettingsPage() {
 
   const tabs = [
     { id: "personal", label: "Profile", icon: User },
-    { id: "interests", label: "Preferences", icon: Tag },
-    { id: "notifications", label: "Notifications", icon: Bell },
+    { id: "security", label: "Security", icon: Shield },
     { id: "privacy", label: "Privacy", icon: Lock },
-    { id: "security", label: "Security & 2FA", icon: Shield },
   ]
 
   if (role === "host") {
     tabs.push(
+      { id: "interests", label: "Preferences", icon: Tag },
+      { id: "notifications", label: "Notifications", icon: Bell },
       { id: "verification", label: "Verification", icon: BadgeCheck },
       { id: "payout", label: "Payouts", icon: DollarSign },
       { id: "tours", label: "Tours", icon: MapPin }
@@ -492,30 +492,26 @@ export default function SettingsPage() {
 
  if (loading) {
  return (
- <div className="flex min-h-screen items-center justify-center bg-background">
+ <div className="flex min-h-[60vh] items-center justify-center bg-[#FAF9F6]">
  <PlusSpinner size={52} />
  </div>
  )
  }
 
  return (
- <div className="min-h-screen bg-background pt-20 pb-24">
- <div className="pointer-events-none fixed inset-0 overflow-hidden">
- <div className="absolute -top-40 left-1/2 h-[500px] w-[700px] -translate-x-1/2 rounded-full bg-primary/5 blur-3xl" />
- </div>
-
- <div className="relative z-10 mx-auto max-w-4xl px-4">
+ <div className="min-h-full bg-[#FAF9F6] text-slate-900 pb-16">
+ <div className="mx-auto max-w-4xl">
  {/* Header */}
  <div className="mb-8 flex items-center gap-4">
- <Link to="/dashboard" className="p-2 hover:bg-muted/40 rounded-xl transition-all" title="Back to Dashboard">
+ <Link to="/dashboard" className="p-2 hover:bg-slate-200/60 rounded-xl transition-all text-slate-700" title="Back to Dashboard">
  <ArrowLeft className="size-5" />
  </Link>
- <div className="flex size-12 items-center justify-center rounded-2xl bg-primary/10">
- <Settings className="size-6 text-primary" />
+ <div className="flex size-12 items-center justify-center rounded-2xl bg-[#0D6F73]/10">
+ <Settings className="size-6 text-[#0D6F73]" />
  </div>
  <div>
- <h1 className="text-3xl font-extrabold tracking-tight text-foreground">Account Settings</h1>
- <p className="text-sm text-muted-foreground">Manage your profile and preferences</p>
+ <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">Account Settings</h1>
+ <p className="text-sm text-slate-500">Manage your profile, security, and privacy</p>
  </div>
  <div className="ml-auto">
  <span className={cn("rounded-full border px-3 py-1 text-xs font-bold capitalize", roleColors[role])}>
@@ -524,19 +520,19 @@ export default function SettingsPage() {
  </div>
  </div>
 
- <div className="grid grid-cols-1 gap-8 lg:grid-cols-[200px_1fr]">
+ <div className="grid grid-cols-1 gap-6 lg:grid-cols-[200px_1fr]">
  {/* Sidebar Tabs */}
- <nav className="space-y-1">
+ <nav className="space-y-1.5">
  {tabs.map((tab) => (
  <button
  key={tab.id}
  type="button"
  onClick={() => setActiveTab(tab.id)}
  className={cn(
- "flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-colors text-left",
+ "flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-sm font-semibold transition-colors text-left",
  activeTab === tab.id
- ? "bg-primary/10 text-primary"
- : "text-muted-foreground hover:bg-card hover:text-foreground"
+ ? "bg-[#0D6F73] text-white shadow-sm"
+ : "text-slate-600 hover:bg-white hover:text-slate-900"
  )}
  >
  <tab.icon className="size-4" />
@@ -546,7 +542,8 @@ export default function SettingsPage() {
  </nav>
 
  {/* Content Panel */}
- <form onSubmit={handleSave} className="rounded-2xl border border-border bg-card shadow-modern p-6">
+ <div className="space-y-6">
+ <form onSubmit={handleSave} className="rounded-3xl border border-slate-200/80 bg-white shadow-[0_10px_30px_-10px_rgba(13,111,115,0.08)] p-6 sm:p-8">
  {activeTab === "personal" && (
  <div className="space-y-5">
  <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1310,6 +1307,26 @@ export default function SettingsPage() {
  </div>
  )}
  </form>
+
+ {/* Hosting CTA Section */}
+ <div className="rounded-3xl border border-[#0D6F73]/15 bg-white shadow-[0_10px_30px_-10px_rgba(13,111,115,0.08)] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+   <div>
+     <span className="text-xs font-bold uppercase tracking-wider text-[#0D6F73]">Hosting</span>
+     <h3 className="text-lg font-bold text-slate-900 mt-0.5">Share your Kenya with the world</h3>
+     <p className="text-sm text-slate-500 mt-1">
+       Host live virtual previews or in-person tours and earn on Ausaguide.
+     </p>
+   </div>
+   <Link to="/host/signup" className="shrink-0">
+     <Button
+       type="button"
+       className="rounded-full bg-[#F4A261] hover:bg-[#e5924f] text-slate-950 font-bold px-6 h-11 shadow-sm"
+     >
+       Become a Host
+     </Button>
+   </Link>
+ </div>
+ </div>
  </div>
  </div>
  </div>

@@ -761,22 +761,75 @@ export default function MessagesPage() {
   }, [])
 
   const {
-    conversations,
+    conversations: rawConversations,
     loading: convsLoading,
     refreshConversations,
   } = useConversations(authUser?.id ?? null)
+  const [bookedPartnerIds, setBookedPartnerIds] = useState<Set<string>>(new Set())
+  const [bookingsLoaded, setBookingsLoaded] = useState(false)
+
+  // Strict chat rule: fetch valid booking partners for the current user
+  useEffect(() => {
+    if (!authUser?.id) return
+    let mounted = true
+    async function loadBookedPartners() {
+      const { data } = await supabase
+        .from("bookings")
+        .select("guest_id, host_id")
+        .or(`guest_id.eq.${authUser!.id},host_id.eq.${authUser!.id}`)
+      if (!mounted) return
+      const partners = new Set<string>()
+      for (const row of data ?? []) {
+        if (row.guest_id === authUser!.id && row.host_id) partners.add(row.host_id)
+        if (row.host_id === authUser!.id && row.guest_id) partners.add(row.guest_id)
+      }
+      setBookedPartnerIds(partners)
+      setBookingsLoaded(true)
+    }
+    loadBookedPartners()
+    return () => {
+      mounted = false
+    }
+  }, [authUser?.id])
+
+  // Travelers can only see conversations where a booking exists
+  const conversations =
+    authUser && authUser.role !== "host" && authUser.role !== "admin" && bookingsLoaded
+      ? rawConversations.filter((c) => {
+          const otherId = c.participant_a === authUser.id ? c.participant_b : c.participant_a
+          return Boolean(c.bookingId) || bookedPartnerIds.has(otherId)
+        })
+      : rawConversations
+
   const { isUserOnline } = useRealtimePresence(authUser?.id ?? null)
   const [fallbackConv, setFallbackConv] = useState<ConversationItem | null>(null)
   const [activeCallUrl, setActiveCallUrl] = useState<string | null>(null)
   const [isCallOverlayOpen, setIsCallOverlayOpen] = useState(false)
   const [showPostCallReview, setShowPostCallReview] = useState(false)
 
-  // Handle ?userId=... direct messaging from profile / follow actions
+  // Handle ?userId=... direct messaging — strict check: requires an existing booking
   useEffect(() => {
     if (!authUser?.id || !paramUserId || paramUserId === authUser.id) return
 
     async function initUserChat() {
       try {
+        if (authUser!.role !== "host" && authUser!.role !== "admin") {
+          const { data: bookingMatch } = await supabase
+            .from("bookings")
+            .select("id")
+            .or(
+              `and(guest_id.eq.${authUser!.id},host_id.eq.${paramUserId}),and(guest_id.eq.${paramUserId},host_id.eq.${authUser!.id})`
+            )
+            .limit(1)
+            .maybeSingle()
+
+          if (!bookingMatch) {
+            toast.error("You can only message hosts you have booked with.")
+            navigate("/messages", { replace: true })
+            return
+          }
+        }
+
         const { id: directConvId } = await findOrCreateDirectConversation(authUser!.id, paramUserId)
         setSelectedConvId(directConvId)
         setMobileView("chat")
@@ -786,7 +839,7 @@ export default function MessagesPage() {
       }
     }
     initUserChat()
-  }, [authUser?.id, paramUserId, refreshConversations])
+  }, [authUser?.id, authUser?.role, paramUserId, refreshConversations, navigate])
 
   // Load reachable connections and pending requests count
   useEffect(() => {
@@ -917,6 +970,12 @@ export default function MessagesPage() {
         if (!convData || !isMounted) return
 
         const otherId = convData.participant_a === authUser!.id ? convData.participant_b : convData.participant_a
+        if (authUser!.role !== "host" && authUser!.role !== "admin" && bookingsLoaded && !bookedPartnerIds.has(otherId)) {
+          toast.error("You can only message hosts you have booked with.")
+          setSelectedConvId("")
+          return
+        }
+
         const { data: profData } = await supabase
           .from("profiles")
           .select("id, full_name, avatar_url, host_tier, bio")
