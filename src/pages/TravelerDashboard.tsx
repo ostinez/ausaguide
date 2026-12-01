@@ -140,7 +140,7 @@ export default function TravelerDashboard() {
   )
 
   const pieData = useMemo(() => {
-    if (travelInterests.length > 0) {
+    if (travelInterests.length > 1) {
       const weight = Math.round(100 / travelInterests.length)
       return travelInterests.map((name) => ({ name, value: weight }))
     }
@@ -215,8 +215,8 @@ export default function TravelerDashboard() {
           </div>
         </div>
 
-        <Link to="/tours">
-          <Button className="rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-xs font-bold px-5 h-10">
+        <Link to="/tours" className="sm:ml-auto">
+          <Button className="rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-xs font-bold px-5 min-h-[48px]">
             Explore Tours
             <ArrowRight className="size-3.5 ml-1.5" />
           </Button>
@@ -293,10 +293,12 @@ export default function TravelerDashboard() {
                   }}
                 />
                 <Area
-                  type="monotone"
+                  type="linear"
                   dataKey="hours"
                   stroke="#0D6F73"
                   strokeWidth={2.5}
+                  dot={{ r: 4, fill: "#0D6F73", strokeWidth: 2, stroke: "#ffffff" }}
+                  activeDot={{ r: 6, fill: "#F4A261", strokeWidth: 2, stroke: "#ffffff" }}
                   fillOpacity={1}
                   fill="url(#travelActivityGrad)"
                 />

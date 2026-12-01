@@ -11,9 +11,9 @@ function Card({ className, hoverable = true, variant = "dark", ...props }: CardP
  <div
  data-slot="card"
  className={cn(
- "flex flex-col gap-4 rounded-[16px] border border-border p-6 transition-all duration-300",
- variant === "beige" ? "bg-[#FDF8F0] text-neutral-900 border-[#E8DFD0]" : "bg-card shadow-modern text-card-foreground",
- hoverable && "shadow-[0_4px_12px_rgba(0,0,0,0.05)] hover:shadow-[0_8px_24px_rgba(0,0,0,0.1)] hover:-translate-y-1",
+ "flex flex-col gap-4 rounded-3xl border border-slate-200/80 p-6 transition-all duration-300",
+ variant === "beige" ? "bg-[#FAF9F6] text-slate-900 border-slate-200/80" : "bg-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] text-slate-900",
+ hoverable && "hover:shadow-md hover:-translate-y-1",
  className
  )}
  {...props}

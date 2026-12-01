@@ -100,26 +100,16 @@ export function DashboardShell({
                 key={item.to}
                 to={item.to}
                 className={cn(
-                  "flex items-center gap-3.5 px-3.5 py-2.5 rounded-2xl text-sm font-semibold transition-all",
-                  isRail
-                    ? active
-                      ? "bg-[#0D6F73] text-white shadow-sm"
-                      : "text-slate-600 hover:bg-[#0D6F73]/10 hover:text-[#0D6F73]"
-                    : active
-                    ? "bg-[#0D6F73]/10 text-[#0D6F73]"
-                    : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900"
+                  "flex items-center gap-3.5 px-3.5 min-h-[48px] rounded-2xl text-sm font-semibold transition-all",
+                  active
+                    ? "bg-[#0D6F73] text-white shadow-sm"
+                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                 )}
               >
                 <Icon
                   className={cn(
-                    "size-5 shrink-0",
-                    isRail
-                      ? active
-                        ? "text-white"
-                        : "text-slate-500"
-                      : active
-                      ? "text-[#0D6F73]"
-                      : "text-slate-400"
+                    "size-4 shrink-0",
+                    active ? "text-white" : "text-[#0D6F73]"
                   )}
                 />
                 <span
@@ -173,7 +163,7 @@ export function DashboardShell({
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-            className="flex size-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+            className="flex min-h-[48px] min-w-[48px] items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
           >
             {mobileMenuOpen ? <X className="size-4" /> : <Menu className="size-4" />}
           </button>

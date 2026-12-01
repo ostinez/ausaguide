@@ -22,7 +22,7 @@ const TRAVELER_NAV_ITEMS: DashboardNavItem[] = [
 
 export function TravelerLayout({ children }: { children?: React.ReactNode }) {
   return (
-    <DashboardShell navItems={TRAVELER_NAV_ITEMS} roleName="Traveler" variant="rail">
+    <DashboardShell navItems={TRAVELER_NAV_ITEMS} roleName="Traveler">
       {children}
     </DashboardShell>
   )

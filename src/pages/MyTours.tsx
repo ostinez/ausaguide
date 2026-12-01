@@ -98,7 +98,7 @@ export default function MyTours() {
               type="button"
               onClick={() => setActiveTab(tab)}
               className={cn(
-                "px-4 py-1.5 rounded-full text-xs font-bold capitalize transition-all active:scale-95",
+                "px-4 min-h-[48px] rounded-full text-xs font-bold capitalize transition-all active:scale-95",
                 activeTab === tab
                   ? "bg-[#0D6F73] text-white"
                   : "text-slate-600 hover:text-slate-900"
@@ -214,7 +214,7 @@ export default function MyTours() {
                     <Button
                       type="button"
                       onClick={() => navigate(`/messages?bookingId=${b.id}`)}
-                      className="rounded-full bg-[#F4A261] hover:bg-[#e5924f] text-slate-950 text-xs font-bold px-4 gap-1.5"
+                      className="rounded-full bg-[#F4A261] hover:bg-[#e5924f] text-slate-950 text-xs font-bold px-5 min-h-[48px] gap-1.5"
                     >
                       <Video className="size-3.5" />
                       Join Call
@@ -223,7 +223,7 @@ export default function MyTours() {
                     <Button
                       type="button"
                       onClick={() => navigate(`/confirmation/${b.id}`)}
-                      className="rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-xs font-bold px-4"
+                      className="rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-xs font-bold px-5 min-h-[48px]"
                     >
                       View Ticket
                     </Button>

@@ -68,7 +68,7 @@ export default function Journal() {
         <Button
           type="button"
           onClick={() => toast.info("Journal story editor coming soon!")}
-          className="rounded-full bg-[#F4A261] hover:bg-[#e5924f] text-slate-950 font-extrabold text-xs sm:text-sm px-5 h-11 shadow-sm self-start sm:self-auto"
+          className="rounded-full bg-[#F4A261] hover:bg-[#e5924f] text-slate-950 font-bold text-xs sm:text-sm px-5 min-h-[48px] shadow-sm self-start sm:self-auto"
         >
           <Plus className="size-4 mr-1.5" />
           Write a New Story
@@ -82,7 +82,7 @@ export default function Journal() {
           return (
             <article
               key={book.id}
-              className="rounded-3xl p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)] bg-white border border-slate-200/80 hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between gap-4"
+              className="rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] bg-white border border-slate-200/80 hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between gap-4"
             >
               <div className="space-y-4">
                 {/* Tall Vertical Book Cover */}
@@ -117,7 +117,7 @@ export default function Journal() {
               <Button
                 type="button"
                 onClick={() => toast.info(`Opening "${book.title}"...`)}
-                className="w-full rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-xs font-bold h-10 gap-1.5"
+                className="w-full rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-xs font-bold min-h-[48px] gap-1.5"
               >
                 <BookOpen className="size-3.5" />
                 Read Book

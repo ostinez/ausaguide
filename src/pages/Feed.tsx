@@ -142,13 +142,13 @@ export default function Feed() {
       </div>
 
       {/* Top Section: Stories */}
-      <div className="rounded-3xl p-5 sm:p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] bg-white border border-slate-200/80">
+      <div className="rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] bg-white border border-slate-200/80">
         <div className="overflow-x-auto flex gap-4 pb-1">
           {/* Your Story */}
           <button
             type="button"
             onClick={() => toast.info("Story upload coming soon!")}
-            className="flex flex-col items-center gap-1.5 shrink-0 min-h-10 transition-transform active:scale-95"
+            className="flex flex-col items-center gap-1.5 shrink-0 min-h-[48px] transition-transform active:scale-95"
           >
             <div className="size-16 rounded-full border-2 border-dashed border-[#0D6F73]/50 bg-[#FAF9F6] flex items-center justify-center text-[#0D6F73]">
               <Plus className="size-6" />
@@ -160,7 +160,7 @@ export default function Feed() {
             <button
               key={story.id}
               type="button"
-              className="flex flex-col items-center gap-1.5 shrink-0 min-h-10 transition-transform active:scale-95"
+              className="flex flex-col items-center gap-1.5 shrink-0 min-h-[48px] transition-transform active:scale-95"
             >
               <div className="size-16 rounded-full p-[2.5px] bg-gradient-to-tr from-[#F4A261] via-rose-500 to-[#0D6F73] overflow-hidden">
                 <img
@@ -224,20 +224,20 @@ export default function Feed() {
               </div>
 
               {/* Body */}
-              <p className="text-sm text-slate-700 leading-relaxed">{post.snippet}</p>
+              <p className="text-sm text-slate-700 leading-relaxed max-w-prose">{post.snippet}</p>
 
               {/* Journal Link */}
               <div>
                 <Link
                   to="/journal"
-                  className="inline-flex items-center gap-2 rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-xs font-bold px-4 min-h-10 shadow-sm transition-all active:scale-95"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-xs font-bold px-5 min-h-[48px] shadow-sm transition-all active:scale-95"
                 >
                   <span>📖 Read the full story in my Journal</span>
                 </Link>
               </div>
 
               {/* Trip Budget Breakdown */}
-              <div className="rounded-2xl bg-[#FAF9F6] border border-slate-200/80 p-4 space-y-3">
+              <div className="rounded-2xl bg-[#FAF9F6] border border-slate-200/60 p-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <p className="text-xs font-extrabold uppercase tracking-wide text-slate-700">
                     Trip Budget Breakdown
@@ -289,7 +289,7 @@ export default function Feed() {
                     type="button"
                     onClick={() => toggleLike(post.id)}
                     className={cn(
-                      "inline-flex items-center gap-1.5 transition-colors",
+                      "inline-flex items-center gap-1.5 min-h-[48px] px-2 transition-colors",
                       liked ? "text-rose-500" : "hover:text-rose-500"
                     )}
                   >
@@ -299,7 +299,7 @@ export default function Feed() {
                   <button
                     type="button"
                     onClick={() => toast.info("Comments opening soon!")}
-                    className="inline-flex items-center gap-1.5 hover:text-[#0D6F73] transition-colors"
+                    className="inline-flex items-center gap-1.5 min-h-[48px] px-2 hover:text-[#0D6F73] transition-colors"
                   >
                     <MessageCircle className="size-4" />
                     <span>{post.comments}</span>
@@ -309,7 +309,7 @@ export default function Feed() {
                 <button
                   type="button"
                   onClick={() => handleCopyLink(post.id)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-[#0D6F73]/10 hover:text-[#0D6F73] transition-colors"
+                  className="inline-flex items-center gap-1.5 px-4 min-h-[48px] rounded-full bg-slate-100 hover:bg-[#0D6F73]/10 hover:text-[#0D6F73] transition-colors"
                 >
                   <Share2 className="size-3.5" />
                   <span>Copy Link</span>
@@ -324,7 +324,7 @@ export default function Feed() {
       <button
         type="button"
         onClick={() => toast.info("Share Experience composer coming soon!")}
-        className="fixed bottom-20 md:bottom-8 right-6 md:right-8 z-30 rounded-full bg-[#F4A261] hover:bg-[#e5924f] text-slate-950 font-extrabold text-sm px-5 py-3.5 shadow-lg inline-flex items-center gap-2 transition-all active:scale-95"
+        className="fixed bottom-20 lg:bottom-8 right-6 lg:right-8 z-30 rounded-full bg-[#F4A261] hover:bg-[#e5924f] text-slate-950 font-bold text-sm px-6 min-h-[48px] shadow-lg inline-flex items-center gap-2 transition-all active:scale-95"
       >
         <Plus className="size-4" />
         <span>Share Experience</span>
