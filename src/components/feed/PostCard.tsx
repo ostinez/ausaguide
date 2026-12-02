@@ -1,6 +1,5 @@
-import { useState, useEffect, useRef, useCallback, memo } from "react"
+import { useState, useEffect, useRef, memo } from "react"
 import { Link } from "react-router-dom"
-import useEmblaCarousel from "embla-carousel-react"
 import {
   Trash2,
   Edit3,
@@ -10,13 +9,14 @@ import {
   X,
   Check,
   Loader2,
-  ChevronLeft,
-  ChevronRight,
   Eye,
   Medal,
   MapPin,
   Shield,
   Link2,
+  BadgeCheck,
+  BookOpen,
+  Copy,
 } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
@@ -137,99 +137,6 @@ function PrivatePostImage({
   )
 }
 
-function ImageCarousel({
-  urls,
-  onImageClick,
-}: {
-  urls: string[]
-  onImageClick: (urls: string[], index: number) => void
-}) {
-  const [emblaRef, emblaApi] = useEmblaCarousel({ loop: false, align: "start" })
-  const [prevBtnEnabled, setPrevBtnEnabled] = useState(false)
-  const [nextBtnEnabled, setNextBtnEnabled] = useState(false)
-  const [selectedIndex, setSelectedIndex] = useState(0)
-
-  const scrollPrev = useCallback(() => emblaApi && emblaApi.scrollPrev(), [emblaApi])
-  const scrollNext = useCallback(() => emblaApi && emblaApi.scrollNext(), [emblaApi])
-
-  const onSelect = useCallback(() => {
-    if (!emblaApi) return
-    setSelectedIndex(emblaApi.selectedScrollSnap())
-    setPrevBtnEnabled(emblaApi.canScrollPrev())
-    setNextBtnEnabled(emblaApi.canScrollNext())
-  }, [emblaApi])
-
-  useEffect(() => {
-    if (!emblaApi) return
-    onSelect()
-    emblaApi.on("select", onSelect)
-    emblaApi.on("reInit", onSelect)
-  }, [emblaApi, onSelect])
-
-  return (
-    <div className="relative group overflow-hidden rounded-xl border border-white/5 bg-card shadow-modern shadow-inner aspect-video">
-      <div className="overflow-hidden w-full h-full" ref={emblaRef}>
-        <div className="flex h-full">
-          {urls.map((url, idx) => (
-            <div key={url} className="flex-[0_0_100%] min-w-0 h-full relative cursor-pointer" onClick={() => onImageClick(urls, idx)}>
-              <PrivatePostImage
-                src={url}
-                alt={`Post media ${idx + 1}`}
-                className="w-full h-full object-cover transition-transform duration-300 hover:scale-102"
-              />
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {prevBtnEnabled && (
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation()
-            scrollPrev()
-          }}
-          className="absolute left-3 top-1/2 -translate-y-1/2 z-20 flex size-8 items-center justify-center rounded-full border border-white/10 bg-black/60 text-white opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black/85"
-        >
-          <ChevronLeft className="size-4" />
-        </button>
-      )}
-
-      {nextBtnEnabled && (
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation()
-            scrollNext()
-          }}
-          className="absolute right-3 top-1/2 -translate-y-1/2 z-20 flex size-8 items-center justify-center rounded-full border border-white/10 bg-black/60 text-white opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black/85"
-        >
-          <ChevronRight className="size-4" />
-        </button>
-      )}
-
-      {urls.length > 1 && (
-        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex items-center justify-center gap-1.5 px-2 py-1 rounded-full bg-black/40 backdrop-blur-sm">
-          {urls.map((_, idx) => (
-            <button
-              key={idx}
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation()
-                emblaApi?.scrollTo(idx)
-              }}
-              className={cn(
-                "size-2 rounded-full transition-all duration-200 cursor-pointer border-0 shrink-0",
-                idx === selectedIndex ? "bg-white scale-125" : "bg-white/40 hover:bg-white/60"
-              )}
-            />
-          ))}
-        </div>
-      )}
-    </div>
-  )
-}
-
 function LikeListModal({
   postId,
   likeCount,
@@ -329,15 +236,13 @@ export const PostCard = memo(function PostCard({
   currentUserId,
   onDelete,
   onImageClick = () => {},
-  isFollowing = false,
-  onFollowToggle = () => {},
   onLikesChange = () => {},
 }: PostCardProps) {
   const isOwn = post.user_id === currentUserId
   const [editing, setEditing] = useState(false)
   const [editContent, setEditContent] = useState(post.content)
   const [saving, setSaving] = useState(false)
-  const [loadingFollow, setLoadingFollow] = useState(false)
+  const [linkCopied, setLinkCopied] = useState(false)
   const [showLikeModal, setShowLikeModal] = useState(false)
   const [likingInProgress, setLikingInProgress] = useState(false)
   const [viewCount, setViewCount] = useState(post.view_count ?? 0)
@@ -511,18 +416,15 @@ export const PostCard = memo(function PostCard({
     }
   }
 
-  const handleFollowClick = async () => {
-    if (!currentUserId) {
-      toast.error("Please sign in to follow hosts.")
-      return
-    }
-    setLoadingFollow(true)
+  const handleCopyLink = async () => {
     try {
-      await onFollowToggle(post.user_id)
-    } catch (err: any) {
-      toast.error(err.message || "Failed to toggle follow.")
-    } finally {
-      setLoadingFollow(false)
+      const shareUrl = `${window.location.origin}/feed?post=${post.id}`
+      await navigator.clipboard.writeText(shareUrl)
+      setLinkCopied(true)
+      toast.success("Post link copied!")
+      setTimeout(() => setLinkCopied(false), 2000)
+    } catch {
+      toast.error("Failed to copy link")
     }
   }
 
@@ -563,72 +465,59 @@ export const PostCard = memo(function PostCard({
   }
 
   return (
-    <div className="post-card rounded-2xl border border-white/10 bg-card shadow-modern p-4 space-y-3.5 shadow-[0_8px_32px_rgba(0,0,0,0.37)] hover:border-primary/30 transition-all">
+    <div className="post-card bg-white rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 p-6 space-y-4 transition-all">
       {/* ─── Header: Author Info & Actions ─── */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3 flex-wrap">
           <Link to={profileHref} className="flex items-center gap-3 group">
-            <Avatar className="size-10 ring-2 ring-transparent group-hover:ring-primary/40 transition-all">
+            <Avatar className="size-10 ring-2 ring-transparent group-hover:ring-[#0D6F73]/30 transition-all">
               <AvatarImage src={post.author?.avatar_url ?? ""} />
-              <AvatarFallback className="bg-primary/10 text-primary text-xs font-semibold">
+              <AvatarFallback className="bg-[#0D6F73]/10 text-[#0D6F73] text-xs font-semibold">
                 {initials(post.author?.full_name ?? "U")}
               </AvatarFallback>
             </Avatar>
             <div className="text-left">
               <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-sm font-semibold leading-tight group-hover:text-primary transition-colors text-white">
+                <span className="text-sm font-bold leading-tight group-hover:text-[#0D6F73] transition-colors text-slate-900">
                   {post.author?.full_name ?? "Unknown"}
                 </span>
                 {post.author?.host_tier === "certified_guide" && (
-                  <span className="inline-flex items-center gap-1 text-[9px] font-bold text-[#b49cf8] bg-primary/10 border border-primary/30 rounded-full px-2 py-0.5 tracking-wide">
-                    <Medal size={10} className="text-[#a78bfa]" />
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#0D6F73] bg-[#0D6F73]/10 border border-[#0D6F73]/20 rounded-full px-2.5 py-0.5 tracking-wide">
+                    <Medal size={10} className="text-[#0D6F73]" />
                     <span>Certified Guide</span>
                   </span>
                 )}
                 {post.author?.host_tier === "local_host" && (
-                  <span className="inline-flex items-center gap-1 text-[9px] font-bold text-[#34e0a1] bg-emerald-500/10 border border-emerald-500/30 rounded-full px-2 py-0.5 tracking-wide">
-                    <MapPin size={10} className="text-emerald-400" />
-                    <span>Local Host</span>
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#0D6F73] bg-[#0D6F73]/10 border border-[#0D6F73]/20 rounded-full px-2.5 py-0.5 tracking-wide">
+                    <BadgeCheck className="size-3.5 text-[#0D6F73]" />
+                    <span>Verified Host</span>
                   </span>
                 )}
                 {authorRole === "admin" && (
-                  <span className="inline-flex items-center gap-1 text-[9px] font-bold text-amber-400 bg-amber-500/10 border border-amber-500/30 rounded-full px-2 py-0.5 tracking-wide">
-                    <Shield size={10} className="text-amber-500" />
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-700 bg-amber-100 border border-amber-200 rounded-full px-2.5 py-0.5 tracking-wide">
+                    <Shield size={10} className="text-amber-600" />
                     <span>Admin</span>
                   </span>
                 )}
               </div>
-              <p className="text-[11px] text-muted-foreground mt-0.5">
+              <p className="text-xs text-slate-500 mt-0.5">
                 {formatDistanceToNow(new Date(post.created_at), { addSuffix: true })}
               </p>
             </div>
           </Link>
 
-          {/* Follow & Message Buttons */}
-          <div className="flex items-center gap-1.5 ml-1">
-            {!isOwn && currentUserId && (
-              <button
-                onClick={handleFollowClick}
-                disabled={loadingFollow}
-                className={cn(
-                  "text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full transition-all duration-200 cursor-pointer",
-                  isFollowing
-                    ? "bg-muted text-muted-foreground hover:bg-muted/85"
-                    : "bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm"
-                )}
-              >
-                {loadingFollow ? "..." : isFollowing ? "Following" : "Follow"}
-              </button>
-            )}
-            {!isOwn && (
-              <DirectMessageButton
-                hostId={post.user_id}
-                hostName={post.author?.full_name}
-                variant="icon"
-                className="size-8 min-h-[32px] min-w-[32px]"
-              />
-            )}
-          </div>
+          <span className="text-xs text-slate-500 font-medium">
+            • 142 Travel Buddies
+          </span>
+
+          {!isOwn && (
+            <DirectMessageButton
+              hostId={post.user_id}
+              hostName={post.author?.full_name}
+              variant="icon"
+              className="size-8 min-h-[32px] min-w-[32px]"
+            />
+          )}
         </div>
 
         {isOwn && (
@@ -700,7 +589,18 @@ export const PostCard = memo(function PostCard({
           </div>
         </div>
       ) : (
-        <p className="text-sm text-foreground leading-relaxed whitespace-pre-wrap">{post.content}</p>
+        <div className="space-y-3">
+          <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">{post.content}</p>
+          <div>
+            <Link
+              to="/journal"
+              className="inline-flex items-center gap-2 min-h-[48px] px-5 rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-xs font-bold transition-colors"
+            >
+              <BookOpen className="size-4" />
+              <span>Read the full story in my Journal</span>
+            </Link>
+          </div>
+        </div>
       )}
 
       {/* ─── Trip Budget Breakdown (JSONB) ─── */}
@@ -709,73 +609,98 @@ export const PostCard = memo(function PostCard({
           post.budget_breakdown.food != null ||
           post.budget_breakdown.activities != null ||
           post.budget_breakdown.total != null) && (
-          <div className="rounded-2xl border border-slate-200/80 bg-[#FAF9F6] p-4 space-y-2.5">
+          <div className="bg-slate-50 rounded-2xl p-4 space-y-3 border border-slate-200/70">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                Trip Budget Breakdown
+              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                TRIP BUDGET BREAKDOWN
               </span>
               {post.budget_breakdown.tag && (
-                <span className="rounded-full bg-[#0D6F73]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#0D6F73]">
+                <span className="rounded-full bg-green-100 text-green-700 px-2.5 py-0.5 text-[11px] font-bold">
                   {post.budget_breakdown.tag}
                 </span>
               )}
             </div>
-            <div className="grid grid-cols-3 gap-2 text-xs">
+            <div className="space-y-2 text-xs">
               {post.budget_breakdown.transport != null && (
-                <div className="rounded-xl bg-white p-2.5 border border-slate-200/60">
-                  <p className="text-slate-500">Transport</p>
-                  <p className="font-bold text-slate-900 mt-0.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-slate-500">Transport</span>
+                  <span className="font-semibold text-slate-900">
                     KSh {Number(post.budget_breakdown.transport).toLocaleString()}
-                  </p>
+                  </span>
                 </div>
               )}
               {post.budget_breakdown.food != null && (
-                <div className="rounded-xl bg-white p-2.5 border border-slate-200/60">
-                  <p className="text-slate-500">Food</p>
-                  <p className="font-bold text-slate-900 mt-0.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-slate-500">Food</span>
+                  <span className="font-semibold text-slate-900">
                     KSh {Number(post.budget_breakdown.food).toLocaleString()}
-                  </p>
+                  </span>
                 </div>
               )}
               {post.budget_breakdown.activities != null && (
-                <div className="rounded-xl bg-white p-2.5 border border-slate-200/60">
-                  <p className="text-slate-500">Activities</p>
-                  <p className="font-bold text-slate-900 mt-0.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-slate-500">Activities</span>
+                  <span className="font-semibold text-slate-900">
                     KSh {Number(post.budget_breakdown.activities).toLocaleString()}
-                  </p>
+                  </span>
+                </div>
+              )}
+              {post.budget_breakdown.total != null && (
+                <div className="flex items-center justify-between pt-2 border-t border-slate-200/80">
+                  <span className="font-bold text-slate-700">Total</span>
+                  <span className="font-black text-[#0D6F73]">
+                    KSh {Number(post.budget_breakdown.total).toLocaleString()}
+                  </span>
                 </div>
               )}
             </div>
-            {post.budget_breakdown.total != null && (
-              <div className="flex items-center justify-between pt-2 border-t border-slate-200/70 text-xs">
-                <span className="font-semibold text-slate-600">Total Spent</span>
-                <span className="font-black text-[#0D6F73]">
-                  KSh {Number(post.budget_breakdown.total).toLocaleString()}
-                </span>
-              </div>
-            )}
           </div>
         )}
 
-      {/* ─── Images Carousel / Grid ─── */}
+      {/* ─── Images Grid ─── */}
       {(() => {
         const urls = post.image_urls && post.image_urls.length > 0 ? post.image_urls : post.image_url ? [post.image_url] : []
         if (urls.length === 0) return null
 
         if (urls.length === 1) {
           return (
-            <div className="relative overflow-hidden rounded-xl border border-white/5 bg-card shadow-modern aspect-video w-full">
-              <PrivatePostImage
-                src={urls[0]}
-                alt="Post media"
-                className="w-full h-full object-cover cursor-pointer hover:scale-102 transition-transform duration-300"
-                onClick={() => onImageClick(urls, 0)}
-              />
+            <div className="space-y-1.5">
+              <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-100 aspect-video w-full">
+                <PrivatePostImage
+                  src={urls[0]}
+                  alt="Post media"
+                  className="w-full h-full object-cover cursor-pointer hover:scale-102 transition-transform duration-300"
+                  onClick={() => onImageClick(urls, 0)}
+                />
+              </div>
+              <p className="flex items-center gap-1 text-[11px] text-slate-500">
+                <MapPin className="size-3 text-[#0D6F73]" />
+                <span>Kenya Experience</span>
+              </p>
             </div>
           )
         }
 
-        return <ImageCarousel urls={urls} onImageClick={onImageClick} />
+        return (
+          <div className="grid grid-cols-2 gap-2">
+            {urls.map((url, idx) => (
+              <div key={url + idx} className="space-y-1">
+                <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-100 aspect-[4/3] w-full">
+                  <PrivatePostImage
+                    src={url}
+                    alt={`Post media ${idx + 1}`}
+                    className="w-full h-full object-cover cursor-pointer hover:scale-105 transition-transform duration-300"
+                    onClick={() => onImageClick(urls, idx)}
+                  />
+                </div>
+                <p className="flex items-center gap-1 text-[11px] text-slate-500 truncate">
+                  <MapPin className="size-3 text-[#0D6F73] shrink-0" />
+                  <span className="truncate">Stop {idx + 1} • Kenya</span>
+                </p>
+              </div>
+            ))}
+          </div>
+        )
       })()}
 
       {/* ─── Social Links ─── */}
@@ -828,8 +753,8 @@ export const PostCard = memo(function PostCard({
         </div>
       )}
 
-      {/* ─── Action Bar (Like, Comment, Save, View Count) ─── */}
-      <div className="flex items-center justify-between pt-2 border-t border-border/30">
+      {/* ─── Action Bar (Like, Comment, Save, Copy Link) ─── */}
+      <div className="flex items-center justify-between pt-3 border-t border-slate-100">
         <div className="flex items-center gap-4 sm:gap-5">
           {/* Like */}
           <div className="flex items-center gap-1.5">
@@ -837,18 +762,18 @@ export const PostCard = memo(function PostCard({
               onClick={handleLike}
               disabled={likingInProgress}
               className={cn(
-                "flex items-center gap-1 text-xs transition-all duration-150 active:scale-90 cursor-pointer",
-                liked ? "text-red-400 font-bold" : "text-muted-foreground hover:text-red-400",
+                "flex items-center gap-1.5 min-h-[48px] text-xs transition-all duration-150 active:scale-90 cursor-pointer",
+                liked ? "text-red-500 font-bold" : "text-slate-500 hover:text-red-500",
                 likingInProgress && "opacity-60 cursor-not-allowed"
               )}
             >
-              <Heart className={cn("size-4 transition-transform", liked && "fill-red-400 stroke-red-400 scale-110")} />
+              <Heart className={cn("size-4 transition-transform", liked && "fill-red-500 stroke-red-500 scale-110")} />
             </button>
             <button
               onClick={() => likesList.length > 0 && setShowLikeModal(true)}
               className={cn(
-                "text-xs transition-colors",
-                likesList.length > 0 ? "text-muted-foreground hover:text-white cursor-pointer" : "text-muted-foreground/50 cursor-default"
+                "text-xs font-semibold transition-colors",
+                likesList.length > 0 ? "text-slate-700 hover:text-[#0D6F73] cursor-pointer" : "text-slate-400 cursor-default"
               )}
             >
               {likesList.length}
@@ -859,43 +784,55 @@ export const PostCard = memo(function PostCard({
           <button
             onClick={toggleCommentsSection}
             className={cn(
-              "flex items-center gap-1.5 text-xs transition-colors cursor-pointer group",
-              showComments ? "text-primary font-semibold" : "text-muted-foreground hover:text-primary"
+              "flex items-center gap-1.5 min-h-[48px] text-xs font-semibold transition-colors cursor-pointer group",
+              showComments ? "text-[#0D6F73]" : "text-slate-600 hover:text-[#0D6F73]"
             )}
             title="Comments"
           >
-            <MessageCircle className={cn("size-4 transition-transform group-hover:scale-110", showComments && "fill-primary/20 text-primary")} />
+            <MessageCircle className={cn("size-4 transition-transform group-hover:scale-110", showComments && "fill-[#0D6F73]/15 text-[#0D6F73]")} />
             <span>{commentCount}</span>
           </button>
 
           {/* View Count */}
-          <span className="flex items-center gap-1 text-xs text-muted-foreground/60 select-none">
+          <span className="flex items-center gap-1 text-xs text-slate-400 select-none">
             <Eye className="size-3.5" />
             <span>{viewCount}</span>
           </span>
         </div>
 
-        {/* Save */}
-        <button
-          onClick={handleSave}
-          className={cn(
-            "flex items-center gap-1.5 text-xs transition-colors cursor-pointer",
-            saved ? "text-emerald-400 font-bold" : "text-muted-foreground hover:text-emerald-400"
-          )}
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className={cn("size-4", saved && "fill-emerald-400 stroke-emerald-400")}
+        <div className="flex items-center gap-2">
+          {/* Save */}
+          <button
+            onClick={handleSave}
+            className={cn(
+              "flex items-center gap-1.5 min-h-[48px] px-2 text-xs font-semibold transition-colors cursor-pointer",
+              saved ? "text-[#0D6F73]" : "text-slate-500 hover:text-[#0D6F73]"
+            )}
           >
-            <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
-          </svg>
-          <span className="hidden sm:inline">{saved ? "Saved" : "Save"}</span>
-        </button>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className={cn("size-4", saved && "fill-[#0D6F73] stroke-[#0D6F73]")}
+            >
+              <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
+            </svg>
+            <span className="hidden sm:inline">{saved ? "Saved" : "Save"}</span>
+          </button>
+
+          {/* Copy Link */}
+          <button
+            type="button"
+            onClick={handleCopyLink}
+            className="bg-slate-100 hover:bg-slate-200/70 text-slate-700 rounded-full px-3 py-1 text-xs font-semibold min-h-[48px] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+          >
+            {linkCopied ? <Check className="size-3.5 text-[#0D6F73]" /> : <Copy className="size-3.5" />}
+            <span>{linkCopied ? "Copied" : "Copy Link"}</span>
+          </button>
+        </div>
       </div>
 
       {/* ─── Inline Comments Section (TASK 2) ─── */}
