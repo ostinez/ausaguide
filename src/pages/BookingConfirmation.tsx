@@ -1,13 +1,14 @@
 import { useState } from "react"
-import { useNavigate } from "react-router-dom"
+import { useNavigate, useParams } from "react-router-dom"
 import { Check, CheckCircle2, Copy, MessageSquare } from "lucide-react"
 import { toast } from "sonner"
 
 export default function BookingConfirmation() {
   const navigate = useNavigate()
+  const { id } = useParams<{ id?: string }>()
   const [copied, setCopied] = useState(false)
 
-  const refCode = "REF #75A61C42"
+  const refCode = id ? `REF #${id.slice(0, 8).toUpperCase()}` : "REF #75A61C42"
 
   const handleCopyRef = async () => {
     try {

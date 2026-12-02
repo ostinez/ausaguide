@@ -16,7 +16,7 @@ import Home from "@/pages/Home"
 const ToursPage = lazy(() => import("@/pages/tours"))
 const TourDetailPage = lazy(() => import("@/pages/tour-detail"))
 const CheckoutPage = lazy(() => import("@/pages/checkout"))
-const ConfirmationPage = lazy(() => import("@/pages/confirmation"))
+const BookingConfirmation = lazy(() => import("@/pages/BookingConfirmation"))
 const AuthPage = lazy(() => import("@/pages/auth"))
 const DashboardPage = lazy(() => import("@/pages/TravelerDashboard"))
 const TravelerOnboardingPage = lazy(() => import("@/pages/TravelerOnboarding"))
@@ -120,7 +120,7 @@ export default function App() {
             <Route path="/tours/:id" element={<TourDetailPage />} />
             <Route path="/checkout/:tourId" element={<CheckoutPage />} />
             <Route path="/payment-success" element={<PaymentSuccessPage />} />
-            <Route path="/confirmation/:bookingId" element={<ConfirmationPage />} />
+            <Route path="/confirmation/:id" element={<BookingConfirmation />} />
             <Route path="/auth" element={<AuthPage />} />
             <Route path="/login" element={<Navigate to="/auth?tab=signin" replace />} />
             <Route path="/signup" element={<SignupPage />} />
