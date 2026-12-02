@@ -465,7 +465,7 @@ export const PostCard = memo(function PostCard({
   }
 
   return (
-    <div className="post-card bg-white rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 p-6 space-y-4 transition-all">
+    <div className="bg-white rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 p-6 space-y-4">
       {/* ─── Header: Author Info & Actions ─── */}
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 flex-wrap">
@@ -590,7 +590,7 @@ export const PostCard = memo(function PostCard({
         </div>
       ) : (
         <div className="space-y-3">
-          <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">{post.content}</p>
+          <p className="text-sm text-slate-600 leading-relaxed whitespace-pre-wrap">{post.content}</p>
           <div>
             <Link
               to="/journal"

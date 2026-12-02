@@ -1,7 +1,7 @@
 import type React from "react"
 import { useState } from "react"
 import { Link, Outlet, useLocation } from "react-router-dom"
-import { Menu, X, LogOut, User } from "lucide-react"
+import { Menu, X, LogOut, User, UserPlus } from "lucide-react"
 import NotificationBell from "@/components/ui/NotificationBell"
 import { MobileNav } from "@/components/layout/MobileNav"
 import { GlobalUrgentHostNotifier } from "@/components/common/GlobalUrgentHostNotifier"
@@ -126,11 +126,22 @@ export function DashboardShell({
         </nav>
 
         {/* Sidebar Footer */}
-        <div className="border-t border-slate-100 p-4 flex items-center justify-end gap-2">
+        <div className="border-t border-slate-100 p-4 flex flex-col gap-3">
+          <Link
+            to="/host/signup"
+            className="bg-orange-50 rounded-2xl p-4 flex items-center justify-between cursor-pointer hover:bg-orange-100 transition-colors"
+          >
+            <div>
+              <p className="text-sm font-bold text-slate-900">Become a Host</p>
+              <p className="text-xs text-slate-500">Share &amp; Earn →</p>
+            </div>
+            <UserPlus className="size-5 text-[#F4A261] shrink-0" />
+          </Link>
+
           <Link
             to="/logout"
             className={cn(
-              "inline-flex items-center gap-1.5 min-h-[48px] px-3 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors",
+              "inline-flex items-center justify-center gap-1.5 min-h-[48px] px-3 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors",
               isRail && "opacity-0 group-hover/rail:opacity-100 transition-opacity duration-150 whitespace-nowrap"
             )}
           >

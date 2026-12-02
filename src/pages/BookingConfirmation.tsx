@@ -1,14 +1,67 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useNavigate, useParams } from "react-router-dom"
 import { Check, CheckCircle2, Copy, MessageSquare } from "lucide-react"
 import { toast } from "sonner"
+import { fetchBookingById } from "@/lib/api/bookings"
+import type { Booking } from "@/lib/types"
 
 export default function BookingConfirmation() {
   const navigate = useNavigate()
   const { id } = useParams<{ id?: string }>()
   const [copied, setCopied] = useState(false)
+  const [booking, setBooking] = useState<Booking | null>(null)
+  const [imgError, setImgError] = useState(false)
+
+  useEffect(() => {
+    if (!id) return
+    let active = true
+    setImgError(false)
+
+    fetchBookingById(id)
+      .then((data) => {
+        if (active && data) {
+          setBooking(data)
+        }
+      })
+      .catch((err) => {
+        console.error("Failed to load booking confirmation:", err)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [id])
 
   const refCode = id ? `REF #${id.slice(0, 8).toUpperCase()}` : "REF #75A61C42"
+  const tourCoverImage =
+    !imgError && (booking?.tour?.images?.[0] || (booking?.tour as any)?.cover_image)
+      ? booking?.tour?.images?.[0] || (booking?.tour as any)?.cover_image
+      : null
+
+  const hostName = booking?.host?.full_name || booking?.tour?.host?.full_name || "SAMMY"
+  const tourTitle = booking?.tour?.title || "VILLAGE MARKET"
+  const locationName = booking?.tour?.location_name || "Nairobi"
+  const statusLabel =
+    booking?.status === "confirmed"
+      ? "Confirmed"
+      : booking?.status === "declined"
+      ? "Declined"
+      : "Pending confirmation"
+
+  const totalAmount = booking?.total_price ?? 50
+  const platformFee = (booking as any)?.platform_fee_amount ?? Math.round(totalAmount * 0.2)
+  const hostPayout = booking?.host_payout_amount ?? Math.max(0, totalAmount - platformFee)
+  const guestEmail = booking?.guest_email || "ostine23@gmail.com"
+  const guestPhone = booking?.guest_phone || "0114785412"
+  const guestCount = (booking as any)?.guests ?? booking?.guest_count ?? 1
+  const durationHours = booking?.tour?.duration_hours ?? 1
+  const formattedDate = booking?.booking_date
+    ? `${new Date(booking.booking_date).toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      })}${booking.booking_time ? ` (@ ${booking.booking_time})` : ""}`
+    : "29 Nov 2026 (Sunday @ 09:00)"
 
   const handleCopyRef = async () => {
     try {
@@ -35,7 +88,7 @@ export default function BookingConfirmation() {
           </h1>
 
           <p className="text-sm text-slate-500">
-            Your experience is booked. SAMMY will be in touch shortly.
+            Your experience is booked. {hostName} will be in touch shortly.
           </p>
 
           <button
@@ -55,10 +108,19 @@ export default function BookingConfirmation() {
 
         {/* 2. Main Content Card */}
         <main className="bg-white rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 overflow-hidden">
-          {/* Image Placeholder (Top) */}
-          <div className="h-48 w-full bg-slate-200 rounded-t-3xl flex items-center justify-center text-slate-400 text-sm font-medium">
-            Tour Image Placeholder
-          </div>
+          {/* Tour Cover Image with Gray Fallback */}
+          {tourCoverImage ? (
+            <img
+              src={tourCoverImage}
+              alt={tourTitle}
+              onError={() => setImgError(true)}
+              className="h-48 w-full object-cover rounded-t-3xl"
+            />
+          ) : (
+            <div className="h-48 w-full bg-slate-200 rounded-t-3xl flex items-center justify-center text-slate-400 text-sm font-medium">
+              Tour Image Placeholder
+            </div>
+          )}
 
           {/* Body */}
           <div className="p-6 flex flex-col gap-6">
@@ -66,14 +128,14 @@ export default function BookingConfirmation() {
             <div className="flex items-start justify-between gap-3">
               <div className="space-y-1 min-w-0">
                 <h2 className="text-xl font-bold text-slate-900 tracking-tight">
-                  VILLAGE MARKET
+                  {tourTitle}
                 </h2>
                 <p className="text-sm text-slate-500">
-                  Hosted by SAMMY • Nairobi
+                  Hosted by {hostName} • {locationName}
                 </p>
               </div>
               <span className="bg-amber-100 text-amber-700 rounded-full px-3 py-1 text-xs font-bold shrink-0">
-                Pending confirmation
+                {statusLabel}
               </span>
             </div>
 
@@ -82,31 +144,31 @@ export default function BookingConfirmation() {
               <div className="flex items-center justify-between gap-4">
                 <span className="text-slate-500">Date</span>
                 <span className="font-semibold text-slate-900 text-right">
-                  29 Nov 2026 (Sunday @ 09:00)
+                  {formattedDate}
                 </span>
               </div>
               <div className="flex items-center justify-between gap-4">
                 <span className="text-slate-500">Duration</span>
                 <span className="font-semibold text-slate-900 text-right">
-                  1 Hour
+                  {durationHours} {durationHours === 1 ? "Hour" : "Hours"}
                 </span>
               </div>
               <div className="flex items-center justify-between gap-4">
                 <span className="text-slate-500">Guests</span>
                 <span className="font-semibold text-slate-900 text-right">
-                  1 Guest
+                  {guestCount} {guestCount === 1 ? "Guest" : "Guests"}
                 </span>
               </div>
               <div className="flex items-center justify-between gap-4">
                 <span className="text-slate-500">Email</span>
                 <span className="font-semibold text-slate-900 text-right">
-                  ostine23@gmail.com
+                  {guestEmail}
                 </span>
               </div>
               <div className="flex items-center justify-between gap-4">
                 <span className="text-slate-500">Phone</span>
                 <span className="font-semibold text-slate-900 text-right">
-                  0114785412
+                  {guestPhone}
                 </span>
               </div>
             </div>
@@ -115,20 +177,28 @@ export default function BookingConfirmation() {
             <div className="bg-slate-50 rounded-2xl p-4 flex flex-col gap-3 text-sm">
               <div className="flex items-center justify-between">
                 <span className="text-slate-500">Total Amount</span>
-                <span className="font-semibold text-slate-900">KSh 50</span>
+                <span className="font-semibold text-slate-900">
+                  KSh {totalAmount.toLocaleString()}
+                </span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-slate-500">Platform Fee</span>
-                <span className="font-semibold text-slate-900">KSh 10</span>
+                <span className="font-semibold text-slate-900">
+                  KSh {platformFee.toLocaleString()}
+                </span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-slate-500">Host Payout</span>
-                <span className="font-semibold text-slate-900">KSh 40</span>
+                <span className="font-semibold text-slate-900">
+                  KSh {hostPayout.toLocaleString()}
+                </span>
               </div>
 
               <div className="border-t border-slate-200/80 pt-3 flex items-center justify-between">
                 <span className="font-bold text-slate-900">Total Paid</span>
-                <span className="text-lg font-bold text-[#0D6F73]">KSh 50</span>
+                <span className="text-lg font-bold text-[#0D6F73]">
+                  KSh {totalAmount.toLocaleString()}
+                </span>
               </div>
             </div>
 
@@ -136,7 +206,7 @@ export default function BookingConfirmation() {
             <div className="flex flex-col gap-3">
               <button
                 type="button"
-                onClick={() => navigate("/messages")}
+                onClick={() => navigate(booking?.id ? `/messages?bookingId=${booking.id}` : "/messages")}
                 className="bg-[#0D6F73] hover:bg-[#095457] text-white w-full rounded-full font-bold min-h-[48px] flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
                 <MessageSquare className="size-4" />
@@ -156,7 +226,7 @@ export default function BookingConfirmation() {
 
         {/* 4. Footer Text */}
         <p className="text-xs text-slate-400 text-center mt-4">
-          A confirmation email has been sent to ostine23@gmail.com
+          A confirmation email has been sent to {guestEmail}
         </p>
       </div>
     </div>

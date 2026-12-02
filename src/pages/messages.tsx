@@ -12,6 +12,8 @@ interface ConfirmedHostChat {
   tourTitle: string
   bookingId: string
   conversationId: string | null
+  isCompleted: boolean
+  completedDateLabel: string
 }
 
 interface ChatMsg {
@@ -46,7 +48,7 @@ export default function MessagesPage() {
     try {
       const { data: bookings } = await supabase
         .from("bookings")
-        .select("id, host_id, guest_id, status, tour:tours(title), host:profiles!bookings_host_id_fkey(full_name)")
+        .select("id, host_id, guest_id, status, booking_date, booking_time, tour:tours(title, duration_hours), host:profiles!bookings_host_id_fkey(full_name)")
         .or(`guest_id.eq.${userId},host_id.eq.${userId}`)
         .order("created_at", { ascending: false })
 
@@ -57,12 +59,34 @@ export default function MessagesPage() {
         const partnerId = (b as any).guest_id === userId ? (b as any).host_id : (b as any).guest_id
         if (!partnerId || seen.has(partnerId)) continue
         seen.add(partnerId)
+
+        const bookingDate = (b as any).booking_date as string | undefined
+        const bookingTime = (b as any).booking_time as string | undefined
+        const durationHours = Number((b as any).tour?.duration_hours) || 1
+        let pastEnd = false
+        if (bookingDate) {
+          const startMs = new Date(`${bookingDate}T${bookingTime || "09:00"}`).getTime()
+          if (!Number.isNaN(startMs)) {
+            pastEnd = Date.now() > startMs + durationHours * 60 * 60 * 1000
+          }
+        }
+        const isCompleted = (b as any).status === "completed" || pastEnd
+        const completedDateLabel = bookingDate
+          ? new Date(bookingDate).toLocaleDateString("en-GB", {
+              day: "numeric",
+              month: "short",
+              year: "numeric",
+            })
+          : "a past date"
+
         list.push({
           hostId: partnerId,
           hostName: (b as any).host?.full_name || "Verified Host",
           tourTitle: (b as any).tour?.title || "AusaGuide Tour",
           bookingId: b.id,
           conversationId: null,
+          isCompleted,
+          completedDateLabel,
         })
       }
 
@@ -121,7 +145,7 @@ export default function MessagesPage() {
 
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!draft.trim() || !selectedHost || !userId || sending) return
+    if (!draft.trim() || !selectedHost || selectedHost.isCompleted || !userId || sending) return
     setSending(true)
     try {
       const convId =
@@ -197,6 +221,7 @@ export default function MessagesPage() {
                     key={h.hostId}
                     type="button"
                     onClick={() => setSelectedHost(h)}
+                    title={h.isCompleted ? `Tour Completed on ${h.completedDateLabel}` : undefined}
                     className={cn(
                       "w-full text-left flex items-center gap-3 p-3 rounded-2xl border transition-all min-h-12",
                       active
@@ -207,16 +232,31 @@ export default function MessagesPage() {
                     <div
                       className={cn(
                         "size-10 rounded-full font-bold text-xs flex items-center justify-center shrink-0",
-                        active ? "bg-[#0D6F73] text-white" : "bg-slate-200 text-slate-700"
+                        active ? "bg-[#0D6F73] text-white" : "bg-slate-200 text-slate-700",
+                        h.isCompleted && "opacity-60"
                       )}
                     >
                       {initials}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-extrabold text-slate-900 truncate">
+                      <p
+                        className={cn(
+                          "text-xs font-extrabold truncate",
+                          h.isCompleted
+                            ? "line-through text-slate-400 opacity-60"
+                            : "text-slate-900"
+                        )}
+                      >
                         {h.hostName}
                       </p>
-                      <p className="text-[11px] text-[#0D6F73] font-semibold truncate">
+                      <p
+                        className={cn(
+                          "text-[11px] font-semibold truncate",
+                          h.isCompleted
+                            ? "line-through text-slate-400 opacity-60"
+                            : "text-[#0D6F73]"
+                        )}
+                      >
                         {h.tourTitle}
                       </p>
                     </div>
@@ -315,34 +355,40 @@ export default function MessagesPage() {
           </div>
 
           {/* Chat Input Box */}
-          <form onSubmit={handleSend} className="space-y-1.5">
-            <label htmlFor="chat-message-input" className="block text-xs font-bold text-slate-600">
-              Message {selectedHost?.hostName || "Host"}
-            </label>
-            <div className="flex items-center gap-3">
-              <input
-                id="chat-message-input"
-                type="text"
-                value={draft}
-                onChange={(e) => setDraft(e.target.value)}
-                placeholder={
-                  selectedHost
-                    ? `Write a message to ${selectedHost.hostName}...`
-                    : "Select a confirmed host..."
-                }
-                disabled={!selectedHost}
-                className="flex-1 h-12 rounded-2xl border border-slate-200 bg-white px-4 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0D6F73]/30"
-              />
-              <button
-                type="submit"
-                disabled={!selectedHost || !draft.trim() || sending}
-                className="rounded-full bg-[#0D6F73] hover:bg-[#095457] disabled:opacity-50 text-white text-xs font-bold px-6 h-12 min-h-[48px] inline-flex items-center gap-1.5 transition-all active:scale-95 shrink-0"
-              >
-                <Send className="size-3.5" />
-                Send
-              </button>
+          {selectedHost?.isCompleted ? (
+            <div className="bg-slate-100 text-slate-500 rounded-full px-4 py-2 text-xs font-semibold text-center w-full max-w-sm mx-auto">
+              This tour has ended. Chat is read-only.
             </div>
-          </form>
+          ) : (
+            <form onSubmit={handleSend} className="space-y-1.5">
+              <label htmlFor="chat-message-input" className="block text-xs font-bold text-slate-600">
+                Message {selectedHost?.hostName || "Host"}
+              </label>
+              <div className="flex items-center gap-3">
+                <input
+                  id="chat-message-input"
+                  type="text"
+                  value={draft}
+                  onChange={(e) => setDraft(e.target.value)}
+                  placeholder={
+                    selectedHost
+                      ? `Write a message to ${selectedHost.hostName}...`
+                      : "Select a confirmed host..."
+                  }
+                  disabled={!selectedHost}
+                  className="flex-1 h-12 rounded-2xl border border-slate-200 bg-white px-4 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0D6F73]/30"
+                />
+                <button
+                  type="submit"
+                  disabled={!selectedHost || !draft.trim() || sending}
+                  className="rounded-full bg-[#0D6F73] hover:bg-[#095457] disabled:opacity-50 text-white text-xs font-bold px-6 h-12 min-h-[48px] inline-flex items-center gap-1.5 transition-all active:scale-95 shrink-0"
+                >
+                  <Send className="size-3.5" />
+                  Send
+                </button>
+              </div>
+            </form>
+          )}
         </div>
       </div>
     </div>

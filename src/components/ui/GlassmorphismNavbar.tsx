@@ -107,10 +107,10 @@ export function GlassmorphismNavbar({ className, ...props }: GlassmorphismNavbar
       <nav
         data-slot="glassmorphism-navbar"
         className={cn(
-          "mx-auto flex max-w-7xl items-center justify-between transition-all duration-500 rounded-full border border-border shadow-modern",
+          "mx-auto flex max-w-7xl items-center justify-between transition-all duration-500 rounded-full border border-slate-200/80 bg-[#FAF9F6]/85 backdrop-blur-md shadow-[0_8px_30px_rgb(0,0,0,0.04)]",
           scrolled || !isLanding
-            ? "bg-card py-2.5 px-6"
-            : "bg-card py-3.5 px-8",
+            ? "py-2 px-6"
+            : "py-2.5 px-8",
           className
         )}
         {...props}
@@ -131,7 +131,7 @@ export function GlassmorphismNavbar({ className, ...props }: GlassmorphismNavbar
             }}
             onLoad={() => console.log("Navbar logo loaded successfully")}
           />
-          <span className="text-lg font-black tracking-tight text-white group-hover:text-primary transition-colors">
+          <span className="text-lg font-black tracking-tight text-slate-900 group-hover:text-[#0D6F73] transition-colors">
             Ausaguide
           </span>
           <div id="navbar-brand-fallback" className="items-center gap-2" style={{ display: "none" }}>
@@ -245,14 +245,14 @@ export function GlassmorphismNavbar({ className, ...props }: GlassmorphismNavbar
                 <Link to="/auth">
                   <Button
                     variant="ghost"
-                    className="min-h-[48px] text-foreground hover:text-primary hover:bg-muted rounded-full px-5 border border-border/80 font-semibold"
+                    className="min-h-[48px] bg-white text-slate-900 hover:text-[#0D6F73] hover:bg-slate-50 rounded-full px-5 border border-slate-200 font-semibold"
                   >
                     Log In
                   </Button>
                 </Link>
                 <Link to="/onboarding">
                   <Button
-                    className="min-h-[48px] bg-primary text-primary-foreground border-0 hover:bg-primary/90 hover:scale-105 transition-all duration-300 font-bold shadow-md rounded-full px-6"
+                    className="min-h-[48px] bg-[#0D6F73] hover:bg-[#095457] text-white border-0 transition-all duration-300 font-bold shadow-sm rounded-full px-6"
                   >
                     Sign Up
                   </Button>

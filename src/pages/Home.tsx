@@ -52,7 +52,7 @@ export default function Home() {
   })
 
   return (
-    <div className="relative overflow-hidden min-h-screen pb-24 md:pb-0">
+    <div className="relative overflow-hidden min-h-screen bg-[#FAF9F6] text-slate-900 pb-24 md:pb-0">
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -72,22 +72,22 @@ export default function Home() {
         <HeroSection />
       </div>
 
-      <section className="w-full py-10 px-4 border-b border-[#235E5D]/30 relative overflow-hidden bg-gradient-to-b from-transparent via-[#0D6F73]/5 to-transparent">
-        <div className="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6 p-5 sm:p-8 rounded-3xl border border-[#235E5D]/40 bg-card/40 backdrop-blur-md shadow-xl">
+      <section className="w-full py-10 px-4 border-b border-slate-200/80 relative overflow-hidden">
+        <div className="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6 p-6 sm:p-8 rounded-3xl border border-slate-200/80 bg-white shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
           <div className="space-y-2 text-center sm:text-left">
-            <span className="text-[11px] font-bold uppercase tracking-widest text-primary px-3 py-1 rounded-full bg-primary/10 border border-primary/20">
+            <span className="text-[11px] font-bold uppercase tracking-widest text-[#0D6F73] px-3 py-1 rounded-full bg-[#0D6F73]/10 border border-[#0D6F73]/20">
               Interactive Guide
             </span>
-            <h2 className="text-xl sm:text-3xl font-extrabold text-white tracking-tight">
+            <h2 className="text-xl sm:text-3xl font-black text-slate-900 tracking-tight">
               Curious how Ausaguide works?
             </h2>
-            <p className="text-sm text-muted-foreground max-w-lg leading-relaxed">
+            <p className="text-sm text-slate-500 max-w-lg leading-relaxed">
               Explore how travelers experience Kenya live before booking, and how vetted local guides share their world.
             </p>
           </div>
           <Link
             to="/how-it-works"
-            className="w-full sm:w-auto min-h-[48px] rounded-full px-8 py-3.5 bg-gradient-to-r from-[#0D6F73] to-teal-500 hover:from-[#095255] hover:to-teal-600 text-white font-bold text-sm shadow-lg shadow-[#0D6F73]/20 flex items-center justify-center gap-2 shrink-0 transition-all hover:scale-[1.02]"
+            className="w-full sm:w-auto min-h-[48px] rounded-full px-8 py-3 bg-[#0D6F73] hover:bg-[#095457] text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2 shrink-0 transition-all"
           >
             <span>See How It Works</span>
             <ArrowRight className="size-4" />
@@ -96,12 +96,11 @@ export default function Home() {
       </section>
 
       {/* Action Selector Section */}
-      <section className="bg-transparent py-20 px-6 relative overflow-hidden flex flex-col items-center border-b border-[#235E5D]/40">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[500px] h-[500px] bg-[#317978]/10 rounded-full blur-[120px] pointer-events-none" />
+      <section className="bg-transparent py-20 px-6 relative overflow-hidden flex flex-col items-center border-b border-slate-200/80">
         <div className="relative z-10 w-full max-w-4xl mx-auto space-y-10">
           <div className="text-center space-y-3">
-            <h2 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight">What are you looking for?</h2>
-            <p className="text-sm text-[#599D9C] max-w-md mx-auto leading-relaxed">
+            <h2 className="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight leading-tight">What are you looking for?</h2>
+            <p className="text-sm text-slate-500 max-w-md mx-auto leading-relaxed">
               Explore planned local journeys or match instantly with an active guide nearby.
             </p>
           </div>
@@ -110,18 +109,18 @@ export default function Home() {
             {/* Waitlist Early Access Card */}
             <Link 
               to="/waitlist" 
-              className="group relative rounded-2xl p-6 sm:p-8 tactile-glow-card flex flex-col justify-between min-h-[11rem] cursor-pointer border border-[#E07A5F]/30 hover:border-[#E07A5F]/60"
+              className="group relative rounded-3xl p-6 sm:p-8 bg-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] flex flex-col justify-between min-h-[11rem] cursor-pointer border border-slate-200/80 hover:border-[#F4A261] transition-colors"
             >
               <div className="space-y-2">
-                <h3 className="text-lg sm:text-xl font-bold text-white group-hover:text-[#FDFBF7] transition-colors flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-lg sm:text-xl font-bold text-slate-900 flex flex-wrap items-center justify-between gap-2">
                   <span>Early Access Waitlist</span>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#E07A5F]/20 text-[#E07A5F] border border-[#E07A5F]/30 shrink-0">Launching in Nairobi</span>
+                  <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#F4A261]/20 text-[#b8621d] shrink-0">Launching in Nairobi</span>
                 </h3>
-                <p className="text-xs text-[#599D9C] leading-relaxed">
+                <p className="text-xs text-slate-500 leading-relaxed">
                   Payments paused for compliance. Join the early access waitlist for priority access and founder perks.
                 </p>
               </div>
-              <div className="flex items-center gap-1.5 text-xs font-bold text-[#E07A5F] group-hover:underline">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-[#d97d34] group-hover:underline">
                 <span>Join the Waitlist</span>
                 <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-1" />
               </div>
@@ -131,15 +130,15 @@ export default function Home() {
             <button 
               type="button"
               onClick={() => setUrgentMatchOpen(true)}
-              className="group relative rounded-2xl p-6 sm:p-8 tactile-glow-card flex flex-col justify-between min-h-[11rem] cursor-pointer text-left w-full"
+              className="group relative rounded-3xl p-6 sm:p-8 bg-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 hover:border-[#0D6F73] flex flex-col justify-between min-h-[11rem] cursor-pointer text-left w-full transition-colors"
             >
               <div className="space-y-2">
-                <h3 className="text-xl font-bold text-white group-hover:text-[#B7E6E5] transition-colors">Find a Host Now</h3>
-                <p className="text-xs text-[#599D9C] leading-relaxed">
-                  Connect live and matching with nearby hosts for real-time guidance.
+                <h3 className="text-xl font-bold text-slate-900 group-hover:text-[#0D6F73] transition-colors">Find a Host Now</h3>
+                <p className="text-xs text-slate-500 leading-relaxed">
+                  Connect live and match with nearby hosts for real-time guidance.
                 </p>
               </div>
-              <div className="flex items-center gap-1.5 text-xs font-bold text-[#B7E6E5] group-hover:underline">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-[#0D6F73] group-hover:underline">
                 <span>Match Instantly</span>
                 <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-1" />
               </div>

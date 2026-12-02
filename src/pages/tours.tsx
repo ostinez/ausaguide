@@ -2,7 +2,6 @@ import { useEffect, useState, useCallback } from "react"
 import { useNavigate, useSearchParams } from "react-router-dom"
 import { Search, LayoutGrid, List, Heart, MapPin, Compass, Globe, ShieldCheck, TreePine, Users } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { GradientText } from "@/components/ui/GradientText"
 
 import { GlassIcons } from "@/components/ui/GlassIcons"
 import { Input } from "@/components/ui/input"
@@ -72,8 +71,7 @@ export default function ToursPage() {
  const [urgentMatchOpen, setUrgentMatchOpen] = useState(false)
 
   const [tours, setTours] = useState<Tour[]>([])
-  const [bgImages, setBgImages] = useState<string[]>(FALLBACK_BG_IMAGES)
-  const [activeBgIndex, setActiveBgIndex] = useState(0)
+  const [, setBgImages] = useState<string[]>(FALLBACK_BG_IMAGES)
  const [recommendedTours, setRecommendedTours] = useState<Tour[]>([])
  const [loading, setLoading] = useState(true)
  const [error, setError] = useState<string | null>(null)
@@ -214,14 +212,6 @@ export default function ToursPage() {
     loadTopBgImages()
   }, [])
 
-  useEffect(() => {
-    if (bgImages.length <= 1) return
-    const timer = setInterval(() => {
-      setActiveBgIndex((prev) => (prev + 1) % bgImages.length)
-    }, 8000)
-    return () => clearInterval(timer)
-  }, [bgImages.length])
-
  const handleToggleWishlist = async (tourId: string, isWishlisted: boolean) => {
  if (!userId) {
  toast.error("Please log in as a traveler to save tours to your wishlist.")
@@ -286,23 +276,7 @@ export default function ToursPage() {
 
 
   return (
-    <div className="relative overflow-hidden min-h-screen bg-[#0D6F73]">
-      {/* Dynamic Background Carousel (no dots, no text) */}
-      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
-        {bgImages.map((src, idx) => (
-          <img
-            key={`${src}-${idx}`}
-            src={src}
-            alt=""
-            className={cn(
-              "absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ease-in-out",
-              idx === activeBgIndex ? "opacity-100" : "opacity-0"
-            )}
-          />
-        ))}
-        <div className="absolute inset-0 bg-[#0D6F73]/85 backdrop-blur-[2px]" />
-      </div>
-
+    <div className="relative overflow-hidden min-h-screen bg-[#FAF9F6] text-slate-900">
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -317,16 +291,10 @@ export default function ToursPage() {
       />
       <div className="relative z-10 px-6 py-10">
         <div className="mx-auto max-w-7xl">
-          <h1 className="scroll-m-20 text-4xl font-extrabold tracking-tight text-white">
-            <GradientText
-              colors={["#B7E6E5", "#317978", "#B7E6E5"]}
-              animationSpeed={4}
-              yoyo={true}
-            >
-              Explore Tours
-            </GradientText>
+          <h1 className="scroll-m-20 text-4xl font-black tracking-tight text-slate-900">
+            Explore Tours
           </h1>
-          <p className="mt-2 text-base text-[#599D9C]">
+          <p className="mt-2 text-base text-slate-500">
             Discover Kenya through the eyes of locals — virtual or in-person.
           </p>
 
@@ -355,9 +323,9 @@ export default function ToursPage() {
                 </Button>
                 <Button
                   onClick={() => setUrgentMatchOpen(true)}
-                  className="min-h-[48px] px-6 rounded-full bg-gradient-to-r from-[#0B3037] to-[#0D6F73] hover:from-[#0B3037] hover:to-[#0D6F73] text-white font-bold shadow-lg hover:shadow-[0_4px_16px_rgba(13,111,115,0.3)] shrink-0 transition duration-300 cursor-pointer"
+                  className="min-h-[48px] px-6 rounded-full bg-[#F4A261] hover:bg-[#e78f48] text-slate-950 font-bold shadow-sm shrink-0 transition duration-300 cursor-pointer"
                 >
-                  <Compass className="size-4 mr-2 animate-pulse" />
+                  <Compass className="size-4 mr-2" />
                   Find a Host Now
                 </Button>
               </div>
@@ -365,7 +333,7 @@ export default function ToursPage() {
 
             {/* Filter Dropdowns */}
             <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 pt-1">
-              <span className="text-xs font-semibold text-white/50 mr-1">Filter by:</span>
+              <span className="text-xs font-semibold text-slate-500 mr-1">Filter by:</span>
 
               {/* Category Dropdown */}
               <select
