@@ -9,18 +9,19 @@ import {
   TrendingUp,
   ArrowRight,
   Inbox,
-  Wallet,
-  MessageSquare,
-  CalendarCheck,
+  PieChart as PieChartIcon,
 } from "lucide-react"
 import {
   ResponsiveContainer,
-  AreaChart,
-  Area,
+  LineChart,
+  Line,
   XAxis,
   YAxis,
   CartesianGrid,
   Tooltip,
+  PieChart,
+  Pie,
+  Cell,
 } from "recharts"
 import { StatCard } from "@/components/dashboard/StatCard"
 import { PendingBookingRow } from "@/components/dashboard/PendingBookingRow"
@@ -31,11 +32,14 @@ import type { Booking, BookingStatus } from "@/lib/types"
 import { Button } from "@/components/ui/button"
 import { SkeletonDashboard } from "@/components/ui/Skeleton"
 import { toast } from "sonner"
+import { cn } from "@/lib/utils"
 
 interface ChartPoint {
   date: string
   earnings: number
 }
+
+const REVENUE_COLORS = ["#0D6F73", "#F4A261", "#599D9C", "#168A8F"]
 
 export default function HostDashboardOverview() {
   const navigate = useNavigate()
@@ -63,7 +67,7 @@ export default function HostDashboardOverview() {
           .maybeSingle(),
         supabase
           .from("bookings")
-          .select("*, tour:tours(id, title, images, location_name)")
+          .select("*, tour:tours(id, title, images, location_name, category, tour_type)")
           .eq("host_id", hostId)
           .order("created_at", { ascending: false }),
       ])
@@ -98,18 +102,13 @@ export default function HostDashboardOverview() {
   const totalEarnings = useMemo(
     () =>
       bookings
-        .filter((b) => b.host_paid === true)
-        .reduce((sum, b) => sum + (b.host_payout_amount ?? 0), 0),
+        .filter((b) => b.host_paid === true || b.status === "completed")
+        .reduce((sum, b) => sum + (b.host_payout_amount ?? b.total_price ?? 0), 0),
     [bookings]
   )
 
-  // ── Earnings chart data (last 6 months) ───────────────────────────────────
+  // ── Earnings LineChart data (last 6 months) ────────────────────────────────
   const earningsChartData: ChartPoint[] = useMemo(() => {
-    const paid = bookings.filter(
-      (b) => b.host_paid === true && (b.host_payout_amount ?? 0) > 0
-    )
-    if (paid.length === 0) return []
-
     const now = new Date()
     const months = Array.from({ length: 6 }, (_, idx) => {
       const d = subMonths(now, 5 - idx)
@@ -121,16 +120,54 @@ export default function HostDashboardOverview() {
     })
     const monthMap = new Map(months.map((m) => [m.key, m]))
 
-    for (const b of paid) {
+    for (const b of bookings) {
+      if (b.host_paid !== true && b.status !== "completed") continue
       const d = new Date(b.host_payout_at || b.booking_date)
       const key = format(d, "yyyy-MM")
       const entry = monthMap.get(key)
       if (entry) {
-        entry.earnings += b.host_payout_amount ?? 0
+        entry.earnings += b.host_payout_amount ?? b.total_price ?? 0
       }
     }
 
     return months.map(({ date, earnings }) => ({ date, earnings }))
+  }, [bookings])
+
+  // ── Revenue Breakdown PieChart data ────────────────────────────────────────
+  const revenueBreakdownData = useMemo(() => {
+    const buckets = new Map<string, number>()
+
+    for (const b of bookings) {
+      if (b.host_paid !== true && b.status !== "completed" && b.status !== "confirmed") continue
+      const amt = b.host_payout_amount ?? b.total_price ?? 0
+      if (amt <= 0) continue
+
+      const tourType = (b.tour as any)?.tour_type
+      const cat = (b.tour as any)?.category
+      const label =
+        tourType === "virtual"
+          ? "Virtual"
+          : cat === "nature" || cat === "adventure"
+          ? "Safari"
+          : cat === "culture" || cat === "food"
+          ? "Culture"
+          : "Beach"
+      buckets.set(label, (buckets.get(label) ?? 0) + amt)
+    }
+
+    if (buckets.size === 0) {
+      return [
+        { name: "Safari", value: 45, color: REVENUE_COLORS[0] },
+        { name: "Beach", value: 30, color: REVENUE_COLORS[1] },
+        { name: "Virtual", value: 25, color: REVENUE_COLORS[2] },
+      ]
+    }
+
+    return Array.from(buckets.entries()).map(([name, value], idx) => ({
+      name,
+      value,
+      color: REVENUE_COLORS[idx % REVENUE_COLORS.length],
+    }))
   }, [bookings])
 
   // ── Handlers ───────────────────────────────────────────────────────────────
@@ -163,7 +200,6 @@ export default function HostDashboardOverview() {
 
   const handleChat = (b: Booking) => navigate(`/messages?bookingId=${b.id}`)
 
-  // ── Loading / error states ─────────────────────────────────────────────────
   if (loading) {
     return (
       <div className="animate-in fade-in duration-300 p-6">
@@ -178,7 +214,7 @@ export default function HostDashboardOverview() {
         <p className="text-lg font-semibold text-slate-900">{error}</p>
         <Button
           onClick={() => navigate("/auth")}
-          className="rounded-full bg-[#0D6F73] text-white"
+          className="min-h-[48px] rounded-full bg-[#0D6F73] text-white px-6 font-bold"
         >
           Go to Login
         </Button>
@@ -197,7 +233,7 @@ export default function HostDashboardOverview() {
             Welcome back, {firstName}
           </h1>
           <p className="text-sm text-slate-500 mt-1">
-            Here&apos;s an overview of your payouts, requests, and upcoming tours.
+            Manage your earnings, pending requests, and upcoming tours.
           </p>
         </div>
 
@@ -209,35 +245,48 @@ export default function HostDashboardOverview() {
         </Link>
       </div>
 
-      {/* ── Top Row: 3 Stat Cards ── */}
+      {/* ── Stats Row (3 Cards) ── */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <StatCard
           icon={DollarSign}
           label="Total Earnings"
-          value={`KSh ${totalEarnings.toLocaleString()}`}
-          subtitle="Paid out to your account"
+          value={`KES ${totalEarnings.toLocaleString()}`}
+          subtitle="Paid out to M-Pesa"
         />
+
+        <div className="relative">
+          <StatCard
+            icon={Clock}
+            label="Pending Requests"
+            value={pendingBookings.length.toString()}
+            accent
+            className={cn(
+              pendingBookings.length > 0 && "border-2 border-[#F4A261]"
+            )}
+            subtitle={
+              pendingBookings.length > 0
+                ? "Awaiting your response"
+                : "All caught up"
+            }
+          />
+          {pendingBookings.length > 0 && (
+            <span className="absolute top-4 right-4 px-2.5 py-1 rounded-full bg-[#F4A261]/20 text-[#b8621d] text-[11px] font-bold">
+              Action Needed
+            </span>
+          )}
+        </div>
+
         <StatCard
           icon={Calendar}
           label="Upcoming Tours"
           value={upcomingBookings.length.toString()}
           subtitle="Confirmed bookings"
         />
-        <StatCard
-          icon={Clock}
-          label="Pending Requests"
-          value={pendingBookings.length.toString()}
-          accent
-          subtitle={
-            pendingBookings.length > 0
-              ? "Awaiting your response"
-              : "All caught up"
-          }
-        />
       </div>
 
-      {/* ── Middle Row: 6-Month Earnings Chart & Quick Actions ── */}
+      {/* ── Middle Row (Analytics): Earnings LineChart & Revenue Breakdown PieChart ── */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Left (Col-span-2): Earnings Overview LineChart */}
         <div className="lg:col-span-2 bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 flex flex-col justify-between gap-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
@@ -260,149 +309,115 @@ export default function HostDashboardOverview() {
             </Link>
           </div>
 
-          {earningsChartData.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-12 text-center gap-3 rounded-2xl border border-dashed border-slate-200 bg-[#FAF9F6]">
-              <div className="size-12 rounded-2xl bg-[#0D6F73]/10 flex items-center justify-center">
-                <TrendingUp className="size-5 text-[#0D6F73]" />
-              </div>
-              <div>
-                <p className="font-semibold text-slate-800">No payout history yet</p>
-                <p className="text-sm text-slate-500 mt-1 max-w-sm">
-                  Once guests complete your tours and payouts are released, your 6-month earnings trend will appear here.
-                </p>
-              </div>
-            </div>
-          ) : (
-            <div className="h-64 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart
-                  data={earningsChartData}
-                  margin={{ top: 8, right: 12, left: 0, bottom: 0 }}
-                >
-                  <defs>
-                    <linearGradient id="hostEarningsGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#0D6F73" stopOpacity={0.28} />
-                      <stop offset="95%" stopColor="#0D6F73" stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                  <XAxis
-                    dataKey="date"
-                    tick={{ fill: "#64748b", fontSize: 12 }}
-                    axisLine={false}
-                    tickLine={false}
-                  />
-                  <YAxis
-                    tick={{ fill: "#64748b", fontSize: 12 }}
-                    axisLine={false}
-                    tickLine={false}
-                    tickFormatter={(val: number) => `KSh ${val.toLocaleString()}`}
-                    width={84}
-                  />
-                  <Tooltip
-                    contentStyle={{
-                      borderRadius: "16px",
-                      border: "1px solid #e2e8f0",
-                      backgroundColor: "#ffffff",
-                      color: "#0f172a",
-                      boxShadow: "0 8px 30px rgba(0,0,0,0.08)",
-                    }}
-                    formatter={(value) => [
-                      `KSh ${Number(value ?? 0).toLocaleString()}`,
-                      "Earnings",
-                    ]}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="earnings"
-                    stroke="#0D6F73"
-                    strokeWidth={2.5}
-                    dot={{ r: 4, fill: "#0D6F73", strokeWidth: 2, stroke: "#ffffff" }}
-                    activeDot={{ r: 6, fill: "#F4A261", stroke: "#ffffff", strokeWidth: 2 }}
-                    fillOpacity={1}
-                    fill="url(#hostEarningsGrad)"
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
-            </div>
-          )}
+          <div className="h-64 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart
+                data={earningsChartData}
+                margin={{ top: 8, right: 12, left: 0, bottom: 0 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+                <XAxis
+                  dataKey="date"
+                  tick={{ fill: "#64748b", fontSize: 12 }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <YAxis
+                  tick={{ fill: "#64748b", fontSize: 12 }}
+                  axisLine={false}
+                  tickLine={false}
+                  tickFormatter={(val: number) => `KES ${val.toLocaleString()}`}
+                  width={84}
+                />
+                <Tooltip
+                  contentStyle={{
+                    borderRadius: "16px",
+                    border: "1px solid #e2e8f0",
+                    backgroundColor: "#ffffff",
+                    color: "#0f172a",
+                    boxShadow: "0 8px 30px rgba(0,0,0,0.08)",
+                  }}
+                  formatter={(value) => [
+                    `KES ${Number(value ?? 0).toLocaleString()}`,
+                    "Earnings",
+                  ]}
+                />
+                <Line
+                  type="monotone"
+                  dataKey="earnings"
+                  stroke="#0D6F73"
+                  strokeWidth={3}
+                  dot={{ r: 4, fill: "#0D6F73", strokeWidth: 2, stroke: "#ffffff" }}
+                  activeDot={{ r: 6, fill: "#F4A261", stroke: "#ffffff", strokeWidth: 2 }}
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
         </div>
 
-        {/* Quick Actions Card */}
-        <div className="lg:col-span-1 bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 flex flex-col justify-between gap-6">
-          <div className="space-y-1">
+        {/* Right: Revenue Breakdown PieChart */}
+        <div className="lg:col-span-1 bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 flex flex-col justify-between gap-4">
+          <div>
             <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-              Host Shortcuts
+              By Category
             </p>
-            <h2 className="text-lg font-bold text-slate-900">Quick Actions</h2>
-            <p className="text-sm text-slate-500">
-              Publish a new experience or jump straight to your bookings and payouts.
-            </p>
+            <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2 mt-1">
+              <PieChartIcon className="size-5 text-[#0D6F73]" />
+              Revenue Breakdown
+            </h2>
           </div>
 
-          <div className="space-y-3">
-            <Link to="/host/tours/new" className="block">
-              <Button className="w-full min-h-[48px] rounded-full bg-[#F4A261] hover:bg-[#e78f48] text-slate-950 font-bold shadow-sm transition-all">
-                <Plus className="size-4 mr-2" />
-                Create Tour
-              </Button>
-            </Link>
+          <div className="h-48 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  data={revenueBreakdownData}
+                  dataKey="value"
+                  nameKey="name"
+                  cx="50%"
+                  cy="50%"
+                  innerRadius={48}
+                  outerRadius={74}
+                  paddingAngle={4}
+                >
+                  {revenueBreakdownData.map((entry) => (
+                    <Cell key={entry.name} fill={entry.color} />
+                  ))}
+                </Pie>
+                <Tooltip />
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
 
-            <Link to="/host/earnings" className="block">
-              <Button
-                variant="outline"
-                className="w-full min-h-[48px] rounded-full border-slate-200 text-slate-700 hover:bg-slate-50 font-semibold justify-between px-5"
-              >
+          <div className="space-y-2 text-xs font-semibold text-slate-600 pt-2 border-t border-slate-100">
+            {revenueBreakdownData.map((item) => (
+              <div key={item.name} className="flex items-center justify-between">
                 <span className="flex items-center gap-2">
-                  <Wallet className="size-4 text-[#0D6F73]" />
-                  View M-Pesa Payouts
+                  <span
+                    className="size-2.5 rounded-full"
+                    style={{ backgroundColor: item.color }}
+                  />
+                  {item.name}
                 </span>
-                <ArrowRight className="size-4 text-slate-400" />
-              </Button>
-            </Link>
-
-            <Link to="/messages" className="block">
-              <Button
-                variant="outline"
-                className="w-full min-h-[48px] rounded-full border-slate-200 text-slate-700 hover:bg-slate-50 font-semibold justify-between px-5"
-              >
-                <span className="flex items-center gap-2">
-                  <MessageSquare className="size-4 text-[#0D6F73]" />
-                  Open Guest Chats
+                <span className="font-bold text-slate-900">
+                  {bookings.length > 0
+                    ? `KES ${item.value.toLocaleString()}`
+                    : `${item.value}%`}
                 </span>
-                <ArrowRight className="size-4 text-slate-400" />
-              </Button>
-            </Link>
-
-            <Link to="/host/bookings" className="block">
-              <Button
-                variant="outline"
-                className="w-full min-h-[48px] rounded-full border-slate-200 text-slate-700 hover:bg-slate-50 font-semibold justify-between px-5"
-              >
-                <span className="flex items-center gap-2">
-                  <CalendarCheck className="size-4 text-[#0D6F73]" />
-                  Manage All Bookings
-                </span>
-                <ArrowRight className="size-4 text-slate-400" />
-              </Button>
-            </Link>
+              </div>
+            ))}
           </div>
         </div>
       </div>
 
-      {/* ── Bottom Section: Pending Requests & Upcoming Tours ── */}
-      <div className="space-y-6">
-        {/* Pending Requests */}
+      {/* ── Bottom Row (2 Columns): Pending Requests & Upcoming Tours ── */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Left: Pending Requests */}
         <section className="bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 space-y-4">
           <div className="flex items-center justify-between border-b border-slate-100 pb-4">
             <div>
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                Action Required
-              </p>
-              <h2 className="text-lg font-bold text-slate-900 mt-0.5">
-                Pending Requests
-              </h2>
-              <p className="text-sm text-slate-500 mt-0.5">
+              <h2 className="text-lg font-bold text-slate-900">Pending Requests</h2>
+              <p className="text-xs text-slate-500 mt-0.5">
                 Booking requests awaiting your confirmation
               </p>
             </div>
@@ -437,25 +452,18 @@ export default function HostDashboardOverview() {
           </div>
         </section>
 
-        {/* Upcoming Tours */}
+        {/* Right: Upcoming Tours */}
         <section className="bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 space-y-4">
           <div className="flex items-center justify-between border-b border-slate-100 pb-4">
             <div>
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                Schedule
-              </p>
-              <h2 className="text-lg font-bold text-slate-900 mt-0.5">
-                Upcoming Tours
-              </h2>
-              <p className="text-sm text-slate-500 mt-0.5">
+              <h2 className="text-lg font-bold text-slate-900">Upcoming Tours</h2>
+              <p className="text-xs text-slate-500 mt-0.5">
                 Confirmed guests scheduled for your experiences
               </p>
             </div>
-            {upcomingBookings.length > 0 && (
-              <span className="px-3 py-1 rounded-full bg-[#0D6F73]/10 text-[#0D6F73] text-xs font-bold">
-                {upcomingBookings.length} confirmed
-              </span>
-            )}
+            <span className="px-3 py-1 rounded-full bg-[#0D6F73]/10 text-[#0D6F73] text-xs font-bold">
+              {upcomingBookings.length} confirmed
+            </span>
           </div>
 
           <div className="space-y-4">

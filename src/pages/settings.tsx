@@ -683,10 +683,12 @@ export default function SettingsPage() {
  </div>
  </div>
  </div>
- <div className="space-y-1.5 sm:col-span-2">
+ <div className="space-y-1.5 sm:col-span-2 pt-2">
  <Label className="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Account Role</Label>
- <div className="flex flex-wrap items-center gap-3">
- <Input value={role.toUpperCase()} disabled className="h-12 rounded-2xl border border-slate-200 px-4 text-sm bg-slate-100 text-slate-500 cursor-not-allowed font-semibold max-w-xs" />
+ <div className="flex flex-wrap items-center gap-4">
+ <p className="text-sm font-bold text-slate-900">
+ Current Role: <span className="capitalize">{role}</span>
+ </p>
  <Button
  type="button"
  variant="outline"
@@ -696,7 +698,7 @@ export default function SettingsPage() {
  Request Role Change
  </Button>
  </div>
- <p className="text-[10px] text-muted-foreground mt-1">
+ <p className="text-xs text-slate-500 mt-1">
  Once chosen, your role is locked to maintain platform integrity. Contact support if you need to switch roles.
  </p>
  </div>
@@ -1317,25 +1319,6 @@ export default function SettingsPage() {
  </div>
  )}
  </form>
-
- {/* Hosting CTA Section */}
- <div className="rounded-3xl border border-slate-200/80 bg-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-   <div>
-     <span className="text-xs font-bold uppercase tracking-wider text-[#0D6F73]">Hosting</span>
-     <h3 className="text-lg font-bold text-slate-900 mt-0.5">Share your Kenya with the world</h3>
-     <p className="text-sm text-slate-500 mt-1">
-       Host live virtual previews or in-person tours and earn on Ausaguide.
-     </p>
-   </div>
-   <Link to="/host/signup" className="shrink-0">
-     <Button
-       type="button"
-       className="min-h-[48px] rounded-full bg-[#F4A261] hover:bg-[#e5924f] text-slate-950 font-bold px-6 shadow-sm"
-     >
-       Become a Host
-     </Button>
-   </Link>
- </div>
  </div>
  </div>
  </div>

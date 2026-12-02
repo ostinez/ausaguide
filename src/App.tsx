@@ -35,6 +35,7 @@ const Admin2Newsletter = lazy(() => import("@/pages/admin2/Admin2Newsletter"))
 const Admin2Settings = lazy(() => import("@/pages/admin2/Admin2Settings"))
 
 const HostDashboardPage = lazy(() => import("@/pages/HostDashboardOverview"))
+const HostToursPage = lazy(() => import("@/pages/HostTours"))
 const HowItWorksPage = lazy(() => import("@/pages/HowItWorks"))
 const SignupPage = lazy(() => import("@/pages/Signup"))
 const PendingVerificationPage = lazy(() => import("@/pages/PendingVerification"))
@@ -165,7 +166,7 @@ export default function App() {
               <Route path="/host-dashboard" element={<HostDashboardPage />} />
               <Route path="/host/dashboard" element={<HostDashboardPage />} />
               <Route path="/host/bookings" element={<Navigate to="/host/dashboard?tab=bookings" replace />} />
-              <Route path="/host/tours" element={<Navigate to="/host/dashboard?tab=tours" replace />} />
+              <Route path="/host/tours" element={<HostToursPage />} />
               <Route path="/host/earnings" element={<HostEarningsDashboard />} />
               <Route path="/dashboard/earnings" element={<HostEarningsDashboard />} />
               <Route path="/host/tours/new" element={<NewTourPage />} />
