@@ -7,12 +7,21 @@ export interface PostLiker {
  profile?: { full_name: string; avatar_url: string | null }
 }
 
+export interface TripBudgetBreakdown {
+ transport?: number
+ food?: number
+ activities?: number
+ total?: number
+ tag?: string
+}
+
 export interface Post {
  id: string
  user_id: string
  content: string
  image_url: string | null
  image_urls?: string[] | null
+ budget_breakdown?: TripBudgetBreakdown | null
  created_at: string
  updated_at: string
  view_count?: number

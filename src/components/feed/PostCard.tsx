@@ -703,6 +703,60 @@ export const PostCard = memo(function PostCard({
         <p className="text-sm text-foreground leading-relaxed whitespace-pre-wrap">{post.content}</p>
       )}
 
+      {/* ─── Trip Budget Breakdown (JSONB) ─── */}
+      {post.budget_breakdown &&
+        (post.budget_breakdown.transport != null ||
+          post.budget_breakdown.food != null ||
+          post.budget_breakdown.activities != null ||
+          post.budget_breakdown.total != null) && (
+          <div className="rounded-2xl border border-slate-200/80 bg-[#FAF9F6] p-4 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                Trip Budget Breakdown
+              </span>
+              {post.budget_breakdown.tag && (
+                <span className="rounded-full bg-[#0D6F73]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#0D6F73]">
+                  {post.budget_breakdown.tag}
+                </span>
+              )}
+            </div>
+            <div className="grid grid-cols-3 gap-2 text-xs">
+              {post.budget_breakdown.transport != null && (
+                <div className="rounded-xl bg-white p-2.5 border border-slate-200/60">
+                  <p className="text-slate-500">Transport</p>
+                  <p className="font-bold text-slate-900 mt-0.5">
+                    KSh {Number(post.budget_breakdown.transport).toLocaleString()}
+                  </p>
+                </div>
+              )}
+              {post.budget_breakdown.food != null && (
+                <div className="rounded-xl bg-white p-2.5 border border-slate-200/60">
+                  <p className="text-slate-500">Food</p>
+                  <p className="font-bold text-slate-900 mt-0.5">
+                    KSh {Number(post.budget_breakdown.food).toLocaleString()}
+                  </p>
+                </div>
+              )}
+              {post.budget_breakdown.activities != null && (
+                <div className="rounded-xl bg-white p-2.5 border border-slate-200/60">
+                  <p className="text-slate-500">Activities</p>
+                  <p className="font-bold text-slate-900 mt-0.5">
+                    KSh {Number(post.budget_breakdown.activities).toLocaleString()}
+                  </p>
+                </div>
+              )}
+            </div>
+            {post.budget_breakdown.total != null && (
+              <div className="flex items-center justify-between pt-2 border-t border-slate-200/70 text-xs">
+                <span className="font-semibold text-slate-600">Total Spent</span>
+                <span className="font-black text-[#0D6F73]">
+                  KSh {Number(post.budget_breakdown.total).toLocaleString()}
+                </span>
+              </div>
+            )}
+          </div>
+        )}
+
       {/* ─── Images Carousel / Grid ─── */}
       {(() => {
         const urls = post.image_urls && post.image_urls.length > 0 ? post.image_urls : post.image_url ? [post.image_url] : []
