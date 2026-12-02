@@ -107,14 +107,52 @@ export default function Onboarding() {
   const [fullName, setFullName] = useState("")
   const [saving, setSaving] = useState(false)
 
+  const [checkingGuard, setCheckingGuard] = useState(true)
+
   useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => {
-      const user = data?.user
-      if (!user) return
-      const metaName = user.user_metadata?.full_name || ""
-      if (metaName) setFullName(metaName)
-    })
-  }, [])
+    let active = true
+
+    async function checkOnboardingStatus() {
+      try {
+        const {
+          data: { user },
+        } = await supabase.auth.getUser()
+
+        if (!user) {
+          if (active) setCheckingGuard(false)
+          return
+        }
+
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("role, onboarding_completed, full_name")
+          .eq("id", user.id)
+          .maybeSingle()
+
+        if (!active) return
+
+        if (profile?.onboarding_completed === true) {
+          const targetRole = profile.role || localStorage.getItem("user_role")
+          navigate(targetRole === "host" ? "/host/dashboard" : "/dashboard", {
+            replace: true,
+          })
+          return
+        }
+
+        const metaName = profile?.full_name || user.user_metadata?.full_name || ""
+        if (metaName) setFullName(metaName)
+      } catch (err) {
+        console.error("Onboarding guard check error:", err)
+      } finally {
+        if (active) setCheckingGuard(false)
+      }
+    }
+
+    checkOnboardingStatus()
+    return () => {
+      active = false
+    }
+  }, [navigate])
 
   const toggleInterest = (id: string) => {
     setInterests((prev) =>
@@ -134,6 +172,7 @@ export default function Onboarding() {
           role,
           travel_interests: interests,
           best_travel_days: pace,
+          onboarding_completed: true,
           traveler_onboarding_completed: true,
         }
         if (fullName.trim()) {
@@ -188,6 +227,14 @@ export default function Onboarding() {
       subtitle: "Add your display name to finish setting up your account.",
     },
   ][step - 1]
+
+  if (checkingGuard) {
+    return (
+      <div className="min-h-screen bg-[#FAF9F6] flex items-center justify-center">
+        <Loader2 className="size-8 text-[#0D6F73] animate-spin" />
+      </div>
+    )
+  }
 
   return (
     <div className="min-h-screen bg-[#FAF9F6] px-4 py-12 sm:py-16 flex items-center justify-center">

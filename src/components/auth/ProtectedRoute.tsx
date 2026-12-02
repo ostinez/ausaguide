@@ -15,8 +15,7 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
  const [authenticated, setAuthenticated] = useState(false)
  const [userRole, setUserRole] = useState<string | null>(null)
  const [isPendingHost, setIsPendingHost] = useState(false)
- const [hostNeedsOnboarding, setHostNeedsOnboarding] = useState(false)
- const [travelerNeedsOnboarding, setTravelerNeedsOnboarding] = useState(false)
+ const [needsOnboarding, setNeedsOnboarding] = useState(false)
  const [hasAgreedToTerms, setHasAgreedToTerms] = useState(true)
  const [currentUserId, setCurrentUserId] = useState<string>("")
 
@@ -135,21 +134,15 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
  const termsInProfile = Boolean((profile as any)?.terms_agreed || (profile as any)?.terms_accepted)
  const agreedToTerms = termsInStorage || termsInMeta || termsInProfile
 
- const needsHostOnboarding = Boolean(
-  role === "host" &&
-  (!profile?.onboarding_completed || (!(profile as any)?.mpesa_phone && !profile?.phone))
- )
- const needsTravelerOnboarding = Boolean(
-  role === "traveler" &&
-  (profile as any)?.traveler_onboarding_completed !== true
+ const userNeedsOnboarding = Boolean(
+  !isAdmin && profile?.onboarding_completed !== true
  )
 
  if (active) {
  setAuthenticated(true)
  setUserRole(role)
  setIsPendingHost(isPending)
- setHostNeedsOnboarding(needsHostOnboarding)
- setTravelerNeedsOnboarding(needsTravelerOnboarding)
+ setNeedsOnboarding(userNeedsOnboarding)
  setHasAgreedToTerms(agreedToTerms)
  setLoading(false)
  }
@@ -180,12 +173,8 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
  return <Navigate to="/auth" replace />
  }
 
- if (hostNeedsOnboarding && location.pathname !== "/onboarding") {
+ if (needsOnboarding && location.pathname !== "/onboarding") {
  return <Navigate to="/onboarding" replace />
- }
-
- if (travelerNeedsOnboarding && location.pathname !== "/traveler-onboarding") {
- return <Navigate to="/traveler-onboarding" replace />
  }
 
  // TASK 4: T&C Gate strictly blocks dashboard and protected area access until user agrees
