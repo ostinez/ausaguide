@@ -76,8 +76,8 @@ const HealthPage = lazy(() => import("@/pages/Health"))
 
 function PageLoader() {
   return (
-    <div className="flex min-h-[60vh] w-full items-center justify-center">
-      <div className="size-8 animate-spin rounded-full border-2 border-[#317978] border-t-[#B7E6E5]" />
+    <div className="flex min-h-screen w-full items-center justify-center bg-[#FAF9F6]">
+      <div className="size-10 animate-spin rounded-full border-4 border-[#0D6F73]/20 border-t-[#0D6F73]" />
     </div>
   )
 }

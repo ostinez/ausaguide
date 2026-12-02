@@ -325,16 +325,10 @@ export function ImageStreamHero() {
   }
 
   return (
-    <section className="relative overflow-hidden w-full bg-[#113B3A] text-white py-6 sm:py-10 px-3 sm:px-6 lg:px-8 border-b border-[#235E5D]">
-      {/* Ambient Deep Teal Lighting */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 h-[500px] w-[800px] rounded-full bg-[#184948]/70 blur-[150px]" />
-        <div className="absolute bottom-0 right-1/4 h-[350px] w-[450px] rounded-full bg-[#235E5D]/30 blur-[120px]" />
-      </div>
-
+    <section className="relative overflow-hidden w-full bg-[#FAF9F6] text-slate-900 py-6 sm:py-10 px-3 sm:px-6 lg:px-8 border-b border-slate-200/80">
       <div className="relative z-10 max-w-6xl mx-auto space-y-6">
         {/* ── 1. Balanced Widescreen Hero Canvas ── */}
-        <div className="bento-card-main overflow-hidden rounded-2xl sm:rounded-3xl border border-[#235E5D] shadow-2xl">
+        <div className="bg-white overflow-hidden rounded-3xl border border-slate-200/80 shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
           <div
             ref={sliderRef}
             className="hero-widescreen-container relative w-full cursor-ew-resize select-none overflow-hidden"
@@ -419,27 +413,27 @@ export function ImageStreamHero() {
 
           {/* Optional Story Intel Drawer */}
           {showDetails && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 sm:p-6 bg-[#113B3A] border-t border-[#235E5D] animate-in fade-in duration-200">
-              <div className="p-4 rounded-xl bg-[#184948]/50 border border-red-500/30 space-y-2">
-                <p className="text-xs font-bold text-red-400 uppercase tracking-wider">The Weather Disappointment:</p>
-                <p className="text-xs text-red-200 leading-relaxed">{currentScenario.trap.problem}</p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 sm:p-6 bg-[#FAF9F6] border-t border-slate-200/80 animate-in fade-in duration-200">
+              <div className="p-4 rounded-2xl bg-white border border-red-200 space-y-2">
+                <p className="text-xs font-bold text-red-600 uppercase tracking-wider">The Weather Disappointment:</p>
+                <p className="text-xs text-slate-700 leading-relaxed">{currentScenario.trap.problem}</p>
                 <ul className="space-y-1 pt-1">
                   {currentScenario.trap.details.map((pt, i) => (
-                    <li key={i} className="flex items-start gap-2 text-xs text-red-300/80">
-                      <AlertTriangle className="size-3 text-red-400 shrink-0 mt-0.5" />
+                    <li key={i} className="flex items-start gap-2 text-xs text-slate-600">
+                      <AlertTriangle className="size-3 text-red-500 shrink-0 mt-0.5" />
                       <span>{pt}</span>
                     </li>
                   ))}
                 </ul>
               </div>
 
-              <div className="p-4 rounded-xl bg-[#184948]/50 border border-[#317978]/40 space-y-2">
-                <p className="text-xs font-bold text-[#B7E6E5] uppercase tracking-wider">The Scouted Local Reality:</p>
-                <p className="text-xs text-white leading-relaxed">{currentScenario.smart.solution}</p>
+              <div className="p-4 rounded-2xl bg-white border border-[#0D6F73]/25 space-y-2">
+                <p className="text-xs font-bold text-[#0D6F73] uppercase tracking-wider">The Scouted Local Reality:</p>
+                <p className="text-xs text-slate-900 leading-relaxed">{currentScenario.smart.solution}</p>
                 <ul className="space-y-1 pt-1">
                   {currentScenario.smart.details.map((pt, i) => (
-                    <li key={i} className="flex items-start gap-2 text-xs text-[#B7E6E5]">
-                      <Check className="size-3 text-[#317978] shrink-0 mt-0.5" />
+                    <li key={i} className="flex items-start gap-2 text-xs text-slate-600">
+                      <Check className="size-3 text-[#0D6F73] shrink-0 mt-0.5" />
                       <span>{pt}</span>
                     </li>
                   ))}
@@ -449,9 +443,9 @@ export function ImageStreamHero() {
           )}
 
           {/* Scenario Carousel Switcher & Intel Toolbar */}
-          <div className="flex flex-wrap items-center justify-between gap-2.5 p-3 sm:p-4 bg-[#143f3e] border-t border-[#235E5D]">
+          <div className="flex flex-wrap items-center justify-between gap-2.5 p-3 sm:p-4 bg-white border-t border-slate-200/80">
             {/* Category Switcher Pills */}
-            <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1 sm:pb-0 scrollbar-none flex-nowrap shrink">
+            <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0 scrollbar-none flex-nowrap shrink">
               {SCENARIO_PAIRS.map((item, idx) => {
                 const active = activeScenarioIndex === idx
                 const TabIcon = item.icon
@@ -459,8 +453,10 @@ export function ImageStreamHero() {
                   <button
                     key={item.id}
                     onClick={() => setActiveScenarioIndex(idx)}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer shrink-0 active:scale-95 ${
-                      active ? "bento-tab-active" : "bento-tab-inactive"
+                    className={`flex items-center gap-1.5 min-h-[48px] px-4 rounded-full text-xs font-bold transition-all cursor-pointer shrink-0 active:scale-95 ${
+                      active
+                        ? "bg-[#0D6F73] text-white border border-[#0D6F73]"
+                        : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
                     }`}
                   >
                     <TabIcon className="size-3.5" />
@@ -474,22 +470,22 @@ export function ImageStreamHero() {
             <div className="flex items-center gap-2 ml-auto shrink-0">
               <button
                 onClick={() => setShowDetails(!showDetails)}
-                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer shrink-0 active:scale-95 border ${
+                className={`flex items-center gap-1.5 min-h-[48px] px-4 rounded-full text-xs font-bold transition-all cursor-pointer shrink-0 active:scale-95 border ${
                   showDetails
-                    ? "bg-[#317978] text-white border-[#B7E6E5]/40 shadow-neo-pill"
-                    : "bg-[#184948] text-[#B7E6E5] border-[#235E5D] hover:text-white hover:bg-[#235E5D]"
+                    ? "bg-[#0D6F73] text-white border-[#0D6F73]"
+                    : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
                 }`}
                 aria-expanded={showDetails}
                 aria-label={showDetails ? "Hide Intel Details" : "View Intel Details"}
               >
-                <Info className="size-3.5 text-[#B7E6E5]" />
+                <Info className={showDetails ? "size-3.5 text-white" : "size-3.5 text-[#0D6F73]"} />
                 <span>{showDetails ? "Hide Intel" : "View Intel"}</span>
               </button>
 
               <div className="flex items-center gap-1">
                 <button
                   onClick={prevScenario}
-                  className="p-1.5 rounded-xl bento-pill text-[#B7E6E5] hover:text-white cursor-pointer active:scale-95"
+                  className="min-h-[48px] min-w-[48px] flex items-center justify-center rounded-full bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer active:scale-95"
                   title="Previous Scenario"
                   aria-label="Previous Scenario"
                 >
@@ -497,7 +493,7 @@ export function ImageStreamHero() {
                 </button>
                 <button
                   onClick={nextScenario}
-                  className="p-1.5 rounded-xl bento-pill text-[#B7E6E5] hover:text-white cursor-pointer active:scale-95"
+                  className="min-h-[48px] min-w-[48px] flex items-center justify-center rounded-full bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer active:scale-95"
                   title="Next Scenario"
                   aria-label="Next Scenario"
                 >
@@ -509,15 +505,15 @@ export function ImageStreamHero() {
         </div>
 
         {/* ── Primary Call to Action Bar ── */}
-        <div className="bento-card-main p-6 sm:p-8 text-center space-y-4">
-          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-tight font-headline max-w-2xl mx-auto">
+        <div className="bg-white rounded-3xl border border-slate-200/80 shadow-[0_8px_30px_rgb(0,0,0,0.04)] p-6 sm:p-8 text-center space-y-4">
+          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900 tracking-tight font-headline max-w-2xl mx-auto">
             See the world live before you go.{" "}
-            <span className="block mt-1 text-transparent bg-clip-text bg-gradient-to-r from-[#B7E6E5] via-[#88C2C1] to-[#317978]">
+            <span className="block mt-1 text-[#0D6F73]">
               Travel authentically, anywhere.
             </span>
           </h1>
 
-          <p className="text-[#599D9C] text-sm sm:text-base leading-relaxed max-w-xl mx-auto">
+          <p className="text-slate-600 text-sm sm:text-base leading-relaxed max-w-xl mx-auto">
             Connect live with vetted local hosts who scout, verify, and guide your journey—before you spend a cent. Launching first in Kenya.
           </p>
 
@@ -531,16 +527,16 @@ export function ImageStreamHero() {
                     ? "/admin2"
                     : "/dashboard"
                 }
-                className="w-full sm:w-auto px-7 py-3 bento-btn-primary font-bold rounded-2xl text-sm flex items-center justify-center gap-2 cursor-pointer min-h-[44px]"
+                className="w-full sm:w-auto px-7 bg-[#0D6F73] hover:bg-[#095457] text-white font-bold rounded-full text-sm flex items-center justify-center gap-2 cursor-pointer min-h-[48px] transition-colors"
               >
-                <LayoutDashboard className="size-4 text-[#B7E6E5]" />
+                <LayoutDashboard className="size-4" />
                 <span>Go to Dashboard</span>
-                <ArrowRight className="size-4 text-[#B7E6E5]" />
+                <ArrowRight className="size-4" />
               </Link>
             ) : (
               <Link
                 to="/waitlist"
-                className="w-full sm:w-auto px-8 py-3.5 bg-[#E07A5F] hover:bg-[#d46549] text-white font-extrabold rounded-2xl text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer min-h-[48px] shadow-lg shadow-[#E07A5F]/30 hover:shadow-[#E07A5F]/50 transition-all transform hover:-translate-y-0.5"
+                className="w-full sm:w-auto px-8 bg-[#0D6F73] hover:bg-[#095457] text-white font-bold rounded-full text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer min-h-[48px] transition-colors"
               >
                 <span>Join the Waitlist</span>
                 <ArrowRight className="size-4 stroke-[2.5]" />
@@ -548,16 +544,16 @@ export function ImageStreamHero() {
             )}
             <Link
               to="/tours"
-              className="w-full sm:w-auto px-7 py-3 bento-btn-secondary font-bold rounded-2xl text-sm flex items-center justify-center gap-2 cursor-pointer min-h-[48px]"
+              className="w-full sm:w-auto px-7 bg-[#F4A261] hover:bg-[#e78f48] text-slate-950 font-bold rounded-full text-sm flex items-center justify-center gap-2 cursor-pointer min-h-[48px] transition-colors"
             >
-              <Compass className="size-4 text-[#317978]" />
+              <Compass className="size-4" />
               <span>Explore Live Tours</span>
             </Link>
           </div>
         </div>
 
         {/* ── Trust Badges Row ── */}
-        <div className="bento-card-main p-4 sm:p-5">
+        <div className="bg-white rounded-3xl border border-slate-200/80 shadow-[0_8px_30px_rgb(0,0,0,0.04)] p-4 sm:p-5">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 text-center">
             {[
               { icon: ShieldCheck, label: "Vetted Local Guides", desc: "100% background checked" },
@@ -568,11 +564,11 @@ export function ImageStreamHero() {
               const Icon = badge.icon
               return (
                 <div key={idx} className="flex flex-col items-center justify-center gap-1 p-2">
-                  <div className="p-2 rounded-2xl bg-[#113B3A] border border-[#235E5D] text-[#317978] shadow-md">
+                  <div className="p-2.5 rounded-2xl bg-[#0D6F73]/10 text-[#0D6F73]">
                     <Icon className="size-4 sm:size-5" />
                   </div>
-                  <span className="text-xs font-bold text-white mt-0.5">{badge.label}</span>
-                  <span className="text-[11px] text-[#599D9C]">{badge.desc}</span>
+                  <span className="text-xs font-bold text-slate-900 mt-0.5">{badge.label}</span>
+                  <span className="text-[11px] text-slate-600">{badge.desc}</span>
                 </div>
               )
             })}

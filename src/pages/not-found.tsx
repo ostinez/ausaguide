@@ -1,25 +1,26 @@
 import { Link } from "react-router-dom"
-import { Button } from "@/components/ui/button"
-import { Home } from "lucide-react"
+import { Compass } from "lucide-react"
 
 export default function NotFound() {
- return (
- <div className="flex min-h-svh items-center justify-center px-4 pt-16">
- <div className="text-center">
- <p className="text-7xl font-extrabold text-primary">404</p>
- <h1 className="mt-4 text-2xl font-bold tracking-tight text-foreground">
- Page Not Found
- </h1>
- <p className="mt-2 text-muted-foreground">
- The page you're looking for doesn't exist or has been moved.
- </p>
- <Link to="/" className="mt-6 inline-block">
- <Button className="bg-primary text-primary-foreground hover:bg-primary/90">
- <Home className="size-4" />
- Go Back Home
- </Button>
- </Link>
- </div>
- </div>
- )
+  return (
+    <div className="min-h-screen bg-[#FAF9F6] px-4 py-12">
+      <div className="bg-white rounded-3xl shadow-sm border border-slate-200 p-8 max-w-md mx-auto mt-20 text-center flex flex-col items-center gap-4">
+        <div className="size-14 rounded-2xl bg-[#0D6F73]/10 text-[#0D6F73] flex items-center justify-center">
+          <Compass className="size-7" />
+        </div>
+        <div className="space-y-1.5">
+          <h1 className="text-2xl font-black text-slate-900">Page Not Found</h1>
+          <p className="text-sm text-slate-600">
+            The page you&apos;re looking for doesn&apos;t exist or has been moved.
+          </p>
+        </div>
+        <Link
+          to="/"
+          className="mt-2 bg-[#0D6F73] hover:bg-[#095457] text-white rounded-full min-h-[48px] px-8 text-sm font-bold inline-flex items-center justify-center transition-colors"
+        >
+          Return Home
+        </Link>
+      </div>
+    </div>
+  )
 }
