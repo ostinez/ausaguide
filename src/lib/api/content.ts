@@ -13,6 +13,9 @@ export interface TripBudgetBreakdown {
  activities?: number
  total?: number
  tag?: string
+ strict_budget_tips?: string
+ frustrations?: string
+ worth_it_splurges?: string
 }
 
 export interface Post {

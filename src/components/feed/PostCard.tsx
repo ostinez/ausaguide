@@ -17,6 +17,9 @@ import {
   BadgeCheck,
   BookOpen,
   Copy,
+  Lightbulb,
+  AlertCircle,
+  Sparkles,
 } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
@@ -608,18 +611,17 @@ export const PostCard = memo(function PostCard({
         (post.budget_breakdown.transport != null ||
           post.budget_breakdown.food != null ||
           post.budget_breakdown.activities != null ||
-          post.budget_breakdown.total != null) && (
+          post.budget_breakdown.total != null ||
+          post.budget_breakdown.strict_budget_tips ||
+          post.budget_breakdown.frustrations ||
+          post.budget_breakdown.worth_it_splurges) && (
           <div className="bg-slate-50 rounded-2xl p-4 space-y-3 border border-slate-200/70">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
                 TRIP BUDGET BREAKDOWN
               </span>
-              {post.budget_breakdown.tag && (
-                <span className="rounded-full bg-green-100 text-green-700 px-2.5 py-0.5 text-[11px] font-bold">
-                  {post.budget_breakdown.tag}
-                </span>
-              )}
             </div>
+
             <div className="space-y-2 text-xs">
               {post.budget_breakdown.transport != null && (
                 <div className="flex items-center justify-between">
@@ -654,6 +656,62 @@ export const PostCard = memo(function PostCard({
                 </div>
               )}
             </div>
+
+            {(post.budget_breakdown.strict_budget_tips ||
+              post.budget_breakdown.frustrations ||
+              post.budget_breakdown.worth_it_splurges) && (
+              <div className="space-y-3 mt-4 pt-4 border-t border-slate-200/60">
+                {post.budget_breakdown.strict_budget_tips && (
+                  <div className="flex items-start gap-2.5">
+                    <Lightbulb className="size-4 text-amber-500 shrink-0 mt-0.5" />
+                    <div className="space-y-0.5">
+                      <p className="text-xs font-bold text-slate-900">
+                        What a strict budget gets you
+                      </p>
+                      <p className="text-sm text-slate-600 leading-relaxed">
+                        {post.budget_breakdown.strict_budget_tips}
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {post.budget_breakdown.frustrations && (
+                  <div className="flex items-start gap-2.5">
+                    <AlertCircle className="size-4 text-red-500 shrink-0 mt-0.5" />
+                    <div className="space-y-0.5">
+                      <p className="text-xs font-bold text-slate-900">
+                        Where I went over budget
+                      </p>
+                      <p className="text-sm text-slate-600 leading-relaxed">
+                        {post.budget_breakdown.frustrations}
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {post.budget_breakdown.worth_it_splurges && (
+                  <div className="flex items-start gap-2.5">
+                    <Sparkles className="size-4 text-[#0D6F73] shrink-0 mt-0.5" />
+                    <div className="space-y-0.5">
+                      <p className="text-xs font-bold text-slate-900">
+                        Worth the splurge
+                      </p>
+                      <p className="text-sm text-slate-600 leading-relaxed">
+                        {post.budget_breakdown.worth_it_splurges}
+                      </p>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {post.budget_breakdown.tag && (
+              <div className="pt-1">
+                <span className="inline-block rounded-full bg-green-100 text-green-700 px-2.5 py-0.5 text-[11px] font-bold">
+                  {post.budget_breakdown.tag}
+                </span>
+              </div>
+            )}
           </div>
         )}
 
