@@ -38,7 +38,7 @@ export default function HostBookings() {
 
       const { data, error } = await supabase
         .from("bookings")
-        .select("*, tour:tours(id, title, images, location_name, category, tour_type)")
+        .select("*, tour:tours(id, title, images, location_name, category, tour_type), guest:profiles!bookings_guest_id_fkey(full_name, avatar_url)")
         .eq("host_id", hostId)
         .order("created_at", { ascending: false })
 
@@ -171,7 +171,7 @@ export default function HostBookings() {
           {displayedBookings.map((booking) => {
             const raw = booking as any
             const guestName =
-              raw.traveler_name || raw.guest_name || raw.user_name || "Traveler"
+              raw.guest?.full_name || raw.guest_name || raw.traveler_name || raw.user_name || "Traveler"
             const tourTitle = raw.tour?.title || raw.tour_title || "Kenya Tour Experience"
             const rawDate = raw.booking_date || raw.tour_date || raw.date || raw.created_at
             let formattedDate = "TBD"
@@ -182,8 +182,8 @@ export default function HostBookings() {
                 formattedDate = String(rawDate)
               }
             }
-            const guestsCount = Number(raw.guests ?? raw.guest_count ?? 1)
-            const totalAmount = Number(raw.total_amount ?? raw.amount ?? raw.price ?? 0)
+            const guestsCount = Number(raw.guest_count ?? raw.guests ?? 1)
+            const totalAmount = Number(raw.total_price ?? raw.total_amount ?? raw.amount ?? raw.price ?? 0)
             const isPending = booking.status === "pending"
             const isBusy = updatingId === booking.id
 
