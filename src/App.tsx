@@ -5,6 +5,7 @@ import { SpeedInsights } from "@vercel/speed-insights/react"
 import { Layout } from "@/components/layout/layout"
 import { HostLayout } from "@/components/layout/HostLayout"
 import { TravelerLayout } from "@/components/layout/TravelerLayout"
+import { RoleAwareLayout, useIsHostRole } from "@/components/layout/RoleAwareLayout"
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute"
 import { trackEvent } from "@/lib/posthog"
 import { CookieBanner } from "@/components/layout/CookieBanner"
@@ -36,6 +37,9 @@ const Admin2Settings = lazy(() => import("@/pages/admin2/Admin2Settings"))
 
 const HostDashboardPage = lazy(() => import("@/pages/HostDashboardOverview"))
 const HostToursPage = lazy(() => import("@/pages/HostTours"))
+const HostBookingsPage = lazy(() => import("@/pages/HostBookings"))
+const HostSettingsPage = lazy(() => import("@/pages/HostSettings"))
+const HostJournalPage = lazy(() => import("@/pages/HostJournal"))
 const HowItWorksPage = lazy(() => import("@/pages/HowItWorks"))
 const SignupPage = lazy(() => import("@/pages/Signup"))
 const PendingVerificationPage = lazy(() => import("@/pages/PendingVerification"))
@@ -91,6 +95,11 @@ function ScrollToTop() {
   }, [pathname])
 
   return null
+}
+
+function RoleAwareSettings() {
+  const isHost = useIsHostRole()
+  return isHost ? <HostSettingsPage /> : <SettingsPage />
 }
 
 /**
@@ -165,8 +174,10 @@ export default function App() {
             <Route element={<HostLayout />}>
               <Route path="/host-dashboard" element={<HostDashboardPage />} />
               <Route path="/host/dashboard" element={<HostDashboardPage />} />
-              <Route path="/host/bookings" element={<Navigate to="/host/dashboard?tab=bookings" replace />} />
+              <Route path="/host/bookings" element={<HostBookingsPage />} />
               <Route path="/host/tours" element={<HostToursPage />} />
+              <Route path="/host/journal" element={<HostJournalPage />} />
+              <Route path="/host/settings" element={<HostSettingsPage />} />
               <Route path="/host/earnings" element={<HostEarningsDashboard />} />
               <Route path="/dashboard/earnings" element={<HostEarningsDashboard />} />
               <Route path="/host/tours/new" element={<NewTourPage />} />
@@ -182,15 +193,18 @@ export default function App() {
               <Route path="/dashboard" element={<DashboardPage />} />
               <Route path="/financials" element={<FinancialsPage />} />
               <Route path="/my-tours" element={<MyToursPage />} />
-              <Route path="/feed" element={<FeedPage />} />
               <Route path="/bookings" element={<Navigate to="/my-tours" replace />} />
-              <Route path="/profile" element={<Navigate to="/settings" replace />} />
-              <Route path="/settings" element={<SettingsPage />} />
-              <Route path="/profile/edit" element={<SettingsPage />} />
               <Route path="/wishlist" element={<WishlistPage />} />
               <Route path="/journal" element={<JournalPage />} />
               <Route path="/help" element={<HelpPage />} />
               <Route path="/follow-requests" element={<FollowRequestsPage />} />
+            </Route>
+            {/* Shared Routes (Render HostLayout for Hosts, TravelerLayout for Travelers) */}
+            <Route element={<RoleAwareLayout />}>
+              <Route path="/feed" element={<FeedPage />} />
+              <Route path="/profile" element={<Navigate to="/settings" replace />} />
+              <Route path="/settings" element={<RoleAwareSettings />} />
+              <Route path="/profile/edit" element={<RoleAwareSettings />} />
               <Route path="/messages" element={<MessagesPage />} />
               <Route path="/messages/:conversationId" element={<MessagesPage />} />
             </Route>

@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AusaGuide — Host Community Feed Wireframe</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-[#FAF9F6] text-slate-900 min-h-screen antialiased">
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <!-- Left Sidebar (Desktop w-64) -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-4 lg:left-4 bg-white rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 p-5 justify-between z-30">
+      <div class="space-y-6">
+        <!-- Brand -->
+        <div class="flex items-center gap-2.5 px-2">
+          <div class="size-9 rounded-xl bg-[#0D6F73] text-white flex items-center justify-center font-black text-base">
+            A
+          </div>
+          <div>
+            <p class="text-base font-black tracking-tight text-slate-900 leading-none">Ausaguide</p>
+            <p class="text-[11px] font-semibold text-[#0D6F73] mt-0.5">Host Workspace</p>
+          </div>
+        </div>
+
+        <!-- Prominent Warm Orange Create Tour Button -->
+        <button
+          type="button"
+          class="w-full min-h-[48px] rounded-full bg-[#F4A261] hover:bg-[#e78f48] text-slate-950 font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer"
+        >
+          <span>+ Create Tour</span>
+        </button>
+
+        <!-- Nav Links -->
+        <nav class="space-y-1.5">
+          <a href="host-dashboard-wireframe.html" class="flex items-center gap-3 min-h-[48px] px-4 rounded-2xl text-slate-600 hover:bg-slate-100 text-sm font-semibold transition-colors">
+            <svg class="size-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+            <span>Dashboard</span>
+          </a>
+          <a href="host-tours-wireframe.html" class="flex items-center gap-3 min-h-[48px] px-4 rounded-2xl text-slate-600 hover:bg-slate-100 text-sm font-semibold transition-colors">
+            <svg class="size-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/></svg>
+            <span>My Tours</span>
+          </a>
+          <a href="host-bookings-wireframe.html" class="flex items-center gap-3 min-h-[48px] px-4 rounded-2xl text-slate-600 hover:bg-slate-100 text-sm font-semibold transition-colors">
+            <svg class="size-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            <span>Bookings</span>
+          </a>
+          <a href="host-feed-wireframe.html" class="flex items-center gap-3 min-h-[48px] px-4 rounded-2xl bg-[#0D6F73] text-white text-sm font-bold shadow-sm">
+            <svg class="size-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+            <span>Feed</span>
+          </a>
+          <a href="host-journal-wireframe.html" class="flex items-center gap-3 min-h-[48px] px-4 rounded-2xl text-slate-600 hover:bg-slate-100 text-sm font-semibold transition-colors">
+            <svg class="size-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            <span>Journal</span>
+          </a>
+          <a href="host-chats-wireframe.html" class="flex items-center gap-3 min-h-[48px] px-4 rounded-2xl text-slate-600 hover:bg-slate-100 text-sm font-semibold transition-colors">
+            <svg class="size-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span>Chats</span>
+          </a>
+          <a href="host-profile-settings-wireframe.html" class="flex items-center gap-3 min-h-[48px] px-4 rounded-2xl text-slate-600 hover:bg-slate-100 text-sm font-semibold transition-colors">
+            <svg class="size-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Bottom Log Out -->
+      <div class="pt-4 border-t border-slate-100">
+        <a href="#" class="flex items-center gap-3 min-h-[48px] px-4 rounded-2xl text-slate-500 hover:bg-red-50 hover:text-red-600 text-sm font-semibold transition-colors">
+          <svg class="size-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span>Log out</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content (Matches Feed.tsx max-w-2xl centered feed layout) -->
+    <main class="flex-1 lg:pl-[280px] p-4 sm:p-6 lg:p-8">
+      <div class="max-w-2xl mx-auto space-y-6 pb-16">
+        <!-- Header (Matches Feed.tsx) -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
+              Community Feed
+            </h1>
+            <p class="text-sm text-slate-500 mt-1">
+              Real stories, local tips, and trip budgets from AusaGuide travelers and hosts.
+            </p>
+          </div>
+
+          <a
+            href="#"
+            class="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-sm font-bold shadow-sm transition-colors shrink-0"
+          >
+            <svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v6M9 10h6"/></svg>
+            <span>Share Experience</span>
+          </a>
+        </div>
+
+        <!-- 24-Hour Stories Row (Matches StoriesRow.tsx) -->
+        <section
+          aria-label="24-Hour Stories"
+          class="bg-white rounded-3xl p-4 sm:p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80"
+        >
+          <div class="flex items-center gap-4 overflow-x-auto pb-1">
+            <!-- First item: Your Story -->
+            <button
+              type="button"
+              class="flex flex-col items-center gap-2 shrink-0 min-h-[48px] min-w-[68px] cursor-pointer group focus:outline-none"
+            >
+              <div class="size-16 rounded-full border-2 border-dashed border-[#0D6F73]/50 bg-[#FAF9F6] group-hover:border-[#0D6F73] group-hover:bg-[#0D6F73]/5 flex items-center justify-center transition-colors">
+                <svg class="size-5 text-[#0D6F73]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+              </div>
+              <span class="text-xs font-semibold text-slate-700 truncate max-w-[72px]">
+                Your Story
+              </span>
+            </button>
+
+            <!-- Story 1 -->
+            <button
+              type="button"
+              class="flex flex-col items-center gap-2 shrink-0 min-h-[48px] min-w-[68px] cursor-pointer group focus:outline-none"
+            >
+              <div class="size-16 rounded-full p-[2.5px] bg-gradient-to-tr from-[#0D6F73] to-[#F4A261] transition-transform group-hover:scale-105">
+                <div class="size-full rounded-full bg-white p-[2px] overflow-hidden flex items-center justify-center">
+                  <img
+                    src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&q=80"
+                    alt="Zuri"
+                    class="size-full rounded-full object-cover"
+                  />
+                </div>
+              </div>
+              <span class="text-xs font-medium text-slate-600 truncate max-w-[72px]">
+                Zuri
+              </span>
+            </button>
+
+            <!-- Story 2 -->
+            <button
+              type="button"
+              class="flex flex-col items-center gap-2 shrink-0 min-h-[48px] min-w-[68px] cursor-pointer group focus:outline-none"
+            >
+              <div class="size-16 rounded-full p-[2.5px] bg-gradient-to-tr from-[#0D6F73] to-[#F4A261] transition-transform group-hover:scale-105">
+                <div class="size-full rounded-full bg-white p-[2px] overflow-hidden flex items-center justify-center">
+                  <img
+                    src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&q=80"
+                    alt="Brian"
+                    class="size-full rounded-full object-cover"
+                  />
+                </div>
+              </div>
+              <span class="text-xs font-medium text-slate-600 truncate max-w-[72px]">
+                Brian
+              </span>
+            </button>
+
+            <!-- Story 3 -->
+            <button
+              type="button"
+              class="flex flex-col items-center gap-2 shrink-0 min-h-[48px] min-w-[68px] cursor-pointer group focus:outline-none"
+            >
+              <div class="size-16 rounded-full p-[2.5px] bg-gradient-to-tr from-[#0D6F73] to-[#F4A261] transition-transform group-hover:scale-105">
+                <div class="size-full rounded-full bg-white p-[2px] overflow-hidden flex items-center justify-center">
+                  <span class="size-full rounded-full bg-[#0D6F73]/10 text-[#0D6F73] text-xs font-bold flex items-center justify-center">
+                    AW
+                  </span>
+                </div>
+              </div>
+              <span class="text-xs font-medium text-slate-600 truncate max-w-[72px]">
+                Asha
+              </span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Feed Posts (Matches PostCard.tsx) -->
+        <div class="space-y-6">
+          <!-- Post Card 1 -->
+          <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 space-y-4">
+            <!-- Header: Author Info & Actions -->
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 flex-wrap">
+                <a href="#" class="flex items-center gap-3 group">
+                  <div class="size-10 rounded-full overflow-hidden ring-2 ring-transparent group-hover:ring-[#0D6F73]/30 transition-all shrink-0">
+                    <img
+                      src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&q=80"
+                      alt="Zuri Njoroge"
+                      class="size-full object-cover"
+                    />
+                  </div>
+                  <div class="text-left">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="text-sm font-bold leading-tight group-hover:text-[#0D6F73] transition-colors text-slate-900">
+                        Zuri Njoroge
+                      </span>
+                      <span class="inline-flex items-center gap-1 text-[10px] font-bold text-[#0D6F73] bg-[#0D6F73]/10 border border-[#0D6F73]/20 rounded-full px-2.5 py-0.5 tracking-wide">
+                        <svg class="size-3.5 text-[#0D6F73]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/></svg>
+                        <span>Verified Host</span>
+                      </span>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                      2 hours ago
+                    </p>
+                  </div>
+                </a>
+
+                <span class="text-xs text-slate-500 font-medium">
+                  • 142 Travel Buddies
+                </span>
+              </div>
+            </div>
+
+            <!-- Content -->
+            <div class="space-y-3">
+              <p class="text-sm text-slate-600 leading-relaxed whitespace-pre-wrap">Golden hour along the Lamu seafront just before our evening dhow sail! Our group of 4 travelers got to meet local woodcarvers and sample fresh Swahili mahamri straight from the stall.</p>
+              <div>
+                <a
+                  href="#"
+                  class="inline-flex items-center gap-2 min-h-[48px] px-5 rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-xs font-bold transition-colors"
+                >
+                  <svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                  <span>Read the full story in my Journal</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Images Grid (Single 16:9 image) -->
+            <div class="space-y-1.5">
+              <div class="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-100 aspect-video w-full">
+                <img
+                  src="https://images.unsplash.com/photo-1590523741831-ab7e8b8f9c7f?w=1000&q=80"
+                  alt="Lamu Dhow Sunset"
+                  class="w-full h-full object-cover cursor-pointer hover:scale-102 transition-transform duration-300"
+                />
+              </div>
+              <p class="flex items-center gap-1 text-[11px] text-slate-500">
+                <svg class="size-3 text-[#0D6F73]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                <span>Kenya Experience</span>
+              </p>
+            </div>
+
+            <!-- Action Bar (Like, Comment, Save, Copy Link) -->
+            <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+              <div class="flex items-center gap-4 sm:gap-5">
+                <!-- Like -->
+                <div class="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    class="flex items-center gap-1.5 min-h-[48px] text-xs transition-all duration-150 active:scale-90 cursor-pointer text-slate-500 hover:text-red-500"
+                  >
+                    <svg class="size-4 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                  </button>
+                  <button type="button" class="text-xs font-semibold text-slate-700 hover:text-[#0D6F73] cursor-pointer">
+                    34
+                  </button>
+                </div>
+
+                <!-- Comment -->
+                <button
+                  type="button"
+                  title="Comments"
+                  class="flex items-center gap-1.5 min-h-[48px] text-xs font-semibold transition-colors cursor-pointer group text-slate-600 hover:text-[#0D6F73]"
+                >
+                  <svg class="size-4 transition-transform group-hover:scale-110" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+                  <span>8</span>
+                </button>
+
+                <!-- View Count -->
+                <span class="flex items-center gap-1 text-xs text-slate-400 select-none">
+                  <svg class="size-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                  <span>214</span>
+                </span>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <!-- Save -->
+                <button
+                  type="button"
+                  class="flex items-center gap-1.5 min-h-[48px] px-2 text-xs font-semibold transition-colors cursor-pointer text-slate-500 hover:text-[#0D6F73]"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4">
+                    <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
+                  </svg>
+                  <span class="hidden sm:inline">Save</span>
+                </button>
+
+                <!-- Copy Link -->
+                <button
+                  type="button"
+                  class="bg-slate-100 hover:bg-slate-200/70 text-slate-700 rounded-full px-3 py-1 text-xs font-semibold min-h-[48px] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <svg class="size-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                  <span>Copy Link</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Post Card 2 (2-Image Grid) -->
+          <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 space-y-4">
+            <!-- Header: Author Info & Actions -->
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 flex-wrap">
+                <a href="#" class="flex items-center gap-3 group">
+                  <div class="size-10 rounded-full overflow-hidden ring-2 ring-transparent group-hover:ring-[#0D6F73]/30 transition-all shrink-0">
+                    <img
+                      src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&q=80"
+                      alt="Brian Mutua"
+                      class="size-full object-cover"
+                    />
+                  </div>
+                  <div class="text-left">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="text-sm font-bold leading-tight group-hover:text-[#0D6F73] transition-colors text-slate-900">
+                        Brian Mutua
+                      </span>
+                      <span class="inline-flex items-center gap-1 text-[10px] font-bold text-[#0D6F73] bg-[#0D6F73]/10 border border-[#0D6F73]/20 rounded-full px-2.5 py-0.5 tracking-wide">
+                        <svg class="size-2.5 text-[#0D6F73]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15"/><path d="M11 12 5.12 2.2"/><path d="m13 12 5.88-9.8"/><path d="M8 7h8"/><circle cx="12" cy="17" r="5"/><path d="M12 18v-2h-.5"/></svg>
+                        <span>Certified Guide</span>
+                      </span>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                      1 day ago
+                    </p>
+                  </div>
+                </a>
+
+                <span class="text-xs text-slate-500 font-medium">
+                  • 142 Travel Buddies
+                </span>
+              </div>
+            </div>
+
+            <!-- Content -->
+            <div class="space-y-3">
+              <p class="text-sm text-slate-600 leading-relaxed whitespace-pre-wrap">Spotted a lioness and three cubs near Mokoyiet Valley at 6:45 AM! Tip for fellow hosts: starting 15 minutes earlier before the main gate rush makes all the difference for photography guests.</p>
+              <div>
+                <a
+                  href="#"
+                  class="inline-flex items-center gap-2 min-h-[48px] px-5 rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-xs font-bold transition-colors"
+                >
+                  <svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                  <span>Read the full story in my Journal</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Images Grid (2-column grid matching PostCard.tsx) -->
+            <div class="grid grid-cols-2 gap-2">
+              <div class="space-y-1">
+                <div class="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-100 aspect-[4/3] w-full">
+                  <img
+                    src="https://images.unsplash.com/photo-1516426122078-c23e76319801?w=800&q=80"
+                    alt="Post media 1"
+                    class="w-full h-full object-cover cursor-pointer hover:scale-105 transition-transform duration-300"
+                  />
+                </div>
+                <p class="flex items-center gap-1 text-[11px] text-slate-500 truncate">
+                  <svg class="size-3 text-[#0D6F73] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                  <span class="truncate">Stop 1 • Kenya</span>
+                </p>
+              </div>
+              <div class="space-y-1">
+                <div class="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-100 aspect-[4/3] w-full">
+                  <img
+                    src="https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?w=800&q=80"
+                    alt="Post media 2"
+                    class="w-full h-full object-cover cursor-pointer hover:scale-105 transition-transform duration-300"
+                  />
+                </div>
+                <p class="flex items-center gap-1 text-[11px] text-slate-500 truncate">
+                  <svg class="size-3 text-[#0D6F73] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                  <span class="truncate">Stop 2 • Kenya</span>
+                </p>
+              </div>
+            </div>
+
+            <!-- Action Bar (Like, Comment, Save, Copy Link) -->
+            <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+              <div class="flex items-center gap-4 sm:gap-5">
+                <!-- Like -->
+                <div class="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    class="flex items-center gap-1.5 min-h-[48px] text-xs transition-all duration-150 active:scale-90 cursor-pointer text-red-500 font-bold"
+                  >
+                    <svg class="size-4 fill-red-500 stroke-red-500 scale-110 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                  </button>
+                  <button type="button" class="text-xs font-semibold text-slate-700 hover:text-[#0D6F73] cursor-pointer">
+                    52
+                  </button>
+                </div>
+
+                <!-- Comment -->
+                <button
+                  type="button"
+                  title="Comments"
+                  class="flex items-center gap-1.5 min-h-[48px] text-xs font-semibold transition-colors cursor-pointer group text-slate-600 hover:text-[#0D6F73]"
+                >
+                  <svg class="size-4 transition-transform group-hover:scale-110" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+                  <span>14</span>
+                </button>
+
+                <!-- View Count -->
+                <span class="flex items-center gap-1 text-xs text-slate-400 select-none">
+                  <svg class="size-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                  <span>389</span>
+                </span>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <!-- Save -->
+                <button
+                  type="button"
+                  class="flex items-center gap-1.5 min-h-[48px] px-2 text-xs font-semibold transition-colors cursor-pointer text-[#0D6F73]"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 fill-[#0D6F73] stroke-[#0D6F73]">
+                    <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
+                  </svg>
+                  <span class="hidden sm:inline">Saved</span>
+                </button>
+
+                <!-- Copy Link -->
+                <button
+                  type="button"
+                  class="bg-slate-100 hover:bg-slate-200/70 text-slate-700 rounded-full px-3 py-1 text-xs font-semibold min-h-[48px] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <svg class="size-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                  <span>Copy Link</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Bottom Right Floating "+ Share Experience" Orange Button -->
+  <button
+    type="button"
+    class="fixed bottom-6 right-6 z-40 min-h-[48px] px-6 rounded-full bg-[#F4A261] hover:bg-[#e78f48] text-slate-950 font-bold text-sm shadow-lg flex items-center gap-2 transition-transform hover:scale-[1.02] cursor-pointer"
+  >
+    <span>+ Share Experience</span>
+  </button>
+</body>
+</html>

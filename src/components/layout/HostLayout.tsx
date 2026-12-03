@@ -4,7 +4,8 @@ import {
   LayoutDashboard,
   Map,
   CalendarCheck,
-  Wallet,
+  Compass,
+  BookOpen,
   MessageSquare,
   Settings,
   Plus,
@@ -12,10 +13,11 @@ import {
 import { DashboardShell, type DashboardNavItem } from "./DashboardShell"
 
 const HOST_NAV_ITEMS: DashboardNavItem[] = [
-  { label: "Overview", to: "/host/dashboard", icon: LayoutDashboard, exact: true },
+  { label: "Dashboard", to: "/host/dashboard", icon: LayoutDashboard, exact: true },
   { label: "My Tours", to: "/host/tours", icon: Map },
   { label: "Bookings", to: "/host/bookings", icon: CalendarCheck },
-  { label: "Earnings", to: "/host/earnings", icon: Wallet },
+  { label: "Feed", to: "/feed", icon: Compass },
+  { label: "Journal", to: "/host/journal", icon: BookOpen },
   { label: "Chats", to: "/messages", icon: MessageSquare },
   { label: "Settings", to: "/settings", icon: Settings },
 ]
