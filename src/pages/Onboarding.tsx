@@ -105,6 +105,7 @@ export default function Onboarding() {
   const [budgetStyle, setBudgetStyle] = useState("Moderate")
   const [pace, setPace] = useState("flexible")
   const [fullName, setFullName] = useState("")
+  const [phone, setPhone] = useState("")
   const [saving, setSaving] = useState(false)
 
   const [checkingGuard, setCheckingGuard] = useState(true)
@@ -125,7 +126,7 @@ export default function Onboarding() {
 
         const { data: profile } = await supabase
           .from("profiles")
-          .select("role, onboarding_completed, full_name")
+          .select("role, onboarding_completed, full_name, phone, travel_interests")
           .eq("id", user.id)
           .maybeSingle()
 
@@ -139,8 +140,15 @@ export default function Onboarding() {
           return
         }
 
+        if (profile?.role === "host" || profile?.role === "traveler") {
+          setRole(profile.role)
+        }
         const metaName = profile?.full_name || user.user_metadata?.full_name || ""
         if (metaName) setFullName(metaName)
+        if (profile?.phone) setPhone(profile.phone)
+        if (Array.isArray((profile as any)?.travel_interests) && (profile as any).travel_interests.length > 0) {
+          setInterests((profile as any).travel_interests)
+        }
       } catch (err) {
         console.error("Onboarding guard check error:", err)
       } finally {
@@ -167,14 +175,36 @@ export default function Onboarding() {
         data: { user },
       } = await supabase.auth.getUser()
 
+      let effectiveRole: string = role
+
       if (user) {
+        const { data: existingProfile } = await supabase
+          .from("profiles")
+          .select("role, phone")
+          .eq("id", user.id)
+          .maybeSingle()
+
+        const hasExistingRole = Boolean(existingProfile?.role)
+        effectiveRole = existingProfile?.role || role
+
         const updates: Record<string, unknown> = {
-          role,
           travel_interests: interests,
           best_travel_days: pace,
           onboarding_completed: true,
           traveler_onboarding_completed: true,
         }
+
+        // Only set role for brand-new users without an assigned role;
+        // DB trigger forbids updating role once set.
+        if (!hasExistingRole) {
+          updates.role = role
+        }
+
+        const resolvedPhone = phone.trim() || existingProfile?.phone || ""
+        if (resolvedPhone) {
+          updates.phone = resolvedPhone
+        }
+
         if (fullName.trim()) {
           updates.full_name = fullName.trim()
         }
@@ -187,12 +217,12 @@ export default function Onboarding() {
         if (error) throw error
 
         localStorage.setItem("user_id", user.id)
-        localStorage.setItem("user_role", role)
+        localStorage.setItem("user_role", effectiveRole)
         if (fullName.trim()) localStorage.setItem("user_name", fullName.trim())
       }
 
       toast.success("Welcome to Ausaguide! Your profile is ready.")
-      navigate(role === "host" ? "/host/dashboard" : "/dashboard", { replace: true })
+      navigate(effectiveRole === "host" ? "/host/dashboard" : "/dashboard", { replace: true })
     } catch (err: any) {
       console.error("Onboarding save failed:", err)
       toast.error(err?.message || "Failed to save onboarding preferences.")
