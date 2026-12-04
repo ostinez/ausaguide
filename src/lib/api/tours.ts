@@ -400,6 +400,8 @@ export async function createTour(tourData: Partial<Tour>): Promise<Tour> {
     what_to_bring: tourData.what_to_bring || null,
     physical_price: tourData.physical_price,
     virtual_price: tourData.virtual_price,
+    ...((tourData as any).start_date ? { start_date: (tourData as any).start_date } : {}),
+    ...((tourData as any).end_date ? { end_date: (tourData as any).end_date } : {}),
   }
 
   try {
@@ -453,6 +455,8 @@ export async function updateTour(id: string, tourData: Partial<Tour>): Promise<T
     what_to_bring: tourData.what_to_bring,
     physical_price: tourData.physical_price,
     virtual_price: tourData.virtual_price,
+    ...((tourData as any).start_date ? { start_date: (tourData as any).start_date } : {}),
+    ...((tourData as any).end_date ? { end_date: (tourData as any).end_date } : {}),
   }
 
   // Strip undefined

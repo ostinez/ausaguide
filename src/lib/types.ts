@@ -75,6 +75,8 @@ export interface Tour {
  rating: number
  review_count: number
  availability?: any
+ start_date?: string | null
+ end_date?: string | null
  status?: "draft" | "published"
  tags?: string[]
  meeting_point?: string | null

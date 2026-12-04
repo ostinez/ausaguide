@@ -167,7 +167,13 @@ export default function MyTours() {
             const tourTitle = b.tour?.title || "Kenya Experience"
             const tourImg = b.tour?.images?.[0] || FALLBACK_IMAGE
             const hostName = (b as any).host?.full_name || "Local Host"
-            const dateStr = b.booking_date
+            const startDate = (b.tour as any)?.start_date as string | undefined
+            const endDate = (b.tour as any)?.end_date as string | undefined
+            const dateStr = startDate
+              ? endDate
+                ? `${format(new Date(startDate), "MMM d")} - ${format(new Date(endDate), "MMM d, yyyy")}`
+                : format(new Date(startDate), "MMM d, yyyy")
+              : b.booking_date
               ? format(new Date(b.booking_date), "MMM d, yyyy")
               : "Upcoming"
             const isVirtual = b.tour?.tour_type === "virtual"

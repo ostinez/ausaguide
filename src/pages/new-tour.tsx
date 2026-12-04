@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom"
 import { ArrowLeft, ImagePlus, Loader2, MapPin, Video, X } from "lucide-react"
 import { toast } from "sonner"
 import { createTour } from "@/lib/api/tours"
+import { supabase } from "@/lib/supabase"
 import { uploadImage } from "@/lib/storage"
 import type { TourType } from "@/lib/types"
 import { cn } from "@/lib/utils"
@@ -18,7 +19,8 @@ export default function NewTourPage() {
   const [title, setTitle] = useState("")
   const [price, setPrice] = useState("")
   const [duration, setDuration] = useState("2")
-  const [tourDate, setTourDate] = useState("")
+  const [startDate, setStartDate] = useState("")
+  const [endDate, setEndDate] = useState("")
   const [locationName, setLocationName] = useState("Nairobi, Kenya")
   const [description, setDescription] = useState("")
   const [submitting, setSubmitting] = useState(false)
@@ -47,14 +49,17 @@ export default function NewTourPage() {
     setTitle("")
     setPrice("")
     setDuration("2")
-    setTourDate("")
+    setStartDate("")
+    setEndDate("")
     setLocationName("Nairobi, Kenya")
     setDescription("")
   }
 
   const handlePublish = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!hostId) {
+    const { data: authData } = await supabase.auth.getUser()
+    const resolvedHostId = authData.user?.id || hostId
+    if (!resolvedHostId) {
       toast.error("Please log in as a host to publish a tour.")
       navigate("/auth")
       return
@@ -75,7 +80,7 @@ export default function NewTourPage() {
 
     try {
       await createTour({
-        host_id: hostId,
+        host_id: resolvedHostId,
         title: title.trim(),
         description:
           description.trim() ||
@@ -92,8 +97,10 @@ export default function NewTourPage() {
         images: coverImage ? [coverImage] : [],
         highlights: [],
         status: "published",
-        availability: tourDate
-          ? { date: tourDate, times: ["09:00", "14:00"] }
+        start_date: startDate || null,
+        end_date: endDate || null,
+        availability: startDate
+          ? { start_date: startDate, end_date: endDate || null, times: ["09:00", "14:00"] }
           : { days: ["Mon", "Wed", "Fri", "Sat"], times: ["09:00", "14:00"] },
         tags: [],
         meeting_point: null,
@@ -295,40 +302,58 @@ export default function NewTourPage() {
               </div>
             </div>
 
-            {/* Date & Location */}
+            {/* Start Date & End Date */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <label
-                  htmlFor="tour-date"
+                  htmlFor="tour-start-date"
                   className="block text-xs font-semibold text-slate-500 uppercase tracking-wide"
                 >
-                  Date
+                  Start Date
                 </label>
                 <input
-                  id="tour-date"
+                  id="tour-start-date"
                   type="date"
-                  value={tourDate}
-                  onChange={(e) => setTourDate(e.target.value)}
+                  value={startDate}
+                  onChange={(e) => setStartDate(e.target.value)}
                   className="w-full h-12 rounded-2xl border border-slate-200 bg-white px-4 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0D6F73]/30"
                 />
               </div>
 
               <div className="space-y-1.5">
                 <label
-                  htmlFor="tour-location"
+                  htmlFor="tour-end-date"
                   className="block text-xs font-semibold text-slate-500 uppercase tracking-wide"
                 >
-                  Location
+                  End Date
                 </label>
                 <input
-                  id="tour-location"
-                  type="text"
-                  value={locationName}
-                  onChange={(e) => setLocationName(e.target.value)}
-                  placeholder="Nairobi, Kenya"
+                  id="tour-end-date"
+                  type="date"
+                  value={endDate}
+                  min={startDate || undefined}
+                  onChange={(e) => setEndDate(e.target.value)}
                   className="w-full h-12 rounded-2xl border border-slate-200 bg-white px-4 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0D6F73]/30"
                 />
               </div>
+            </div>
+
+            {/* Location */}
+            <div className="space-y-1.5">
+              <label
+                htmlFor="tour-location"
+                className="block text-xs font-semibold text-slate-500 uppercase tracking-wide"
+              >
+                Location
+              </label>
+              <input
+                id="tour-location"
+                type="text"
+                value={locationName}
+                onChange={(e) => setLocationName(e.target.value)}
+                placeholder="Nairobi, Kenya"
+                className="w-full h-12 rounded-2xl border border-slate-200 bg-white px-4 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0D6F73]/30"
+              />
             </div>
 
             {/* Description */}
