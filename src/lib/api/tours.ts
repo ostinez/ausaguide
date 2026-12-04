@@ -374,9 +374,11 @@ export async function fetchToursByHostId(hostId: string): Promise<Tour[]> {
 }
 
 export async function createTour(tourData: Partial<Tour>): Promise<Tour> {
+  const { data: { user } } = await supabase.auth.getUser()
+  const resolvedHostId = user?.id || tourData.host_id
 
   const insertPayload = {
-    host_id: tourData.host_id,
+    host_id: resolvedHostId,
     title: tourData.title,
     description: tourData.description,
     short_description: tourData.short_description || tourData.description?.substring(0, 150) || "",

@@ -79,7 +79,7 @@ export default function NewTourPage() {
     const tourType: TourType = isVirtual ? "virtual" : "in_person"
 
     try {
-      await createTour({
+      const payload = {
         host_id: resolvedHostId,
         title: title.trim(),
         description:
@@ -92,11 +92,11 @@ export default function NewTourPage() {
         duration_hours: Number(duration) || 2,
         max_guests: 10,
         location_name: locationName.trim() || "Nairobi, Kenya",
-        category: "culture",
+        category: "culture" as const,
         tour_type: tourType,
         images: coverImage ? [coverImage] : [],
         highlights: [],
-        status: "published",
+        status: "published" as const,
         start_date: startDate || null,
         end_date: endDate || null,
         availability: startDate
@@ -108,13 +108,15 @@ export default function NewTourPage() {
         what_to_bring: null,
         latitude: -1.2921,
         longitude: 36.8219,
-      })
+      }
+      console.log("Submitting payload:", payload)
+      await createTour(payload)
 
       toast.success("Tour published successfully!", { id: toastId })
       navigate("/host/dashboard")
     } catch (err: any) {
       console.error("Failed to publish tour:", err)
-      toast.error(err?.message || "Failed to publish tour.", { id: toastId })
+      toast.error(err?.message || "Failed to publish tour. Please try again.", { id: toastId })
     } finally {
       setSubmitting(false)
     }
