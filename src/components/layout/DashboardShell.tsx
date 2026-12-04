@@ -1,7 +1,6 @@
 import type React from "react"
-import { useState } from "react"
 import { Link, Outlet, useLocation } from "react-router-dom"
-import { Menu, X, LogOut, User, UserPlus } from "lucide-react"
+import { LogOut, User, UserPlus } from "lucide-react"
 import NotificationBell from "@/components/ui/NotificationBell"
 import { MobileNav } from "@/components/layout/MobileNav"
 import { GlobalUrgentHostNotifier } from "@/components/common/GlobalUrgentHostNotifier"
@@ -49,7 +48,6 @@ export function DashboardShell({
   children,
 }: DashboardShellProps) {
   const location = useLocation()
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const isRail = variant === "rail"
 
   return (
@@ -169,53 +167,15 @@ export function DashboardShell({
 
         <div className="flex items-center gap-2">
           <NotificationBell />
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen((prev) => !prev)}
-            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-            className="flex min-h-[48px] min-w-[48px] items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+          <Link
+            to="/settings"
+            aria-label="Profile settings"
+            className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full bg-[#0D6F73]/10 text-[#0D6F73] hover:bg-[#0D6F73]/20 transition-colors"
           >
-            {mobileMenuOpen ? <X className="size-4" /> : <Menu className="size-4" />}
-          </button>
+            <User className="size-4" />
+          </Link>
         </div>
       </header>
-
-      {/* Mobile Slide-down Menu for Secondary Links */}
-      {mobileMenuOpen && (
-        <div className="md:hidden fixed inset-x-0 top-14 z-30 border-b border-slate-200 bg-white px-4 py-4 shadow-xl space-y-3">
-          {sidebarAction && <div onClick={() => setMobileMenuOpen(false)}>{sidebarAction}</div>}
-          <nav className="space-y-1">
-            {navItems.map((item) => {
-              const Icon = item.icon
-              const active = isNavItemActive(item, location.pathname, location.search)
-              return (
-                <Link
-                  key={item.to}
-                  to={item.to}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={cn(
-                    "flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-semibold transition-all",
-                    active
-                      ? "bg-[#0D6F73]/10 text-[#0D6F73]"
-                      : "text-slate-600 hover:bg-slate-100"
-                  )}
-                >
-                  <Icon className={cn("size-4 shrink-0", active ? "text-[#0D6F73]" : "text-slate-400")} />
-                  <span>{item.label}</span>
-                </Link>
-              )
-            })}
-            <Link
-              to="/logout"
-              onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-semibold text-rose-600 hover:bg-rose-50"
-            >
-              <LogOut className="size-4 shrink-0" />
-              <span>Log out</span>
-            </Link>
-          </nav>
-        </div>
-      )}
 
       {/* ── Main Content Area ─────────────────────────────────────────── */}
       <div className={cn("min-h-svh flex flex-col bg-[#FAF9F6]", isRail ? "lg:pl-[104px]" : "lg:pl-[280px]")}>

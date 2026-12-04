@@ -123,7 +123,7 @@ export default function NewTourPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] pb-28">
+    <div className="min-h-screen bg-[#FAF9F6] pb-32">
       <div className="max-w-2xl mx-auto px-4 pt-8 space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between gap-4">
@@ -380,8 +380,8 @@ export default function NewTourPage() {
       </div>
 
       {/* Sticky Bottom Actions Bar */}
-      <div className="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200/80 py-3 px-4">
-        <div className="max-w-2xl mx-auto flex items-center justify-between gap-3">
+      <div className="sticky bottom-24 lg:bottom-8 z-40 px-4 mt-6">
+        <div className="max-w-2xl mx-auto bg-white/95 backdrop-blur-md border border-slate-200/80 shadow-lg rounded-3xl py-3 px-4 flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={handleClear}

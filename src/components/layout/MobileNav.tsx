@@ -71,13 +71,13 @@ export function MobileNav() {
 
   // ===== ROLE-BASED NAVIGATION ITEMS =====
 
-  // 1. Host Navigation: Dashboard, Bookings, Messages, Tours, Earnings
+  // 1. Host Navigation: Dashboard, Tours, Bookings, Messages, Earnings
   const hostNavItems = [
     { icon: LayoutDashboard, label: "Dashboard", path: "/host/dashboard" },
-    { icon: CalendarCheck, label: "Bookings", path: "/host/dashboard?tab=bookings" },
+    { icon: Palmtree, label: "Tours", path: "/host/tours" },
+    { icon: CalendarCheck, label: "Bookings", path: "/host/bookings" },
     { icon: MessageSquare, label: "Messages", path: "/messages" },
-    { icon: Palmtree, label: "Tours", path: "/host/dashboard?tab=tours" },
-    { icon: Wallet, label: "Earnings", path: "/dashboard/earnings" },
+    { icon: Wallet, label: "Earnings", path: "/host/earnings" },
   ]
 
   // 2. Admin Navigation: Overview, Users, Tours, Bookings, Settings
