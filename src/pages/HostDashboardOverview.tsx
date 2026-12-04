@@ -67,7 +67,7 @@ export default function HostDashboardOverview() {
           .maybeSingle(),
         supabase
           .from("bookings")
-          .select("*, tour:tours(id, title, images, location_name, category, tour_type)")
+          .select("id, status, total_price, host_payout_amount, host_paid, host_payout_at, booking_date, created_at, guest_name, guest_count, tour:tours(id, title, images, location_name, category, tour_type)")
           .eq("host_id", hostId)
           .order("created_at", { ascending: false }),
       ])

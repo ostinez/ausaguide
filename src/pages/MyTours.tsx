@@ -133,7 +133,7 @@ export default function MyTours() {
               >
                 <div className="space-y-4">
                   <div className="relative h-44 rounded-2xl overflow-hidden">
-                    <img src={item.image_url} alt={item.title} className="w-full h-full object-cover" loading="lazy" />
+                    <img src={item.image_url} alt={item.title} className="w-full h-full object-cover" loading="lazy" decoding="async" />
                   </div>
                   <h3 className="text-base font-extrabold text-slate-900 leading-snug">{item.title}</h3>
                 </div>
@@ -179,7 +179,7 @@ export default function MyTours() {
               >
                 <div className="space-y-4">
                   <div className="relative h-44 rounded-2xl overflow-hidden">
-                    <img src={tourImg} alt={tourTitle} className="w-full h-full object-cover" loading="lazy" />
+                    <img src={tourImg} alt={tourTitle} className="w-full h-full object-cover" loading="lazy" decoding="async" />
                     <span
                       className={cn(
                         "absolute top-3 left-3 px-3 py-1 rounded-full text-[11px] font-bold shadow-sm capitalize",

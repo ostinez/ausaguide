@@ -136,6 +136,7 @@ function PrivatePostImage({
       className={className}
       onClick={onClick}
       loading="lazy"
+      decoding="async"
     />
   )
 }

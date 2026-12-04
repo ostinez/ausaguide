@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
-import { Loader2, Save } from "lucide-react"
+import { Link } from "react-router-dom"
+import { Loader2, LogOut, Save } from "lucide-react"
 import { toast } from "sonner"
 import { supabase } from "@/lib/supabase"
 import { SkeletonDashboard } from "@/components/ui/Skeleton"
@@ -184,7 +185,15 @@ export default function HostSettings() {
             />
           </div>
 
-          <div className="flex justify-end pt-2">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <Link
+              to="/logout"
+              className="min-h-[48px] px-5 rounded-full border border-red-200 text-red-600 hover:bg-red-50 text-sm font-bold inline-flex items-center gap-2 transition-colors"
+            >
+              <LogOut className="size-4" />
+              <span>Log out</span>
+            </Link>
+
             <button
               type="submit"
               disabled={saving}
