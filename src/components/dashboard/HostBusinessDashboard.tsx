@@ -142,14 +142,7 @@ export function HostBusinessDashboard({
       const totalBookingAmount = Number(booking.payment_amount || booking.total_price || 0)
       const hostCutAmount = Math.round(totalBookingAmount * 0.80)
 
-<<<<<<< Updated upstream
-      // 2. Trigger mpesa-b2c-payout edge function
-      const totalBookingAmount = Number(booking.payment_amount || booking.total_price || 0)
-      const hostCutAmount = Math.round(totalBookingAmount * 0.80)
-
-=======
       // 2. Trigger Safaricom Daraja B2C payout edge function
->>>>>>> Stashed changes
       const { data, error: fnErr } = await supabase.functions.invoke("mpesa-b2c-payout", {
         body: {
           booking_id: booking.id,
@@ -160,10 +153,6 @@ export function HostBusinessDashboard({
         },
       })
 
-<<<<<<< Updated upstream
-      if (fnErr) throw new Error(fnErr.message || "Payout failed")
-      if (data?.error || data?.errorMessage) throw new Error(data.error || data.errorMessage)
-=======
       if (fnErr) {
         let detail = fnErr.message || "Payout edge function failed"
         try {
@@ -179,7 +168,6 @@ export function HostBusinessDashboard({
         }
         throw new Error(detail)
       }
->>>>>>> Stashed changes
 
       if (data?.error || data?.errorMessage) {
         throw new Error(data.error || data.errorMessage)
