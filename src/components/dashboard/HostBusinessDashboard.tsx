@@ -137,33 +137,28 @@ export function HostBusinessDashboard({
       const targetPhone = (hostProf as any)?.mpesa_phone || hostProf?.phone || booking.guest_phone
       const targetName = hostProf?.full_name || "Ausaguide Host"
 
-      // 2. Trigger payout edge function or update status directly
-      const { data, error: fnErr } = await supabase.functions.invoke("inta-pay-host", {
+      // 2. Trigger mpesa-b2c-payout edge function
+      const totalBookingAmount = Number(booking.payment_amount || booking.total_price || 0)
+      const hostCutAmount = Math.round(totalBookingAmount * 0.80)
+
+      const { data, error: fnErr } = await supabase.functions.invoke("mpesa-b2c-payout", {
         body: {
           booking_id: booking.id,
-          bookingId: booking.id,
           host_id: booking.host_id,
-          hostId: booking.host_id,
-          amount: booking.payment_amount || booking.total_price,
-          account_number: targetPhone,
-          account_name: targetName,
+          amount: hostCutAmount,
+          host_name: targetName,
           phone: targetPhone,
         },
       })
 
-      if (fnErr || data?.error) {
-        // Fallback: update status directly in Supabase
-        await supabase
-          .from("bookings")
-          .update({ status: "completed", updated_at: new Date().toISOString() })
-          .eq("id", booking.id)
-      }
+      if (fnErr) throw new Error(fnErr.message || "Payout failed")
+      if (data?.error || data?.errorMessage) throw new Error(data.error || data.errorMessage)
 
       toast.success("Tour marked complete! Payout dispatched.")
       onRefresh()
     } catch (err: any) {
-      console.error("Completion error:", err)
-      toast.error(err.message || "Failed to complete tour.")
+      console.error("Payout Error:", err)
+      toast.error(err?.message || "Failed to complete tour.")
     } finally {
       setCompletingId(null)
     }
@@ -387,7 +382,12 @@ export function HostBusinessDashboard({
                               size="sm"
                               variant="outline"
                               onClick={() => handleConfirmCompletion(b)}
-                              disabled={completingId === b.id}
+                              disabled={completingId === b.id || new Date() < new Date(b.booking_date)}
+                              title={
+                                new Date() < new Date(b.booking_date)
+                                  ? "You can only complete a tour after the scheduled start time."
+                                  : undefined
+                              }
                               className="h-8 text-xs rounded-full border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/10 font-semibold gap-1"
                             >
                               {completingId === b.id ? (
@@ -477,7 +477,12 @@ export function HostBusinessDashboard({
                     <Button
                       size="sm"
                       onClick={() => handleConfirmCompletion(b)}
-                      disabled={completingId === b.id}
+                      disabled={completingId === b.id || new Date() < new Date(b.booking_date)}
+                      title={
+                        new Date() < new Date(b.booking_date)
+                          ? "You can only complete a tour after the scheduled start time."
+                          : undefined
+                      }
                       className="w-full h-7 text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg gap-1"
                     >
                       {completingId === b.id ? (

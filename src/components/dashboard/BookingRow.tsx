@@ -178,6 +178,7 @@ export function BookingRow({
       toast.success("Tour marked complete and M-Pesa payout initiated!")
       onRefresh?.()
     } catch (err: any) {
+      console.error("Payout Error:", err)
       toast.error(err?.message || "Failed to initiate host payout")
     } finally {
       setPayingOut(false)
@@ -354,8 +355,12 @@ export function BookingRow({
                   : "border-border/60 text-muted-foreground opacity-60 cursor-not-allowed"
               )}
               onClick={handleConfirmCompletion}
-              disabled={payingOut || payoutDone || !canConfirmCompletion}
-              title={!canConfirmCompletion && !payoutDone ? "Available after tour ends" : undefined}
+              disabled={payingOut || payoutDone || !canConfirmCompletion || new Date() < new Date(booking.booking_date)}
+              title={
+                (!canConfirmCompletion || new Date() < new Date(booking.booking_date)) && !payoutDone
+                  ? "You can only complete a tour after the scheduled start time."
+                  : undefined
+              }
             >
               {payingOut ? (
                 <><Spinner className="size-3 animate-spin" /> Paying out…</>
