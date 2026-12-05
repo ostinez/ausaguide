@@ -151,23 +151,28 @@ export function BookingRow({
     setPayingOut(true)
     try {
       // Retrieve host payout account information from profiles
-      const { data: hostProf } = await supabase
+      const { data: hostProfile, error: profileError } = await supabase
         .from("profiles")
         .select("id, full_name, mpesa_phone, phone")
         .eq("id", booking.host_id)
-        .maybeSingle()
+        .single()
 
-      const hostPhone = (hostProf as any)?.mpesa_phone || hostProf?.phone
+      if (profileError) {
+        console.error("[BookingRow] Failed to fetch host profile:", profileError)
+      }
+
+      const hostPhone = (hostProfile as any)?.mpesa_phone || hostProfile?.phone
       if (!hostPhone) {
         toast.error("Please add your M-Pesa phone number in Settings before confirming payout.")
         return
       }
       const formattedPhone = String(hostPhone).replace(/[\s-]/g, "").replace(/^\+?254|^0/, "254")
-      const targetName = hostProf?.full_name || "Ausaguide Host"
+      const targetName = hostProfile?.full_name || "Ausaguide Host"
 
       const totalBookingAmount = Number(booking.payment_amount || booking.total_price || 0)
       const hostCutAmount = Math.round(totalBookingAmount * 0.80)
 
+      console.log("Sending to Edge Function. Host Phone:", formattedPhone)
       const { data, error: fnErr } = await supabase.functions.invoke("mpesa-b2c-payout", {
         body: {
           booking_id: booking.id,
