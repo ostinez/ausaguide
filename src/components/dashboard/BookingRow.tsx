@@ -150,17 +150,19 @@ export function BookingRow({
     if (payoutDone) return
     setPayingOut(true)
     try {
-      // Retrieve host payout account information
+      // Retrieve host payout account information from profiles
       const { data: hostProf } = await supabase
         .from("profiles")
-        .select("id, full_name, phone, mpesa_phone")
+        .select("id, full_name, mpesa_phone, phone")
         .eq("id", booking.host_id)
         .maybeSingle()
 
-      const targetPhone = (hostProf as any)?.mpesa_phone || hostProf?.phone
-      if (!targetPhone) {
-        throw new Error("Please add your M-Pesa phone number in Settings before confirming payout.")
+      const hostPhone = (hostProf as any)?.mpesa_phone || hostProf?.phone
+      if (!hostPhone) {
+        toast.error("Please add your M-Pesa phone number in Settings before confirming payout.")
+        return
       }
+      const formattedPhone = String(hostPhone).replace(/[\s-]/g, "").replace(/^\+?254|^0/, "254")
       const targetName = hostProf?.full_name || "Ausaguide Host"
 
       const totalBookingAmount = Number(booking.payment_amount || booking.total_price || 0)
@@ -172,7 +174,7 @@ export function BookingRow({
           host_id: booking.host_id,
           amount: hostCutAmount,
           host_name: targetName,
-          phone: targetPhone,
+          phone: formattedPhone,
         },
       })
       if (fnErr) {
