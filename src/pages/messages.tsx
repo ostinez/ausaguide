@@ -48,15 +48,22 @@ export default function MessagesPage() {
     try {
       const { data: bookings } = await supabase
         .from("bookings")
-        .select("id, host_id, guest_id, status, booking_date, booking_time, tour:tours(title, duration_hours), host:profiles!bookings_host_id_fkey(full_name)")
+        .select("id, host_id, guest_id, guest_name, status, booking_date, booking_time, tour:tours(title, duration_hours), host:profiles!bookings_host_id_fkey(full_name)")
         .or(`guest_id.eq.${userId},host_id.eq.${userId}`)
+        .not("status", "in", '("cancelled","declined")')
         .order("created_at", { ascending: false })
+
+      const sortedBookings = [...(bookings ?? [])].sort((a: any, b: any) => {
+        const rank = (s: string) => (s === "confirmed" ? 0 : s === "pending" ? 1 : 2)
+        return rank(a.status) - rank(b.status)
+      })
 
       const seen = new Set<string>()
       const list: ConfirmedHostChat[] = []
 
-      for (const b of bookings ?? []) {
-        const partnerId = (b as any).guest_id === userId ? (b as any).host_id : (b as any).guest_id
+      for (const b of sortedBookings) {
+        const isCurrentUserGuest = (b as any).guest_id === userId
+        const partnerId = isCurrentUserGuest ? (b as any).host_id : (b as any).guest_id
         if (!partnerId || seen.has(partnerId)) continue
         seen.add(partnerId)
 
@@ -64,8 +71,9 @@ export default function MessagesPage() {
         const bookingTime = (b as any).booking_time as string | undefined
         const durationHours = Number((b as any).tour?.duration_hours) || 1
         let pastEnd = false
-        if (bookingDate) {
-          const startMs = new Date(`${bookingDate}T${bookingTime || "09:00"}`).getTime()
+        if (bookingDate && (b as any).status === "confirmed") {
+          const timePart = bookingTime ? bookingTime.slice(0, 5) : "23:59"
+          const startMs = new Date(`${bookingDate}T${timePart}`).getTime()
           if (!Number.isNaN(startMs)) {
             pastEnd = Date.now() > startMs + durationHours * 60 * 60 * 1000
           }
@@ -81,7 +89,9 @@ export default function MessagesPage() {
 
         list.push({
           hostId: partnerId,
-          hostName: (b as any).host?.full_name || "Verified Host",
+          hostName: isCurrentUserGuest
+            ? (b as any).host?.full_name || "Verified Host"
+            : (b as any).guest_name || "Verified Guest",
           tourTitle: (b as any).tour?.title || "AusaGuide Tour",
           bookingId: b.id,
           conversationId: null,

@@ -450,6 +450,13 @@ export async function updateTour(id: string, tourData: Partial<Tour>): Promise<T
     tour_type: tourData.tour_type,
     images: tourData.images,
     highlights: tourData.highlights,
+    status: tourData.status,
+    is_published:
+      tourData.is_published !== undefined
+        ? tourData.is_published
+        : tourData.status !== undefined
+        ? tourData.status === "published"
+        : undefined,
     availability: tourData.availability,
     tags: tourData.tags,
     meeting_point: tourData.meeting_point,
@@ -457,8 +464,8 @@ export async function updateTour(id: string, tourData: Partial<Tour>): Promise<T
     what_to_bring: tourData.what_to_bring,
     physical_price: tourData.physical_price,
     virtual_price: tourData.virtual_price,
-    ...((tourData as any).start_date ? { start_date: (tourData as any).start_date } : {}),
-    ...((tourData as any).end_date ? { end_date: (tourData as any).end_date } : {}),
+    start_date: (tourData as any).start_date,
+    end_date: (tourData as any).end_date,
   }
 
   // Strip undefined

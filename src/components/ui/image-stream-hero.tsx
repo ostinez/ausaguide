@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback, useEffect } from "react"
 import { Link } from "react-router-dom"
+import { useUser } from "@/hooks/useUser"
 import {
   ArrowRight,
   ShieldCheck,
@@ -254,10 +255,20 @@ export const SCENARIO_PAIRS: ScenarioPair[] = [
 ]
 
 export function ImageStreamHero() {
+  const { user, role } = useUser()
   const [activeScenarioIndex, setActiveScenarioIndex] = useState<number>(0)
   const [sliderPosition, setSliderPosition] = useState<number>(50)
   const [isDragging, setIsDragging] = useState<boolean>(false)
   const [showDetails, setShowDetails] = useState<boolean>(false)
+
+  const isAuthenticated = Boolean(user?.id || localStorage.getItem("user_id"))
+  const resolvedRole = role || localStorage.getItem("user_role")
+  const dashboardRoute =
+    resolvedRole === "host"
+      ? "/host/dashboard"
+      : resolvedRole === "admin"
+      ? "/admin2"
+      : "/dashboard"
 
   const sliderRef = useRef<HTMLDivElement>(null)
   const currentScenario = SCENARIO_PAIRS[activeScenarioIndex]
@@ -518,15 +529,9 @@ export function ImageStreamHero() {
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1 max-w-md mx-auto">
-            {localStorage.getItem("user_id") ? (
+            {isAuthenticated ? (
               <Link
-                to={
-                  localStorage.getItem("user_role") === "host"
-                    ? "/host/dashboard"
-                    : localStorage.getItem("user_role") === "admin"
-                    ? "/admin2"
-                    : "/dashboard"
-                }
+                to={dashboardRoute}
                 className="w-full sm:w-auto px-7 bg-[#0D6F73] hover:bg-[#095457] text-white font-bold rounded-full text-sm flex items-center justify-center gap-2 cursor-pointer min-h-[48px] transition-colors"
               >
                 <LayoutDashboard className="size-4" />

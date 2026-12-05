@@ -157,7 +157,10 @@ export function BookingRow({
         .eq("id", booking.host_id)
         .maybeSingle()
 
-      const targetPhone = (hostProf as any)?.mpesa_phone || hostProf?.phone || booking.guest_phone
+      const targetPhone = (hostProf as any)?.mpesa_phone || hostProf?.phone
+      if (!targetPhone) {
+        throw new Error("Please add your M-Pesa phone number in Settings before confirming payout.")
+      }
       const targetName = hostProf?.full_name || "Ausaguide Host"
 
       const totalBookingAmount = Number(booking.payment_amount || booking.total_price || 0)
@@ -172,7 +175,21 @@ export function BookingRow({
           phone: targetPhone,
         },
       })
-      if (fnErr) throw new Error(fnErr.message || "Payout failed")
+      if (fnErr) {
+        let detail = fnErr.message || "Payout failed"
+        try {
+          const ctx = (fnErr as any)?.context
+          if (ctx && typeof ctx.json === "function") {
+            const parsed = await ctx.json()
+            if (parsed?.error || parsed?.errorMessage) {
+              detail = parsed.error || parsed.errorMessage
+            }
+          }
+        } catch {
+          // ignore body parse failure
+        }
+        throw new Error(detail)
+      }
       if (data?.error || data?.errorMessage) throw new Error(data.error || data.errorMessage)
       setPayoutDone(true)
       toast.success("Tour marked complete and M-Pesa payout initiated!")
@@ -187,15 +204,21 @@ export function BookingRow({
 
   useEffect(() => {
     const startStr = booking.booking_time
-      ? `${booking.booking_date}T${booking.booking_time}`
-      : `${booking.booking_date}T09:00:00`
+      ? `${booking.booking_date}T${booking.booking_time.slice(0, 5)}:00`
+      : `${booking.booking_date}T23:59:59`
     const startTime = new Date(startStr).getTime()
     const durationHours = Number((booking.tour as any)?.duration_hours || 1)
-    const scheduledEndTime = startTime + durationHours * 60 * 60 * 1000
+    const scheduledEndTime = booking.booking_time
+      ? startTime + durationHours * 60 * 60 * 1000
+      : startTime
 
     function updateTimer() {
       const now = Date.now()
-      setCanConfirmCompletion(booking.status === "completed" || now >= scheduledEndTime)
+      const hasEnded = !Number.isNaN(scheduledEndTime) && now >= scheduledEndTime
+      setCanConfirmCompletion(
+        (booking.status === "completed" && !payoutDone) ||
+          (booking.status === "confirmed" && hasEnded)
+      )
       const diff = startTime - now
 
       if (diff <= 0) {
@@ -221,7 +244,7 @@ export function BookingRow({
     updateTimer()
     const timer = setInterval(updateTimer, 1000)
     return () => clearInterval(timer)
-  }, [booking.booking_date, booking.booking_time, booking.status, booking.tour])
+  }, [booking.booking_date, booking.booking_time, booking.status, booking.tour, payoutDone])
 
   async function handleJoinCall(e: React.MouseEvent) {
     e.stopPropagation()

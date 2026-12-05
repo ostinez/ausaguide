@@ -132,11 +132,16 @@ export default function Onboarding() {
 
         if (!active) return
 
-        if (profile?.onboarding_completed === true) {
-          const targetRole = profile.role || localStorage.getItem("user_role")
-          navigate(targetRole === "host" ? "/host/dashboard" : "/dashboard", {
-            replace: true,
-          })
+        if (profile?.onboarding_completed === true || Boolean(profile?.role)) {
+          const targetRole = profile?.role || localStorage.getItem("user_role")
+          navigate(
+            targetRole === "admin"
+              ? "/admin2"
+              : targetRole === "host"
+              ? "/host/dashboard"
+              : "/dashboard",
+            { replace: true }
+          )
           return
         }
 

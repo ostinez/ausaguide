@@ -24,7 +24,7 @@ export interface BookingRequest {
 }
 
 /**
- * Create a booking with 'awaiting_confirmation' status
+ * Create a booking with 'pending' status
  * Called after checkout / payment initiation
  */
 export async function createBookingWithRequest(data: BookingRequest) {
@@ -37,7 +37,7 @@ export async function createBookingWithRequest(data: BookingRequest) {
       host_id: data.hostId,
       total_price: data.amount,
       currency: data.currency || "KES",
-      status: "awaiting_confirmation",
+      status: "pending",
       booking_date: data.date,
       booking_time: data.time || null,
       guest_count: data.participants || 1,
@@ -74,7 +74,7 @@ export async function createBookingWithRequest(data: BookingRequest) {
       guests: data.participants || 1,
       amount: data.amount,
       currency: data.currency || "KES",
-      status: "awaiting_confirmation",
+      status: "pending",
       message: `🆕 New booking request from ${data.travelerName} for ${data.tourTitle}`,
     }
   )

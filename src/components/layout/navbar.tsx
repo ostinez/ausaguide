@@ -136,11 +136,11 @@ export function Navbar() {
     ]
   } else if (userRole === "host") {
     navLinks = [
-      { href: "/dashboard", label: "Dashboard" },
-      { href: "/dashboard?tab=tours", label: "Tours" },
-      { href: "/dashboard?tab=bookings", label: "Bookings" },
+      { href: "/host/dashboard", label: "Dashboard" },
+      { href: "/host/tours", label: "Tours" },
+      { href: "/host/bookings", label: "Bookings" },
       { href: "/host/earnings", label: "Earnings" },
-      { href: "/dashboard?tab=reviews", label: "Reviews" },
+      { href: "/host/journal", label: "Journal" },
     ]
   } else {
     // Traveler
@@ -244,7 +244,10 @@ export function Navbar() {
                     </DropdownMenuLabel>
                     <DropdownMenuSeparator className="bg-white/10" />
                     <DropdownMenuItem asChild className="text-white/70 hover:text-white hover:bg-white/10 cursor-pointer rounded-lg mx-1">
-                      <Link to="/dashboard" className="flex items-center gap-2.5 px-2 py-2">
+                      <Link
+                        to={userRole === "host" ? "/host/dashboard" : userRole === "admin" ? "/admin2" : "/dashboard"}
+                        className="flex items-center gap-2.5 px-2 py-2"
+                      >
                         <LayoutDashboard className="size-4 text-[#0D6F73]" />
                         Dashboard
                       </Link>

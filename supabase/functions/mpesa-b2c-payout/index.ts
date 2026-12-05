@@ -146,6 +146,22 @@ serve(async (req) => {
       )
     }
 
+    if (bookingRecord.host_paid === true) {
+      return new Response(
+        JSON.stringify({ success: true, already_paid: true, message: "Host payout already completed for this booking." }),
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      )
+    }
+
+    if (bookingRecord.status !== "confirmed" && bookingRecord.status !== "completed") {
+      const err = `Booking status "${bookingRecord.status}" is not eligible for payout. Must be confirmed or completed.`
+      console.error("[M-Pesa B2C] Invalid status:", err)
+      return new Response(
+        JSON.stringify({ error: err }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      )
+    }
+
     console.log(`[M-Pesa B2C] Booking fetched:`, JSON.stringify({
       id: bookingRecord.id,
       host_id: bookingRecord.host_id,
@@ -194,7 +210,8 @@ serve(async (req) => {
       )
     }
 
-    const formattedPhone = normalizePhoneNumber(String(rawPhone))
+    const resolvedPhone = String(rawPhone).replace(/[\s-]/g, "")
+    const formattedPhone = resolvedPhone.replace(/^\+?254|^0/, "254")
     // Default to 80% of booking total if amount was not explicitly provided
     const rawAmount = amount !== undefined && amount !== null
       ? Number(amount)
@@ -274,6 +291,8 @@ serve(async (req) => {
         : "https://api.safaricom.co.ke"
 
     // 3. Fetch OAuth Token & Send B2C Payment Request
+    const authString = btoa(`${consumerKey}:${consumerSecret}`)
+    const authUrl = `${baseUrl}/oauth/v1/generate?grant_type=client_credentials`
     const b2cUrl = `${baseUrl}/mpesa/b2c/v1/paymentrequest`
     const callbackUrl =
       Deno.env.get("MPESA_B2C_CALLBACK_URL") ||
@@ -282,6 +301,7 @@ serve(async (req) => {
     let accessToken = ""
     let b2cResponse: Response
     let b2cData: any = {}
+    let responseData: any = {}
 
     try {
       console.log(`[M-Pesa B2C] Step 3 - Generating Safaricom OAuth token (env=${mpesaEnv}, url=${authUrl})`)
@@ -360,7 +380,7 @@ serve(async (req) => {
         })
       )
 
-      b2cResponse = await fetch(b2cUrl, {
+      const response = await fetch(b2cUrl, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${accessToken}`,
@@ -369,13 +389,10 @@ serve(async (req) => {
         body: JSON.stringify(b2cPayload),
       })
 
-      const b2cRawText = await b2cResponse.text()
-      try {
-        b2cData = JSON.parse(b2cRawText || "{}")
-      } catch {
-        b2cData = { raw: b2cRawText }
-      }
-      console.log(`[M-Pesa B2C] Step 5 - Response from Safaricom (HTTP ${b2cResponse.status}):`, JSON.stringify(b2cData))
+      responseData = await response.json()
+      b2cResponse = response
+      b2cData = responseData ?? {}
+      console.log(`[M-Pesa B2C] Step 5 - Response from Safaricom (HTTP ${b2cResponse.status}):`, JSON.stringify(responseData, null, 2))
     } catch (safaricomErr: any) {
       console.error("[M-Pesa B2C] Safaricom API call threw an exception:", safaricomErr?.message || safaricomErr)
       await logErrorToDb({
@@ -485,6 +502,10 @@ serve(async (req) => {
           { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
         )
       }
+    }
+
+    if (!isAccepted) {
+      console.log("Safaricom Error Details:", JSON.stringify(responseData, null, 2));
     }
 
     return new Response(JSON.stringify({ ...b2cData, success: isAccepted, payout_amount: numericAmount }), {

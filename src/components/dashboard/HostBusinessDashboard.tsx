@@ -134,13 +134,22 @@ export function HostBusinessDashboard({
         .eq("id", booking.host_id)
         .maybeSingle()
 
-      const targetPhone = (hostProf as any)?.mpesa_phone || hostProf?.phone || booking.guest_phone
+      const targetPhone = (hostProf as any)?.mpesa_phone || hostProf?.phone
+      if (!targetPhone) {
+        throw new Error("Please add your M-Pesa phone number in Settings before confirming payout.")
+      }
       const targetName = hostProf?.full_name || "Ausaguide Host"
+      const totalBookingAmount = Number(booking.payment_amount || booking.total_price || 0)
+      const hostCutAmount = Math.round(totalBookingAmount * 0.80)
 
+<<<<<<< Updated upstream
       // 2. Trigger mpesa-b2c-payout edge function
       const totalBookingAmount = Number(booking.payment_amount || booking.total_price || 0)
       const hostCutAmount = Math.round(totalBookingAmount * 0.80)
 
+=======
+      // 2. Trigger Safaricom Daraja B2C payout edge function
+>>>>>>> Stashed changes
       const { data, error: fnErr } = await supabase.functions.invoke("mpesa-b2c-payout", {
         body: {
           booking_id: booking.id,
@@ -151,10 +160,32 @@ export function HostBusinessDashboard({
         },
       })
 
+<<<<<<< Updated upstream
       if (fnErr) throw new Error(fnErr.message || "Payout failed")
       if (data?.error || data?.errorMessage) throw new Error(data.error || data.errorMessage)
+=======
+      if (fnErr) {
+        let detail = fnErr.message || "Payout edge function failed"
+        try {
+          const ctx = (fnErr as any)?.context
+          if (ctx && typeof ctx.json === "function") {
+            const parsed = await ctx.json()
+            if (parsed?.error || parsed?.errorMessage) {
+              detail = parsed.error || parsed.errorMessage
+            }
+          }
+        } catch {
+          // ignore body parse failure
+        }
+        throw new Error(detail)
+      }
+>>>>>>> Stashed changes
 
-      toast.success("Tour marked complete! Payout dispatched.")
+      if (data?.error || data?.errorMessage) {
+        throw new Error(data.error || data.errorMessage)
+      }
+
+      toast.success("Tour marked complete and M-Pesa B2C payout initiated!")
       onRefresh()
     } catch (err: any) {
       console.error("Payout Error:", err)
@@ -376,8 +407,8 @@ export function HostBusinessDashboard({
                             </Button>
                           )}
 
-                          {/* Confirm Completion Button */}
-                          {b.status === "confirmed" && (
+                          {/* Confirm Completion Button (only after tour date has passed) */}
+                          {b.status === "confirmed" && isPast && (
                             <Button
                               size="sm"
                               variant="outline"

@@ -41,7 +41,7 @@ import { trackView } from "@/lib/api/content"
 import { SkeletonTourDetail } from "@/components/ui/Skeleton"
 import type { Tour, Booking, HostAvailability, HostSettings } from "@/lib/types"
 import { formatTourPrice, getHostInitials, getTourImage } from "@/lib/tour-utils"
-import { addDays } from "date-fns"
+import { addDays, format } from "date-fns"
 import { useSEO } from "@/hooks/useSEO"
 import { JsonLd } from "@/components/seo/JsonLd"
 import { DuplicateBookingModal } from "@/components/booking/DuplicateBookingModal"
@@ -247,7 +247,7 @@ export default function TourDetailPage() {
     setCheckingDuplicate(false)
   }
 
-  const dateStr = selectedDate.toISOString().slice(0, 10)
+  const dateStr = format(selectedDate, "yyyy-MM-dd")
   navigate(`/checkout/${tour.id}?date=${dateStr}&time=${selectedTime}&guests=${guests}&type=${bookingType}`)
  }
 
@@ -282,7 +282,7 @@ export default function TourDetailPage() {
  ]
  }
 
- const dateStr = date.toISOString().slice(0, 10)
+ const dateStr = format(date, "yyyy-MM-dd")
  
  const fifteenMinutesAgo = Date.now() - 15 * 60 * 1000
 
@@ -320,7 +320,7 @@ export default function TourDetailPage() {
  function getTimeSlots(): { time: string; isAvailable: boolean; guestsBooked: number; maxLimit: number; endTime: string }[] {
  if (!selectedDate || !tour) return []
  const day = selectedDate.getDay()
- const dateStr = selectedDate.toISOString().slice(0, 10)
+ const dateStr = format(selectedDate, "yyyy-MM-dd")
  const fifteenMinutesAgo = Date.now() - 15 * 60 * 1000
  
  // Find slots from hostAvailability

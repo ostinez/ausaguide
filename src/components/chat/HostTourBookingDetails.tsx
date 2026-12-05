@@ -271,7 +271,10 @@ export default function HostTourBookingDetails({
               className="h-8 text-xs rounded-lg flex-1 min-w-[120px]"
             />
           )}
-          {isHost && booking.status?.toLowerCase() !== "completed" && booking.status?.toLowerCase() !== "cancelled" && onConfirmCompletion && (
+          {isHost &&
+            booking.status?.toLowerCase() === "confirmed" &&
+            cd.isPast &&
+            onConfirmCompletion && (
             <Button type="button" variant="default" size="sm" onClick={onConfirmCompletion}
               className="flex-1 min-w-[140px] h-8 rounded-lg text-xs font-bold gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs">
               <CheckCircle className="size-3.5" /> Mark Tour as Complete

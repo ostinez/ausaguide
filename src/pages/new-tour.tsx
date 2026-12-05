@@ -205,7 +205,7 @@ export default function NewTourPage() {
           )}
 
           {/* Main Form Card */}
-          <div className="bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 space-y-5">
+          <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-5">
             {/* Virtual vs Physical Toggle Switch */}
             <div className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-[#FAF9F6] border border-slate-200/80">
               <div className="flex items-center gap-3">
@@ -381,7 +381,7 @@ export default function NewTourPage() {
 
       {/* Sticky Bottom Actions Bar */}
       <div className="sticky bottom-24 lg:bottom-8 z-40 px-4 mt-6">
-        <div className="max-w-2xl mx-auto bg-white/95 backdrop-blur-md border border-slate-200/80 shadow-lg rounded-3xl py-3 px-4 flex items-center justify-between gap-3">
+        <div className="max-w-2xl mx-auto bg-white/95 backdrop-blur-md border border-slate-200 shadow-lg rounded-3xl py-3 px-4 flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={handleClear}

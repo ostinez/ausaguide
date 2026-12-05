@@ -16,7 +16,7 @@ export default function AccountVerifiedPage() {
 
   const handleGoToDashboard = () => {
     setNavigating(true)
-    navigate("/host-dashboard", { replace: true })
+    navigate("/host/dashboard", { replace: true })
   }
 
   return (

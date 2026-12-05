@@ -15,7 +15,7 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
  const [authenticated, setAuthenticated] = useState(false)
  const [userRole, setUserRole] = useState<string | null>(null)
  const [isPendingHost, setIsPendingHost] = useState(false)
- const [needsOnboarding, setNeedsOnboarding] = useState(false)
+ const [userNeedsOnboarding, setUserNeedsOnboarding] = useState(false)
  const [hasAgreedToTerms, setHasAgreedToTerms] = useState(true)
  const [currentUserId, setCurrentUserId] = useState<string>("")
 
@@ -134,15 +134,25 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
  const termsInProfile = Boolean((profile as any)?.terms_agreed || (profile as any)?.terms_accepted)
  const agreedToTerms = termsInStorage || termsInMeta || termsInProfile
 
- const userNeedsOnboarding = Boolean(
-  !isAdmin && profile?.onboarding_completed !== true
+ const hasExistingRole = Boolean(
+  isAdmin ||
+  profile?.role === "host" ||
+  profile?.role === "traveler" ||
+  profile?.role === "admin" ||
+  hasHostRecord ||
+  isLocalHost ||
+  isVerifiedHost
+ )
+
+ const computedNeedsOnboarding = Boolean(
+  !hasExistingRole && profile?.onboarding_completed !== true
  )
 
  if (active) {
  setAuthenticated(true)
  setUserRole(role)
  setIsPendingHost(isPending)
- setNeedsOnboarding(userNeedsOnboarding)
+ setUserNeedsOnboarding(computedNeedsOnboarding)
  setHasAgreedToTerms(agreedToTerms)
  setLoading(false)
  }
@@ -173,7 +183,7 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
  return <Navigate to="/auth" replace />
  }
 
- if (needsOnboarding && location.pathname !== "/onboarding") {
+ if (userNeedsOnboarding && location.pathname !== "/onboarding") {
  return <Navigate to="/onboarding" replace />
  }
 
@@ -208,7 +218,7 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
  if (role === "admin") {
  return <Navigate to="/admin2" replace />
  } else if (role === "host") {
- return <Navigate to="/host-dashboard" replace />
+ return <Navigate to="/host/dashboard" replace />
  } else if (role === "traveler") {
  return <Navigate to="/dashboard" replace />
  } else {
