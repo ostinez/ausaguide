@@ -9,6 +9,7 @@ import { RoleAwareLayout, useIsHostRole } from "@/components/layout/RoleAwareLay
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute"
 import { trackEvent } from "@/lib/posthog"
 import { CookieBanner } from "@/components/layout/CookieBanner"
+import { ThemeProvider } from "@/contexts/ThemeContext"
 
 // Eager load Home for maximum initial LCP speed
 import Home from "@/pages/Home"
@@ -120,7 +121,7 @@ export default function App() {
   }, [location])
 
   return (
-    <>
+    <ThemeProvider>
       <ScrollToTop />
       <Suspense fallback={<PageLoader />}>
         <Routes>
@@ -228,6 +229,6 @@ export default function App() {
       <CookieBanner />
       <Analytics />
       <SpeedInsights />
-    </>
+    </ThemeProvider>
   )
 }

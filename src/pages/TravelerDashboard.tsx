@@ -131,7 +131,7 @@ export default function TravelerDashboard() {
   if (error) {
     return (
       <div className="flex flex-col items-center justify-center py-24 gap-4">
-        <p className="text-lg font-bold text-slate-900">{error}</p>
+        <p className="text-lg font-bold text-slate-900 dark:text-white">{error}</p>
         <Button
           onClick={() => navigate("/auth")}
           className="min-h-[48px] px-6 rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white font-bold"
@@ -145,7 +145,7 @@ export default function TravelerDashboard() {
   return (
     <div className="space-y-6 pb-16">
       {/* ── Top Header: Profile Card ── */}
-      <div className="bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-center gap-4 min-w-0">
           {avatarUrl ? (
             <img
@@ -159,10 +159,10 @@ export default function TravelerDashboard() {
             </div>
           )}
           <div className="min-w-0">
-            <h1 className="text-2xl font-black tracking-tight text-slate-900 truncate">
+            <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white truncate">
               {fullName}
             </h1>
-            <p className="text-sm text-slate-500 truncate mt-0.5">
+            <p className="text-sm text-slate-500 dark:text-slate-400 truncate mt-0.5">
               {email || "traveler@ausaguide.com"}
             </p>
           </div>
@@ -202,14 +202,14 @@ export default function TravelerDashboard() {
       {/* ── Middle Row (2 Columns) ── */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left (Col-span-2): Travel Activity AreaChart */}
-        <div className="lg:col-span-2 bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 flex flex-col justify-between gap-6">
+        <div className="lg:col-span-2 bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between gap-6">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
                 <TrendingUp className="size-5 text-[#0D6F73]" />
                 Travel Activity
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 Hours explored across Kenya (Jul – Dec)
               </p>
             </div>
@@ -263,10 +263,10 @@ export default function TravelerDashboard() {
         </div>
 
         {/* Right: Tour Interests Donut Chart */}
-        <div className="lg:col-span-1 bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 flex flex-col justify-between gap-4">
+        <div className="lg:col-span-1 bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between gap-4">
           <div>
-            <h2 className="text-lg font-bold text-slate-900">Tour Interests</h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white">Tour Interests</h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               Safari, Beach &amp; Culture breakdown
             </p>
           </div>
@@ -303,7 +303,7 @@ export default function TravelerDashboard() {
                   />
                   {item.name}
                 </span>
-                <span className="font-bold text-slate-900">{item.value}%</span>
+                <span className="font-bold text-slate-900 dark:text-white">{item.value}%</span>
               </div>
             ))}
           </div>

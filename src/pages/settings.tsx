@@ -492,14 +492,14 @@ export default function SettingsPage() {
 
  if (loading) {
  return (
- <div className="flex min-h-[60vh] items-center justify-center bg-[#FAF9F6]">
+ <div className="flex min-h-[60vh] items-center justify-center bg-[#FAF9F6] dark:bg-slate-950">
  <PlusSpinner size={52} />
  </div>
  )
  }
 
  return (
- <div className="min-h-full bg-[#FAF9F6] text-slate-900 pb-16">
+ <div className="min-h-full bg-[#FAF9F6] dark:bg-slate-950 text-slate-900 dark:text-white pb-16">
  <div className="mx-auto max-w-4xl">
  {/* Header */}
  <div className="mb-8 flex items-center gap-4">
@@ -510,8 +510,8 @@ export default function SettingsPage() {
  <Settings className="size-6 text-[#0D6F73]" />
  </div>
  <div>
- <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">Account Settings</h1>
- <p className="text-sm text-slate-500">Manage your profile, security, and privacy</p>
+ <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">Account Settings</h1>
+ <p className="text-sm text-slate-500 dark:text-slate-400">Manage your profile, security, and privacy</p>
  </div>
  <div className="ml-auto">
  <span className={cn("rounded-full border px-3 py-1 text-xs font-bold capitalize", roleColors[role])}>
@@ -522,7 +522,7 @@ export default function SettingsPage() {
 
  <div className="space-y-6">
  {/* Content Panel */}
- <form onSubmit={handleSave} className="bg-white rounded-3xl p-6 sm:p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80">
+ <form onSubmit={handleSave} className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200 dark:border-slate-800/80">
  {/* Horizontal Tabs inside the main card */}
  <nav className="flex flex-wrap gap-2 border-b border-slate-100 pb-5 mb-6" aria-label="Settings sections">
  {tabs.map((tab) => (
@@ -534,7 +534,7 @@ export default function SettingsPage() {
  "inline-flex items-center gap-2 min-h-[48px] rounded-full px-5 text-sm font-semibold transition-colors",
  activeTab === tab.id
  ? "bg-[#0D6F73] text-white shadow-sm font-bold"
- : "bg-slate-100 text-slate-600 hover:bg-slate-200/70 hover:text-slate-900"
+ : "bg-slate-100 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 hover:text-slate-900 dark:text-white"
  )}
  >
  <tab.icon className="size-4" />
@@ -546,7 +546,7 @@ export default function SettingsPage() {
  {activeTab === "personal" && (
  <div className="space-y-5">
  <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-lg font-bold text-slate-900">Personal Information</h2>
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white">Personal Information</h2>
               {isVerified && (
                 <span
                   id="settings-identity-verified-badge"
@@ -613,33 +613,33 @@ export default function SettingsPage() {
 
  <div className="grid gap-4 sm:grid-cols-2">
  <div className="space-y-1.5">
- <Label htmlFor="settings-name" className="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Full Name</Label>
- <Input id="settings-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" required className="h-12 rounded-2xl border border-slate-200 bg-white px-4 text-sm text-slate-900 focus:ring-2 focus:ring-[#0D6F73]/30" />
+ <Label htmlFor="settings-name" className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-1.5">Full Name</Label>
+ <Input id="settings-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" required className="h-12 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white px-4 text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-[#0D6F73]/30" />
  </div>
  <div className="space-y-1.5">
- <Label htmlFor="settings-email" className="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Email</Label>
- <Input id="settings-email" type="email" value={email} disabled className="h-12 rounded-2xl border border-slate-200 px-4 text-sm bg-slate-100 text-slate-500 cursor-not-allowed" />
+ <Label htmlFor="settings-email" className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-1.5">Email</Label>
+ <Input id="settings-email" type="email" value={email} disabled className="h-12 rounded-2xl border border-slate-200 dark:border-slate-800 px-4 text-sm bg-slate-100 text-slate-500 dark:text-slate-400 cursor-not-allowed" />
  </div>
  <div className="space-y-1.5">
- <Label htmlFor="settings-phone" className="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Phone</Label>
- <Input id="settings-phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+254 700 000 000" className="h-12 rounded-2xl border border-slate-200 bg-white px-4 text-sm text-slate-900 focus:ring-2 focus:ring-[#0D6F73]/30" />
+ <Label htmlFor="settings-phone" className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-1.5">Phone</Label>
+ <Input id="settings-phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+254 700 000 000" className="h-12 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white px-4 text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-[#0D6F73]/30" />
  </div>
  <div className="space-y-1.5">
- <Label htmlFor="settings-location" className="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Location</Label>
- <Input id="settings-location" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Nairobi, Kenya" className="h-12 rounded-2xl border border-slate-200 bg-white px-4 text-sm text-slate-900 focus:ring-2 focus:ring-[#0D6F73]/30" />
+ <Label htmlFor="settings-location" className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-1.5">Location</Label>
+ <Input id="settings-location" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Nairobi, Kenya" className="h-12 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white px-4 text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-[#0D6F73]/30" />
  </div>
  <div className="space-y-1.5">
- <Label htmlFor="settings-languages" className="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Languages (comma-separated)</Label>
- <Input id="settings-languages" value={languages} onChange={(e) => setLanguages(e.target.value)} placeholder="English, Swahili" className="h-12 rounded-2xl border border-slate-200 bg-white px-4 text-sm text-slate-900 focus:ring-2 focus:ring-[#0D6F73]/30" />
+ <Label htmlFor="settings-languages" className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-1.5">Languages (comma-separated)</Label>
+ <Input id="settings-languages" value={languages} onChange={(e) => setLanguages(e.target.value)} placeholder="English, Swahili" className="h-12 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white px-4 text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-[#0D6F73]/30" />
  </div>
  {role === "host" && (
  <div className="space-y-1.5">
- <Label htmlFor="settings-host-type" className="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Host Type</Label>
+ <Label htmlFor="settings-host-type" className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-1.5">Host Type</Label>
  <select
  id="settings-host-type"
  value={hostType}
  onChange={(e) => setHostType(e.target.value)}
- className="h-12 w-full rounded-2xl border border-slate-200 bg-white px-4 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0D6F73]/30"
+ className="h-12 w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-white px-4 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0D6F73]/30"
  >
  <option value="local_host">Local Host</option>
  <option value="certified_guide">Certified Guide</option>
@@ -647,21 +647,21 @@ export default function SettingsPage() {
  </div>
  )}
  <div className="space-y-1.5 sm:col-span-2">
- <Label htmlFor="settings-bio" className="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Bio</Label>
+ <Label htmlFor="settings-bio" className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-1.5">Bio</Label>
  <textarea
  id="settings-bio"
  value={bio}
  onChange={(e) => setBio(e.target.value)}
  placeholder="Tell us about yourself..."
  rows={4}
- className="w-full rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-900 min-h-[120px] focus:outline-none focus:ring-2 focus:ring-[#0D6F73]/30"
+ className="w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-white p-4 text-sm text-slate-900 dark:text-white min-h-[120px] focus:outline-none focus:ring-2 focus:ring-[#0D6F73]/30"
  />
  </div>
 
  {/* Social Links */}
  <div className="sm:col-span-2 space-y-3">
- <Label className="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Social Links</Label>
- <p className="text-xs text-slate-500 -mt-1">Add your social profiles (TikTok, Instagram, Facebook, Reddit).</p>
+ <Label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-1.5">Social Links</Label>
+ <p className="text-xs text-slate-500 dark:text-slate-400 -mt-1">Add your social profiles (TikTok, Instagram, Facebook, Reddit).</p>
  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
  {[
  { id: "settings-tiktok", label: "TikTok", placeholder: "https://tiktok.com/@yourhandle", value: tiktok, set: setTiktok },
@@ -670,14 +670,14 @@ export default function SettingsPage() {
  { id: "settings-reddit", label: "Reddit", placeholder: "https://reddit.com/u/yourhandle", value: reddit, set: setReddit },
  ].map(({ id, label, placeholder, value, set }) => (
  <div key={id} className="space-y-1">
- <Label htmlFor={id} className="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">{label}</Label>
+ <Label htmlFor={id} className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-1.5">{label}</Label>
  <Input
  id={id}
  type="text"
  placeholder={placeholder}
  value={value}
  onChange={(e) => set(e.target.value)}
- className="h-12 rounded-2xl border border-slate-200 bg-white px-4 text-sm text-slate-900 focus:ring-2 focus:ring-[#0D6F73]/30"
+ className="h-12 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white px-4 text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-[#0D6F73]/30"
  />
  </div>
  ))}
@@ -685,9 +685,9 @@ export default function SettingsPage() {
  </div>
  </div>
  <div className="space-y-1.5 sm:col-span-2 pt-2">
- <Label className="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Account Role</Label>
+ <Label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-1.5">Account Role</Label>
  <div className="flex flex-wrap items-center gap-4">
- <p className="text-sm font-bold text-slate-900">
+ <p className="text-sm font-bold text-slate-900 dark:text-white">
  Current Role: <span className="capitalize">{role}</span>
  </p>
  <Button
@@ -699,7 +699,7 @@ export default function SettingsPage() {
  Request Role Change
  </Button>
  </div>
- <p className="text-xs text-slate-500 mt-1">
+ <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
  Once chosen, your role is locked to maintain platform integrity. Contact support if you need to switch roles.
  </p>
  </div>
@@ -1320,10 +1320,10 @@ export default function SettingsPage() {
  </div>
  )}
 
- <div className="mt-8 pt-6 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+ <div className="mt-8 pt-6 border-t border-slate-200 dark:border-slate-800/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
  <div>
- <p className="text-xs font-bold text-slate-900">Account Deletion</p>
- <p className="text-xs text-slate-500">
+ <p className="text-xs font-bold text-slate-900 dark:text-white">Account Deletion</p>
+ <p className="text-xs text-slate-500 dark:text-slate-400">
  Permanently remove your profile, auth record, and associated data.
  </p>
  </div>
@@ -1339,10 +1339,10 @@ export default function SettingsPage() {
 
  {deleteConfirmOpen && activeTab !== "privacy" && (
  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 animate-in fade-in duration-200">
- <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl space-y-4 animate-in zoom-in-95 duration-200">
+ <div className="w-full max-w-md rounded-3xl border border-slate-200 dark:border-slate-800 bg-white p-6 shadow-2xl space-y-4 animate-in zoom-in-95 duration-200">
  <div className="space-y-2">
  <h3 className="text-lg font-bold text-red-600">Confirm Account Deletion</h3>
- <p className="text-sm text-slate-600 leading-relaxed">
+ <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
  Are you sure? This will permanently delete your account and all associated data (including profiles, tours, bookings, messages, posts, and journals).
  </p>
  <p className="text-xs text-amber-600 font-medium">

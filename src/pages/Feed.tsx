@@ -194,10 +194,10 @@ export default function Feed() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
+          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white">
             Community Feed
           </h1>
-          <p className="text-sm text-slate-500 mt-1">
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
             Real stories, local tips, and trip budgets from AusaGuide travelers and hosts.
           </p>
         </div>
@@ -222,12 +222,12 @@ export default function Feed() {
           ))}
         </div>
       ) : posts.length === 0 ? (
-        <div className="bg-white rounded-3xl p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 text-center flex flex-col items-center gap-3">
+        <div className="bg-white dark:bg-slate-900 rounded-3xl p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 dark:border-slate-800 text-center flex flex-col items-center gap-3">
           <div className="size-12 rounded-2xl bg-[#0D6F73]/10 text-[#0D6F73] flex items-center justify-center">
             <Compass className="size-6" />
           </div>
-          <h2 className="text-lg font-bold text-slate-900">No posts yet. Be the first to share!</h2>
-          <p className="text-sm text-slate-500 max-w-sm">
+          <h2 className="text-lg font-bold text-slate-900 dark:text-white">No posts yet. Be the first to share!</h2>
+          <p className="text-sm text-slate-500 dark:text-slate-400 max-w-sm">
             Share your latest Kenyan experience, travel tips, or trip budget breakdown with the community.
           </p>
           <Link
@@ -261,15 +261,15 @@ export default function Feed() {
       >
         <SheetContent
           side="bottom"
-          className="rounded-t-3xl max-h-[82vh] bg-[#FAF9F6] border-t border-slate-200 p-0 flex flex-col max-w-2xl mx-auto"
+          className="rounded-t-3xl max-h-[82vh] bg-[#FAF9F6] dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 p-0 flex flex-col max-w-2xl mx-auto"
         >
-          <SheetHeader className="px-6 pt-5 pb-4 bg-white border-b border-slate-200/80 rounded-t-3xl">
+          <SheetHeader className="px-6 pt-5 pb-4 bg-white dark:bg-slate-900 border-b border-slate-200/80 dark:border-slate-800 rounded-t-3xl">
             <div className="w-10 h-1 rounded-full bg-slate-300 mx-auto mb-2" />
-            <SheetTitle className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+            <SheetTitle className="text-lg font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
               <MessageCircle className="size-5 text-[#0D6F73]" />
               <span>Comments ({comments.length})</span>
             </SheetTitle>
-            <SheetDescription className="text-xs text-slate-500 truncate">
+            <SheetDescription className="text-xs text-slate-500 dark:text-slate-400 truncate">
               {activeCommentPost?.author?.full_name
                 ? `Discussion on ${activeCommentPost.author.full_name}'s post`
                 : "Join the conversation"}
@@ -279,14 +279,14 @@ export default function Feed() {
           {/* Comments List */}
           <div className="flex-1 overflow-y-auto px-6 py-4 space-y-3">
             {loadingComments ? (
-              <div className="py-12 flex flex-col items-center justify-center gap-2 text-slate-500">
+              <div className="py-12 flex flex-col items-center justify-center gap-2 text-slate-500 dark:text-slate-400">
                 <Loader2 className="size-6 animate-spin text-[#0D6F73]" />
                 <span className="text-xs font-medium">Loading comments...</span>
               </div>
             ) : comments.length === 0 ? (
               <div className="py-12 text-center space-y-1">
                 <p className="text-sm font-bold text-slate-800">No comments yet</p>
-                <p className="text-xs text-slate-500">Be the first to share your thoughts below.</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Be the first to share your thoughts below.</p>
               </div>
             ) : (
               comments.map((comment) => {
@@ -295,7 +295,7 @@ export default function Feed() {
                 return (
                   <div
                     key={comment.id}
-                    className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex items-start gap-3"
+                    className="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-xs flex items-start gap-3"
                   >
                     <Avatar className="size-9 border border-slate-200 shrink-0">
                       <AvatarImage src={comment.author?.avatar_url ?? ""} />
@@ -307,7 +307,7 @@ export default function Feed() {
                     <div className="flex-1 min-w-0 space-y-1">
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2 min-w-0">
-                          <span className="text-xs font-bold text-slate-900 truncate">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white truncate">
                             {authorName}
                           </span>
                           <span className="text-[11px] text-slate-400 shrink-0">
@@ -326,7 +326,7 @@ export default function Feed() {
                         )}
                       </div>
 
-                      <p className="text-sm text-slate-700 leading-relaxed break-words">
+                      <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed break-words">
                         {comment.content}
                       </p>
 
@@ -339,7 +339,7 @@ export default function Feed() {
                           "inline-flex items-center gap-1 text-xs font-semibold pt-1 cursor-pointer transition-colors",
                           comment.liked_by_me
                             ? "text-red-500"
-                            : "text-slate-400 hover:text-slate-700"
+                            : "text-slate-400 hover:text-slate-700 dark:text-slate-300"
                         )}
                       >
                         <Heart
@@ -360,7 +360,7 @@ export default function Feed() {
           {/* Add Comment Input */}
           <form
             onSubmit={handleAddComment}
-            className="px-6 py-4 bg-white border-t border-slate-200/80 flex items-center gap-2"
+            className="px-6 py-4 bg-white dark:bg-slate-900 border-t border-slate-200/80 dark:border-slate-800 flex items-center gap-2"
           >
             <input
               type="text"
@@ -368,7 +368,7 @@ export default function Feed() {
               onChange={(e) => setCommentInput(e.target.value)}
               placeholder={currentUserId ? "Write a comment..." : "Sign in to comment..."}
               disabled={!currentUserId || submittingComment}
-              className="flex-1 h-12 rounded-2xl border border-slate-200 bg-white px-4 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0D6F73]/30"
+              className="flex-1 h-12 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0D6F73]/30"
             />
             <button
               type="submit"

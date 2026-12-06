@@ -211,7 +211,7 @@ export default function HostDashboardOverview() {
   if (error) {
     return (
       <div className="flex flex-col items-center justify-center py-24 gap-4">
-        <p className="text-lg font-semibold text-slate-900">{error}</p>
+        <p className="text-lg font-semibold text-slate-900 dark:text-white">{error}</p>
         <Button
           onClick={() => navigate("/auth")}
           className="min-h-[48px] rounded-full bg-[#0D6F73] text-white px-6 font-bold"
@@ -229,10 +229,10 @@ export default function HostDashboardOverview() {
       {/* ── Header ── */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
+          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white">
             Welcome back, {firstName}
           </h1>
-          <p className="text-sm text-slate-500 mt-1">
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
             Manage your earnings, pending requests, and upcoming tours.
           </p>
         </div>
@@ -287,13 +287,13 @@ export default function HostDashboardOverview() {
       {/* ── Middle Row (Analytics): Earnings LineChart & Revenue Breakdown PieChart ── */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left (Col-span-2): Earnings Overview LineChart */}
-        <div className="lg:col-span-2 bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 flex flex-col justify-between gap-6">
+        <div className="lg:col-span-2 bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between gap-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                 Last 6 Months
               </p>
-              <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2 mt-1">
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2 mt-1">
                 <TrendingUp className="size-5 text-[#0D6F73]" />
                 Earnings Overview
               </h2>
@@ -356,12 +356,12 @@ export default function HostDashboardOverview() {
         </div>
 
         {/* Right: Revenue Breakdown PieChart */}
-        <div className="lg:col-span-1 bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 flex flex-col justify-between gap-4">
+        <div className="lg:col-span-1 bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+            <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               By Category
             </p>
-            <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2 mt-1">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2 mt-1">
               <PieChartIcon className="size-5 text-[#0D6F73]" />
               Revenue Breakdown
             </h2>
@@ -399,7 +399,7 @@ export default function HostDashboardOverview() {
                   />
                   {item.name}
                 </span>
-                <span className="font-bold text-slate-900">
+                <span className="font-bold text-slate-900 dark:text-white">
                   {bookings.length > 0
                     ? `KES ${item.value.toLocaleString()}`
                     : `${item.value}%`}
@@ -413,11 +413,11 @@ export default function HostDashboardOverview() {
       {/* ── Bottom Row (2 Columns): Pending Requests & Upcoming Tours ── */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Left: Pending Requests */}
-        <section className="bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 space-y-4">
+        <section className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 dark:border-slate-800 space-y-4">
           <div className="flex items-center justify-between border-b border-slate-100 pb-4">
             <div>
-              <h2 className="text-lg font-bold text-slate-900">Pending Requests</h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white">Pending Requests</h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 Booking requests awaiting your confirmation
               </p>
             </div>
@@ -453,11 +453,11 @@ export default function HostDashboardOverview() {
         </section>
 
         {/* Right: Upcoming Tours */}
-        <section className="bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 space-y-4">
+        <section className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 dark:border-slate-800 space-y-4">
           <div className="flex items-center justify-between border-b border-slate-100 pb-4">
             <div>
-              <h2 className="text-lg font-bold text-slate-900">Upcoming Tours</h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white">Upcoming Tours</h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 Confirmed guests scheduled for your experiences
               </p>
             </div>

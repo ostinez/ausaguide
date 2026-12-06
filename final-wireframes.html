@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AusaGuide — Final UI/UX Bug Bash Wireframes</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+    }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
@@ -19,24 +24,31 @@
     }
   </style>
 </head>
-<body class="bg-[#FAF9F6] text-slate-900 antialiased">
+<body class="bg-[#FAF9F6] dark:bg-slate-950 text-slate-900 dark:text-white antialiased transition-colors duration-200">
 
   <!-- Sticky Wireframe Review Header -->
-  <header class="sticky top-0 z-50 bg-[#FAF9F6]/90 backdrop-blur-md border-b border-slate-200/80">
+  <header class="sticky top-0 z-50 bg-[#FAF9F6]/90 dark:bg-slate-950/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div>
-        <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0D6F73] bg-[#0D6F73]/10 px-2.5 py-1 rounded-full">
+        <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0D6F73] dark:text-teal-400 bg-[#0D6F73]/10 dark:bg-teal-500/15 px-2.5 py-1 rounded-full">
           Bug Bash Review
         </span>
-        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 mt-1">
+        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white mt-1">
           AusaGuide — Final UI/UX Wireframes
         </h1>
       </div>
-      <nav class="flex flex-wrap gap-2">
-        <a href="#wireframe-1" class="min-h-[40px] px-4 rounded-full bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-[#0D6F73] hover:text-[#0D6F73] inline-flex items-center transition-colors">1. Journal Library &amp; Reader</a>
-        <a href="#wireframe-2" class="min-h-[40px] px-4 rounded-full bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-[#0D6F73] hover:text-[#0D6F73] inline-flex items-center transition-colors">2. Host &amp; Traveler Profiles</a>
-        <a href="#wireframe-3" class="min-h-[40px] px-4 rounded-full bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-[#0D6F73] hover:text-[#0D6F73] inline-flex items-center transition-colors">3. Story Creator &amp; Viewer</a>
-        <a href="#wireframe-4" class="min-h-[40px] px-4 rounded-full bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-red-500 hover:text-red-600 inline-flex items-center transition-colors">4. Delete Account Flow</a>
+      <nav class="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onclick="document.documentElement.classList.toggle('dark')"
+          class="min-h-[40px] px-4 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer hover:opacity-90 active:scale-95 transition-all"
+        >
+          <span>☀ / ☾ Toggle Dark Mode</span>
+        </button>
+        <a href="#wireframe-1" class="min-h-[40px] px-4 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 hover:border-[#0D6F73] hover:text-[#0D6F73] dark:hover:text-teal-400 inline-flex items-center transition-colors">1. Journal Library &amp; Reader</a>
+        <a href="#wireframe-2" class="min-h-[40px] px-4 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 hover:border-[#0D6F73] hover:text-[#0D6F73] dark:hover:text-teal-400 inline-flex items-center transition-colors">2. Host &amp; Traveler Profiles</a>
+        <a href="#wireframe-3" class="min-h-[40px] px-4 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 hover:border-[#0D6F73] hover:text-[#0D6F73] dark:hover:text-teal-400 inline-flex items-center transition-colors">3. Story Creator &amp; Viewer</a>
+        <a href="#wireframe-4" class="min-h-[40px] px-4 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 hover:border-red-500 hover:text-red-600 inline-flex items-center transition-colors">4. Delete Account Flow</a>
       </nav>
     </div>
   </header>
@@ -238,131 +250,164 @@
     </section>
 
     <!-- ════════════════════════════════════════════════════════════════════ -->
-    <!-- WIREFRAME 2: THE PROFILES (HOST VS TRAVELER)                        -->
+    <!-- WIREFRAME 2: THE PROFILES (SOPHIE BENNETT OVERLAY · DARK/LIGHT READY) -->
     <!-- ════════════════════════════════════════════════════════════════════ -->
     <section id="wireframe-2" class="space-y-8 scroll-mt-24">
-      <div class="border-b border-slate-200 pb-4">
-        <p class="text-xs font-bold uppercase tracking-widest text-[#0D6F73]">Wireframe 02</p>
-        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
-          User Profiles: Traveler vs. Host
+      <div class="border-b border-slate-200 dark:border-slate-800 pb-4">
+        <p class="text-xs font-bold uppercase tracking-widest text-[#0D6F73] dark:text-teal-400">Wireframe 02 · Updated</p>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">
+          User Profiles: Traveler vs. Host (Full-Bleed Header &amp; Overlay)
         </h2>
-        <p class="text-sm text-slate-500 mt-1">
-          Side-by-side comparison using "Travel Buddies" terminology instead of "Followers".
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+          Large top-aligned rounded header image with Name, Verified Badge, Travel Buddies stats, and actions floating over the gradient fade. Supports both Light &amp; Dark modes.
         </p>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <!-- Left Design: Traveler Profile (Light Background, Dark Text) -->
-        <div class="bg-white rounded-3xl border border-slate-200 shadow-[0_8px_30px_rgb(0,0,0,0.04)] overflow-hidden">
-          <div class="px-6 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Traveler Profile (Light)</span>
-            <span class="text-xs font-semibold text-slate-600">Action: Message</span>
-          </div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+        <!-- Traveler Profile (Dark/Light Mode Adaptive) -->
+        <article class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-[0_12px_36px_rgb(0,0,0,0.08)] overflow-hidden transition-colors">
+          <!-- Large Top-Aligned Rounded Header Image -->
+          <div class="relative h-[380px] w-full overflow-hidden">
+            <img
+              src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=900&q=80"
+              alt="Julia Wanjiru Traveler Portrait"
+              class="h-full w-full object-cover object-top"
+            />
+            <!-- Gradient Fade into Card Surface -->
+            <div class="absolute inset-0 bg-gradient-to-t from-white via-white/75 to-transparent dark:from-slate-900 dark:via-slate-900/80 dark:to-transparent"></div>
 
-          <div class="p-6 sm:p-8 space-y-6 bg-[#FAF9F6] text-slate-900">
-            <div class="flex items-start justify-between gap-4">
-              <div class="flex items-center gap-4">
-                <div class="size-20 rounded-full bg-[#F4A261]/20 border-2 border-[#F4A261] flex items-center justify-center text-xl font-extrabold text-slate-900">
-                  JW
-                </div>
-                <div>
-                  <h3 class="text-xl font-extrabold text-slate-900">Julia Wanjiru</h3>
-                  <p class="text-xs text-slate-500">Explorer · Nairobi &amp; Coast</p>
-                  <span class="inline-block mt-1.5 px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-[11px] font-semibold text-slate-600">
-                    Traveler
+            <!-- Top Role Pill -->
+            <div class="absolute top-4 left-4 right-4 flex items-center justify-between">
+              <span class="px-3 py-1 rounded-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-md text-slate-900 dark:text-white text-xs font-bold border border-slate-200/80 dark:border-slate-700">
+                Traveler Profile
+              </span>
+            </div>
+
+            <!-- Floating Text & Actions Over Bottom Edge -->
+            <div class="absolute inset-x-0 bottom-0 p-6 space-y-4">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3 class="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                    Julia Wanjiru
+                  </h3>
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#0D6F73]/10 dark:bg-teal-500/20 text-[#0D6F73] dark:text-teal-400 text-[11px] font-bold">
+                    ✓ Explorer
                   </span>
                 </div>
+                <p class="text-sm text-slate-600 dark:text-slate-300 mt-1 line-clamp-2">
+                  Slow traveler documenting hidden coffee roasters, highland trails, and coastal dhow routes.
+                </p>
               </div>
-            </div>
 
-            <p class="text-sm text-slate-600 leading-relaxed">
-              Slow traveler documenting hidden coffee roasters, highland trails, and coastal dhow routes across East Africa.
-            </p>
-
-            <!-- Stats Row -->
-            <div class="grid grid-cols-3 gap-3 bg-white rounded-2xl p-4 border border-slate-200/80 text-center">
-              <div>
-                <p class="text-lg font-extrabold text-slate-900">148</p>
-                <p class="text-[11px] font-semibold text-slate-500">Travel Buddies</p>
-              </div>
-              <div class="border-x border-slate-100">
-                <p class="text-lg font-extrabold text-slate-900">94</p>
-                <p class="text-[11px] font-semibold text-slate-500">Following</p>
-              </div>
-              <div>
-                <p class="text-lg font-extrabold text-slate-900">19</p>
-                <p class="text-[11px] font-semibold text-slate-500">Trips</p>
-              </div>
-            </div>
-
-            <!-- Traveler Actions -->
-            <div class="flex flex-col sm:flex-row gap-3">
-              <button class="flex-1 min-h-[48px] rounded-full bg-[#0D6F73] text-white text-sm font-bold">
-                Message
-              </button>
-              <button class="flex-1 min-h-[48px] rounded-full bg-white border border-slate-200 text-slate-800 text-sm font-bold">
-                Add Travel Buddy
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Right Design: Host Profile (Dark Gradient Background, White Text) -->
-        <div class="rounded-3xl overflow-hidden shadow-[0_12px_36px_rgb(13,111,115,0.22)] border border-slate-800 bg-gradient-to-br from-slate-900 via-[#093D40] to-[#0D6F73] text-white">
-          <div class="px-6 py-3 bg-black/25 border-b border-white/10 flex items-center justify-between">
-            <span class="text-xs font-bold uppercase tracking-wider text-white/75">Host Profile (Dark Gradient)</span>
-            <span class="text-xs font-semibold text-[#F4A261]">Verified Guide</span>
-          </div>
-
-          <div class="p-6 sm:p-8 space-y-6">
-            <div class="flex items-start justify-between gap-4">
-              <div class="flex items-center gap-4">
-                <div class="size-20 rounded-full bg-white/15 border-2 border-[#F4A261] flex items-center justify-center text-xl font-extrabold text-white">
-                  AM
+              <!-- Stats Row -->
+              <div class="grid grid-cols-3 gap-2 rounded-2xl bg-white/90 dark:bg-slate-800/85 backdrop-blur-md border border-slate-200/80 dark:border-slate-700 p-3 text-center">
+                <div>
+                  <p class="text-base font-extrabold text-slate-900 dark:text-white">148</p>
+                  <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Travel Buddies</p>
+                </div>
+                <div class="border-x border-slate-200 dark:border-slate-700">
+                  <p class="text-base font-extrabold text-slate-900 dark:text-white">94</p>
+                  <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Following</p>
                 </div>
                 <div>
-                  <div class="flex items-center gap-2">
-                    <h3 class="text-xl font-extrabold text-white">Austin Mbote</h3>
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-400/20 border border-emerald-300/40 text-emerald-200 text-[11px] font-bold">
-                      ✓ Verified
-                    </span>
-                  </div>
-                  <p class="text-xs text-white/75 mt-0.5">Certified Cultural Host · Nairobi</p>
+                  <p class="text-base font-extrabold text-slate-900 dark:text-white">19</p>
+                  <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Trips</p>
                 </div>
               </div>
-            </div>
 
-            <p class="text-sm text-white/85 leading-relaxed">
-              Curating authentic street food walks, rooftop sunset sessions, and wildlife day trips around Nairobi for 5+ years.
-            </p>
-
-            <!-- Stats Row -->
-            <div class="grid grid-cols-3 gap-3 bg-white/10 backdrop-blur-sm rounded-2xl p-4 border border-white/15 text-center">
-              <div>
-                <p class="text-lg font-extrabold text-white">312</p>
-                <p class="text-[11px] font-semibold text-white/75">Travel Buddies</p>
+              <!-- Action Buttons -->
+              <div class="flex items-center gap-3">
+                <button
+                  type="button"
+                  class="flex-1 min-h-[48px] rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-sm font-bold cursor-pointer active:scale-95 transition-all"
+                >
+                  Message
+                </button>
+                <button
+                  type="button"
+                  onclick="this.textContent = this.textContent.trim() === 'Follow +' ? 'Following ✓' : 'Follow +'"
+                  class="flex-1 min-h-[48px] rounded-full bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-sm font-bold cursor-pointer active:scale-95 transition-all"
+                >
+                  Follow +
+                </button>
               </div>
-              <div class="border-x border-white/15">
-                <p class="text-lg font-extrabold text-white">4.9 ★</p>
-                <p class="text-[11px] font-semibold text-white/75">Rating</p>
-              </div>
-              <div>
-                <p class="text-lg font-extrabold text-white">86</p>
-                <p class="text-[11px] font-semibold text-white/75">Tours Hosted</p>
-              </div>
-            </div>
-
-            <!-- Host Actions -->
-            <div class="flex flex-col sm:flex-row gap-3">
-              <button class="flex-1 min-h-[48px] rounded-full bg-[#F4A261] text-slate-950 text-sm font-extrabold">
-                Follow +
-              </button>
-              <button class="flex-1 min-h-[48px] rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-white text-sm font-bold">
-                Book a Tour
-              </button>
             </div>
           </div>
-        </div>
+        </article>
+
+        <!-- Host Profile (Sophie Bennett Style · Dark/Light Mode Adaptive) -->
+        <article class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-[0_12px_36px_rgb(13,111,115,0.16)] overflow-hidden transition-colors">
+          <!-- Large Top-Aligned Rounded Header Image -->
+          <div class="relative h-[380px] w-full overflow-hidden">
+            <img
+              src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=900&q=80"
+              alt="Austin Mbote Host Portrait"
+              class="h-full w-full object-cover object-top"
+            />
+            <!-- Deep Gradient Fade into Card Surface -->
+            <div class="absolute inset-0 bg-gradient-to-t from-white via-white/75 to-transparent dark:from-slate-900 dark:via-slate-900/80 dark:to-transparent"></div>
+
+            <!-- Top Host Badge -->
+            <div class="absolute top-4 left-4 right-4 flex items-center justify-between">
+              <span class="px-3 py-1 rounded-full bg-[#0D6F73] text-white text-xs font-bold shadow-sm">
+                Certified Local Host
+              </span>
+              <span class="px-3 py-1 rounded-full bg-black/55 backdrop-blur-md text-white text-xs font-bold">
+                Nairobi, Kenya
+              </span>
+            </div>
+
+            <!-- Floating Text & Actions Over Bottom Edge -->
+            <div class="absolute inset-x-0 bottom-0 p-6 space-y-4">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3 class="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                    Austin Mbote
+                  </h3>
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">
+                    ✓ Verified Host
+                  </span>
+                </div>
+                <p class="text-sm text-slate-600 dark:text-slate-300 mt-1 line-clamp-2">
+                  Curating authentic street food walks, rooftop sunset sessions, and wildlife day trips around Nairobi.
+                </p>
+              </div>
+
+              <!-- Stats Row -->
+              <div class="grid grid-cols-3 gap-2 rounded-2xl bg-white/90 dark:bg-slate-800/85 backdrop-blur-md border border-slate-200/80 dark:border-slate-700 p-3 text-center">
+                <div>
+                  <p class="text-base font-extrabold text-slate-900 dark:text-white">312</p>
+                  <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Travel Buddies</p>
+                </div>
+                <div class="border-x border-slate-200 dark:border-slate-700">
+                  <p class="text-base font-extrabold text-slate-900 dark:text-white">4.9 ★</p>
+                  <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Rating</p>
+                </div>
+                <div>
+                  <p class="text-base font-extrabold text-slate-900 dark:text-white">86</p>
+                  <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Tours Hosted</p>
+                </div>
+              </div>
+
+              <!-- Host Action Buttons -->
+              <div class="flex items-center gap-3">
+                <button
+                  type="button"
+                  onclick="this.textContent = this.textContent.trim() === 'Follow +' ? 'Following ✓' : 'Follow +'"
+                  class="flex-1 min-h-[48px] rounded-full bg-[#F4A261] hover:bg-[#e78f48] text-slate-950 text-sm font-extrabold cursor-pointer active:scale-95 transition-all"
+                >
+                  Follow +
+                </button>
+                <a
+                  href="#wireframe-1"
+                  class="flex-1 min-h-[48px] rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-sm font-bold inline-flex items-center justify-center cursor-pointer active:scale-95 transition-all"
+                >
+                  View Tours
+                </a>
+              </div>
+            </div>
+          </div>
+        </article>
       </div>
     </section>
 
