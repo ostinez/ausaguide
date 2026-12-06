@@ -711,25 +711,6 @@ export default function SettingsPage() {
  </div>
  </div>
  </div>
- <div className="space-y-1.5 sm:col-span-2 pt-2">
- <Label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-1.5">Account Role</Label>
- <div className="flex flex-wrap items-center gap-4">
- <p className="text-sm font-bold text-slate-900 dark:text-white">
- Current Role: <span className="capitalize">{role}</span>
- </p>
- <Button
- type="button"
- variant="outline"
- className="min-h-[48px] rounded-full border-[#0D6F73]/40 text-[#0D6F73] hover:bg-[#0D6F73]/5 px-5 font-semibold"
- onClick={() => toast.success("Support ticket raised! Our team will contact you to review your role change request.")}
- >
- Request Role Change
- </Button>
- </div>
- <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
- Once chosen, your role is locked to maintain platform integrity. Contact support if you need to switch roles.
- </p>
- </div>
  </div>
  )}
 

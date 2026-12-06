@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { Link, Outlet, useLocation } from "react-router-dom"
-import { LogOut, Moon, Plus, Sun, User, UserPlus } from "lucide-react"
+import { LogOut, Moon, Plus, Sun, User } from "lucide-react"
 import NotificationBell from "@/components/ui/NotificationBell"
 import { MobileNav } from "@/components/layout/MobileNav"
 import { GlobalUrgentHostNotifier } from "@/components/common/GlobalUrgentHostNotifier"
@@ -129,17 +129,6 @@ export function DashboardShell({
 
         {/* Sidebar Footer */}
         <div className="border-t border-slate-100 dark:border-slate-800 p-4 flex flex-col gap-3">
-          <Link
-            to="/host/signup"
-            className="bg-orange-50 dark:bg-slate-900 border border-transparent dark:border-slate-800 rounded-2xl p-4 flex items-center justify-between cursor-pointer hover:bg-orange-100 dark:hover:bg-slate-800 transition-colors"
-          >
-            <div>
-              <p className="text-sm font-bold text-slate-900 dark:text-white">Become a Host</p>
-              <p className="text-xs text-slate-500 dark:text-slate-400">Share &amp; Earn →</p>
-            </div>
-            <UserPlus className="size-5 text-[#F4A261] shrink-0" />
-          </Link>
-
           <Link
             to="/logout"
             className={cn(
