@@ -28,6 +28,8 @@ export interface Profile {
  last_location_lng?: number | null
  last_location_updated?: string | null
  host_tier?: "certified_guide" | "local_host" | null
+ host_status?: "none" | "local_host" | "certified_guide"
+ tra_license_number?: string | null
  license_url?: string | null
  license_status?: "pending" | "approved" | "rejected" | null
  status?: "pending" | "active" | "suspended" | string | null

@@ -17,6 +17,7 @@ import { toast } from "sonner"
 import { formatSocialLink, cn } from "@/lib/utils"
 import { trackView } from "@/lib/api/content"
 import { FollowButton } from "@/components/common/FollowButton"
+import { VerificationBadge } from "@/components/common/VerificationBadge"
 
 const InstagramIcon = (props: React.SVGProps<SVGSVGElement>) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
@@ -249,11 +250,13 @@ export default function HostProfilePage() {
                   <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
                     {profile.full_name}
                   </h1>
-                  {isVerified && (
-                    <span title="Verified Host">
-                      <BadgeCheck className="size-6 text-blue-500 fill-blue-500/20 shrink-0" />
-                    </span>
-                  )}
+                  <VerificationBadge
+                    status={
+                      profile.host_status ??
+                      (profile.verified_guide ? "certified_guide" : isVerified ? "local_host" : "none")
+                    }
+                    size="lg"
+                  />
                 </div>
 
                 {profile.location && (

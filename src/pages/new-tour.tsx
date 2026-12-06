@@ -8,6 +8,7 @@ import {
   ImagePlus,
   Loader2,
   MapPin,
+  ShieldAlert,
   Sparkles,
   Video,
   X,
@@ -51,7 +52,8 @@ export default function NewTourPage() {
   // Step 1: The Vibe
   const [coverImage, setCoverImage] = useState<string | null>(initialDraft?.coverImage ?? null)
   const [uploadingImage, setUploadingImage] = useState(false)
-  const [isVirtual, setIsVirtual] = useState<boolean>(Boolean(initialDraft?.isVirtual))
+  const [hostStatus, setHostStatus] = useState<"none" | "local_host" | "certified_guide">("local_host")
+  const [isVirtual, setIsVirtual] = useState<boolean>(true)
   const [title, setTitle] = useState<string>(initialDraft?.title ?? "")
   const [locationName, setLocationName] = useState<string>(
     initialDraft?.locationName ?? "Nairobi, Kenya"
@@ -72,6 +74,41 @@ export default function NewTourPage() {
   const [price, setPrice] = useState<string>(initialDraft?.price ?? "")
   const [duration, setDuration] = useState<string>(initialDraft?.duration ?? "2")
   const [submitting, setSubmitting] = useState(false)
+
+  // Fetch host_status on page load to enforce Local Host vs Certified Guide rules
+  useEffect(() => {
+    let active = true
+    async function loadHostStatus() {
+      try {
+        const { data: authData } = await supabase.auth.getUser()
+        const uid = authData.user?.id || hostId
+        if (!uid) return
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("host_status, verified_guide")
+          .eq("id", uid)
+          .maybeSingle()
+
+        if (!active) return
+        const resolvedStatus: "local_host" | "certified_guide" =
+          (profile as any)?.host_status === "certified_guide" || (profile as any)?.verified_guide
+            ? "certified_guide"
+            : "local_host"
+        setHostStatus(resolvedStatus)
+        if (resolvedStatus !== "certified_guide") {
+          setIsVirtual(true)
+        } else if (typeof initialDraft?.isVirtual === "boolean") {
+          setIsVirtual(initialDraft.isVirtual)
+        }
+      } catch (err) {
+        console.error("[NewTour] host_status fetch error:", err)
+      }
+    }
+    loadHostStatus()
+    return () => {
+      active = false
+    }
+  }, [hostId, initialDraft])
 
   // Auto-save draft to localStorage as the host types
   useEffect(() => {
@@ -192,7 +229,8 @@ export default function NewTourPage() {
 
     setSubmitting(true)
     const toastId = toast.loading("Publishing tour...")
-    const tourType: TourType = isVirtual ? "virtual" : "in_person"
+    const effectiveIsVirtual = hostStatus !== "certified_guide" ? true : isVirtual
+    const tourType: TourType = effectiveIsVirtual ? "virtual" : "in_person"
 
     try {
       const payload = {
@@ -202,8 +240,8 @@ export default function NewTourPage() {
           description.trim() ||
           `Join me for ${title.trim()} in ${locationName.trim() || "Kenya"}.`,
         price: numericPrice,
-        physical_price: isVirtual ? 0 : numericPrice,
-        virtual_price: isVirtual ? numericPrice : 0,
+        physical_price: effectiveIsVirtual ? 0 : numericPrice,
+        virtual_price: effectiveIsVirtual ? numericPrice : 0,
         currency: "KES",
         duration_hours: Number(duration) || 2,
         max_guests: 10,
@@ -363,42 +401,79 @@ export default function NewTourPage() {
                   />
                 </div>
 
-                {/* Virtual vs Physical Toggle */}
-                <div className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-[#FAF9F6] border border-slate-200">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="size-10 rounded-xl bg-[#0D6F73]/10 text-[#0D6F73] flex items-center justify-center shrink-0">
-                      {isVirtual ? <Video className="size-5" /> : <MapPin className="size-5" />}
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-sm font-bold text-slate-900">
-                        {isVirtual ? "Virtual Tour (Live Video)" : "Physical Tour"}
-                      </p>
-                      <p className="text-xs text-slate-500">
-                        {isVirtual
-                          ? "Stream live via video to travelers worldwide"
-                          : "Meet guests in person at your destination"}
-                      </p>
-                    </div>
-                  </div>
+                {/* Virtual vs Physical Tour Selection */}
+                <div className="space-y-3">
+                  <span className="block text-xs font-semibold text-slate-500 uppercase tracking-wide">
+                    Tour Format
+                  </span>
 
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={isVirtual}
-                    aria-label="Toggle Virtual Tour vs Physical Tour"
-                    onClick={() => setIsVirtual((prev) => !prev)}
-                    className={cn(
-                      "relative inline-flex h-8 w-14 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors active:scale-95",
-                      isVirtual ? "bg-[#0D6F73]" : "bg-slate-300"
-                    )}
-                  >
-                    <span
+                  {hostStatus !== "certified_guide" && (
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-900">
+                      <span className="flex items-start gap-2">
+                        <ShieldAlert className="size-4 text-amber-600 shrink-0 mt-0.5" />
+                        <span>
+                          🛡️ You are a Local Host. To host physical in-person tours, you must apply for TRA Certification in Settings.
+                        </span>
+                      </span>
+                      <Link
+                        to="/host/settings"
+                        className="font-bold text-[#0D6F73] hover:underline shrink-0"
+                      >
+                        Go to Settings →
+                      </Link>
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setIsVirtual(true)}
                       className={cn(
-                        "pointer-events-none inline-block size-6 rounded-full bg-white shadow-sm transition-transform",
-                        isVirtual ? "translate-x-6" : "translate-x-0.5"
+                        "flex items-center gap-3 p-4 rounded-2xl border text-left transition-all cursor-pointer min-h-[64px]",
+                        isVirtual
+                          ? "bg-[#0D6F73]/10 border-[#0D6F73] text-slate-900"
+                          : "bg-[#FAF9F6] border-slate-200 text-slate-600 hover:border-slate-300"
                       )}
-                    />
-                  </button>
+                    >
+                      <div className="size-10 rounded-xl bg-[#0D6F73]/15 text-[#0D6F73] flex items-center justify-center shrink-0">
+                        <Video className="size-5" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-sm font-bold text-slate-900">Virtual Tour</p>
+                        <p className="text-xs text-slate-500">Stream live via video worldwide</p>
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={hostStatus !== "certified_guide"}
+                      onClick={() => {
+                        if (hostStatus === "certified_guide") {
+                          setIsVirtual(false)
+                        }
+                      }}
+                      className={cn(
+                        "flex items-center gap-3 p-4 rounded-2xl border text-left transition-all min-h-[64px]",
+                        hostStatus !== "certified_guide"
+                          ? "bg-slate-100 border-slate-200 opacity-50 cursor-not-allowed"
+                          : !isVirtual
+                          ? "bg-[#0D6F73]/10 border-[#0D6F73] text-slate-900 cursor-pointer"
+                          : "bg-[#FAF9F6] border-slate-200 text-slate-600 hover:border-slate-300 cursor-pointer"
+                      )}
+                    >
+                      <div className="size-10 rounded-xl bg-[#0D6F73]/15 text-[#0D6F73] flex items-center justify-center shrink-0">
+                        <MapPin className="size-5" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-sm font-bold text-slate-900">Physical Tour</p>
+                        <p className="text-xs text-slate-500">
+                          {hostStatus === "certified_guide"
+                            ? "Meet guests in person"
+                            : "Requires TRA Certification"}
+                        </p>
+                      </div>
+                    </button>
+                  </div>
                 </div>
 
                 {/* Location */}

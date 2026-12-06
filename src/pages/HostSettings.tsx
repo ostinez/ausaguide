@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
-import { LifeBuoy, Loader2, LogOut, Moon, Save, Sun } from "lucide-react"
+import { BadgeCheck, LifeBuoy, Loader2, LogOut, Moon, Save, ShieldCheck, Sun } from "lucide-react"
 import { toast } from "sonner"
 import { supabase } from "@/lib/supabase"
 import { SkeletonDashboard } from "@/components/ui/Skeleton"
@@ -18,6 +18,10 @@ export default function HostSettings() {
   const [fullName, setFullName] = useState("")
   const [location, setLocation] = useState("")
   const [bio, setBio] = useState("")
+  const [hostStatus, setHostStatus] = useState<"none" | "local_host" | "certified_guide">("local_host")
+  const [traLicenseNumber, setTraLicenseNumber] = useState("")
+  const [submittedTraLicense, setSubmittedTraLicense] = useState("")
+  const [submittingTra, setSubmittingTra] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -33,11 +37,18 @@ export default function HostSettings() {
 
         const { data: profile } = await supabase
           .from("profiles")
-          .select("full_name, bio, location, mpesa_phone, phone, business_name")
+          .select("full_name, bio, location, mpesa_phone, phone, business_name, host_status, tra_license_number, verified_guide")
           .eq("id", uid)
           .maybeSingle()
 
         if (!active) return
+        const resolvedStatus =
+          (profile as any)?.host_status === "certified_guide" || (profile as any)?.verified_guide
+            ? "certified_guide"
+            : "local_host"
+        setHostStatus(resolvedStatus)
+        setTraLicenseNumber((profile as any)?.tra_license_number || "")
+        setSubmittedTraLicense((profile as any)?.tra_license_number || "")
         setFullName(profile?.full_name || localStorage.getItem("user_name") || "")
         setLocation(profile?.location || "")
         setBio(profile?.bio || "")
@@ -95,6 +106,39 @@ export default function HostSettings() {
       toast.error(err?.message || "Failed to save host settings.")
     } finally {
       setSaving(false)
+    }
+  }
+
+  async function handleSubmitCertification() {
+    if (!userId) {
+      toast.error("Please sign in to submit your TRA license.")
+      return
+    }
+    const cleanTra = traLicenseNumber.trim()
+    if (!cleanTra) {
+      toast.error("Please enter your TRA License Number.")
+      return
+    }
+
+    setSubmittingTra(true)
+    try {
+      const { error } = await supabase
+        .from("profiles")
+        .update({
+          tra_license_number: cleanTra,
+          host_status: "local_host",
+          updated_at: new Date().toISOString(),
+        } as any)
+        .eq("id", userId)
+
+      if (error) throw error
+      setSubmittedTraLicense(cleanTra)
+      toast.success("Submitted! Admin will verify your TRA license shortly.")
+    } catch (err: any) {
+      console.error("[HostSettings] TRA submit error:", err)
+      toast.error(err?.message || "Failed to submit TRA license.")
+    } finally {
+      setSubmittingTra(false)
     }
   }
 
@@ -232,6 +276,63 @@ export default function HostSettings() {
             />
           </div>
         </section>
+
+        {/* Section 2.5: Become a Certified Guide (shown for Local Hosts) */}
+        {hostStatus === "local_host" && (
+          <section className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200 dark:border-slate-800 space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div className="flex items-start gap-3">
+                <div className="size-10 rounded-2xl bg-blue-500/10 text-blue-500 flex items-center justify-center shrink-0">
+                  <BadgeCheck className="size-5" />
+                </div>
+                <div>
+                  <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
+                    Become a Certified Guide
+                  </h2>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    Submit your Tourism Regulatory Authority (TRA) license number to unlock in-person physical tours.
+                  </p>
+                </div>
+              </div>
+
+              {submittedTraLicense && (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 text-xs font-bold shrink-0">
+                  <ShieldCheck className="size-3.5" />
+                  Pending Review: {submittedTraLicense}
+                </span>
+              )}
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
+              <div className="flex-1 space-y-1.5">
+                <label
+                  htmlFor="tra-license-number"
+                  className="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400"
+                >
+                  TRA License Number
+                </label>
+                <input
+                  id="tra-license-number"
+                  type="text"
+                  value={traLicenseNumber}
+                  onChange={(e) => setTraLicenseNumber(e.target.value)}
+                  placeholder="e.g. TRA/KE/2026/00412"
+                  className="w-full h-12 px-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#0D6F73]/30"
+                />
+              </div>
+
+              <button
+                type="button"
+                disabled={submittingTra}
+                onClick={handleSubmitCertification}
+                className="min-h-[48px] px-6 rounded-full bg-[#0D6F73] hover:bg-[#095457] disabled:opacity-60 text-white text-sm font-bold shadow-sm inline-flex items-center justify-center gap-2 transition-transform active:scale-95 cursor-pointer shrink-0"
+              >
+                {submittingTra ? <Loader2 className="size-4 animate-spin" /> : <ShieldCheck className="size-4" />}
+                <span>{submittingTra ? "Submitting..." : "Submit for Verification"}</span>
+              </button>
+            </div>
+          </section>
+        )}
 
         {/* Section 3: Theme Toggle & Save */}
         <section className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200 dark:border-slate-800 space-y-6">

@@ -33,6 +33,7 @@ export const TOUR_CARD_SELECT = `
     is_verified,
     verified_guide,
     host_tier,
+    host_status,
     trust_score
   )
 `
@@ -87,6 +88,7 @@ export const TOUR_DETAIL_SELECT = `
     host_type,
     is_verified,
     host_tier,
+    host_status,
     verified_guide,
     rejected_as_guide,
     license_url,
@@ -113,6 +115,7 @@ export const TOUR_DETAIL_SELECT_SAFE = `
     host_type,
     is_verified,
     host_tier,
+    host_status,
     verified_guide,
     rejected_as_guide,
     license_url,
@@ -149,6 +152,9 @@ export function mapProfile(row?: Partial<ProfileRow> | null): Profile {
     host_type: r.host_type ?? null,
     is_verified: r.is_verified ?? false,
     host_tier: (r as any).host_tier ?? null,
+    host_status:
+      (r as any).host_status ??
+      ((r as any).verified_guide ? "certified_guide" : "local_host"),
     verified_guide: (r as any).verified_guide ?? false,
     rejected_as_guide: (r as any).rejected_as_guide ?? false,
     license_url: (r as any).license_url ?? null,

@@ -9,6 +9,7 @@ import TiltedCard from "./TiltedCard"
 import type { Tour } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { DirectMessageButton } from "@/components/common/DirectMessageButton"
+import { VerificationBadge } from "@/components/common/VerificationBadge"
 import {
  formatTourPrice,
  getHostInitials,
@@ -162,16 +163,19 @@ export const TourCard = memo(function TourCard({ tour, isWishlisted, onToggleWis
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center flex-wrap gap-1.5 min-w-0">
             <span className="text-xs font-medium text-muted-foreground truncate">{hostName}</span>
-            {tour.host?.is_verified && (
-              <BadgeCheck className="size-3.5 text-primary shrink-0" />
-            )}
-            {tour.host?.verified_guide ? (
-              <span className="text-[10px] bg-blue-500/10 border border-blue-500/30 text-blue-400 rounded-full px-2 py-0.5 font-bold flex items-center gap-1 shrink-0">
-                <BadgeCheck className="size-3 text-blue-400" />
+            <VerificationBadge
+              status={
+                tour.host?.host_status ??
+                (tour.host?.verified_guide ? "certified_guide" : "local_host")
+              }
+              size="sm"
+            />
+            {(tour.host?.host_status === "certified_guide" || tour.host?.verified_guide) ? (
+              <span className="text-[10px] bg-blue-500/10 border border-blue-500/30 text-blue-500 rounded-full px-2 py-0.5 font-bold flex items-center gap-1 shrink-0">
                 Certified Guide
               </span>
             ) : (
-              <span className="text-[10px] bg-teal-500/10 border border-teal-500/30 text-teal-400 rounded-full px-2 py-0.5 font-bold shrink-0">
+              <span className="text-[10px] bg-slate-500/10 border border-slate-400/30 text-slate-500 dark:text-slate-300 rounded-full px-2 py-0.5 font-bold shrink-0">
                 Local Host
               </span>
             )}

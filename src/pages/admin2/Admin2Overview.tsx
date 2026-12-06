@@ -72,13 +72,15 @@ export default function Admin2Overview() {
   const [loading, setLoading] = useState(true)
   const [bookings, setBookings] = useState<any[]>([])
   const [hostRequests, setHostRequests] = useState<any[]>([])
+  const [traRequests, setTraRequests] = useState<any[]>([])
   const [approvingId, setApprovingId] = useState<string | null>(null)
+  const [approvingTraId, setApprovingTraId] = useState<string | null>(null)
   const [platformStats, setPlatformStats] = useState({ totalUsers: 0, totalTours: 0 })
 
   const fetchAll = async () => {
     setLoading(true)
     try {
-      const [usersRes, toursRes, bookingsRes, reqRes] = await Promise.all([
+      const [usersRes, toursRes, bookingsRes, reqRes, traRes] = await Promise.all([
         supabase.from("profiles").select("id", { count: "exact", head: true }),
         supabase.from("tours").select("id", { count: "exact", head: true }),
         supabase
@@ -95,9 +97,18 @@ export default function Admin2Overview() {
           .select("id, user_id, status, created_at, profile:profiles(full_name, email)")
           .eq("status", "pending")
           .order("created_at", { ascending: false }),
+        supabase
+          .from("profiles")
+          .select("id, full_name, email, tra_license_number, host_status, updated_at")
+          .eq("host_status", "local_host")
+          .not("tra_license_number", "is", null)
+          .order("updated_at", { ascending: false }),
       ])
       setBookings(bookingsRes.data ?? [])
       setHostRequests((reqRes.data as any[]) ?? [])
+      setTraRequests(
+        ((traRes.data as any[]) ?? []).filter((r) => Boolean(r.tra_license_number?.trim()))
+      )
       setPlatformStats({
         totalUsers: usersRes.count ?? 0,
         totalTours: toursRes.count ?? 0,
@@ -120,7 +131,7 @@ export default function Admin2Overview() {
 
       const { error: profErr } = await supabase
         .from("profiles")
-        .update({ role: "host", onboarding_completed: false } as any)
+        .update({ role: "host", host_status: "local_host", onboarding_completed: false } as any)
         .eq("id", reqRow.user_id)
       if (profErr) throw profErr
 
@@ -129,6 +140,27 @@ export default function Admin2Overview() {
       console.error("Failed to approve host request:", err)
     } finally {
       setApprovingId(null)
+    }
+  }
+
+  const handleApproveTraCertification = async (hostRow: any) => {
+    setApprovingTraId(hostRow.id)
+    try {
+      const { error } = await supabase
+        .from("profiles")
+        .update({
+          host_status: "certified_guide",
+          verified_guide: true,
+          is_verified: true,
+        } as any)
+        .eq("id", hostRow.id)
+      if (error) throw error
+
+      setTraRequests((prev) => prev.filter((r) => r.id !== hostRow.id))
+    } catch (err) {
+      console.error("Failed to approve TRA certification:", err)
+    } finally {
+      setApprovingTraId(null)
     }
   }
 
@@ -429,6 +461,62 @@ export default function Admin2Overview() {
                     </tr>
                   )
                 })}
+              </tbody>
+            </table>
+          )}
+        </div>
+      </div>
+
+      {/* TRA Certification Requests */}
+      <div className="bg-[#111111] border border-white/10 rounded-xl overflow-hidden">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-white/10">
+          <div>
+            <h2 className="text-sm font-semibold text-white">TRA Certification Requests</h2>
+            <p className="text-xs text-gray-500 mt-0.5">
+              Local hosts requesting Certified Guide status for physical tours
+            </p>
+          </div>
+          <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-500/15 text-blue-400 border border-blue-500/30">
+            {traRequests.length} Pending
+          </span>
+        </div>
+
+        <div className="overflow-x-auto">
+          {traRequests.length === 0 ? (
+            <div className="py-10 text-center text-gray-500 text-xs">
+              No pending TRA certification requests right now.
+            </div>
+          ) : (
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-white/5 text-gray-500 text-xs uppercase tracking-wider">
+                  <th className="text-left px-5 py-3 font-medium">Host</th>
+                  <th className="text-left px-5 py-3 font-medium">TRA License Number</th>
+                  <th className="text-right px-5 py-3 font-medium">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/5">
+                {traRequests.map((hostRow) => (
+                  <tr key={hostRow.id} className="hover:bg-white/[0.02]">
+                    <td className="px-5 py-3.5">
+                      <p className="text-white font-medium">{hostRow.full_name || "Local Host"}</p>
+                      <p className="text-xs text-gray-500">{hostRow.email || hostRow.id}</p>
+                    </td>
+                    <td className="px-5 py-3.5 font-mono text-xs text-blue-300">
+                      {hostRow.tra_license_number}
+                    </td>
+                    <td className="px-5 py-3.5 text-right">
+                      <button
+                        type="button"
+                        disabled={approvingTraId === hostRow.id}
+                        onClick={() => handleApproveTraCertification(hostRow)}
+                        className="min-h-[48px] px-5 rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-xs font-bold disabled:opacity-50 cursor-pointer"
+                      >
+                        {approvingTraId === hostRow.id ? "Approving..." : "Approve"}
+                      </button>
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           )}

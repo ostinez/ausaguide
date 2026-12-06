@@ -6,6 +6,7 @@ import { findOrCreateDirectConversation } from "@/lib/api/follows"
 import { createNotification } from "@/lib/api/notifications"
 import { toast } from "sonner"
 import { cn } from "@/lib/utils"
+import { VerificationBadge } from "@/components/common/VerificationBadge"
 
 interface ConfirmedHostChat {
   hostId: string
@@ -20,6 +21,7 @@ interface ConfirmedHostChat {
   conversationId: string | null
   isCompleted: boolean
   completedDateLabel: string
+  hostStatus?: string | null
 }
 
 interface ChatMsg {
@@ -55,7 +57,7 @@ export default function MessagesPage() {
     try {
       const { data: bookings } = await supabase
         .from("bookings")
-        .select("id, host_id, guest_id, guest_name, total_price, payment_amount, status, booking_date, booking_time, host_confirmed_completion, traveler_confirmed_completion, tour:tours(title, duration_hours), host:profiles!bookings_host_id_fkey(full_name)")
+        .select("id, host_id, guest_id, guest_name, total_price, payment_amount, status, booking_date, booking_time, host_confirmed_completion, traveler_confirmed_completion, tour:tours(title, duration_hours), host:profiles!bookings_host_id_fkey(full_name, host_status, verified_guide)")
         .or(`guest_id.eq.${userId},host_id.eq.${userId}`)
         .not("status", "in", '("cancelled","declined")')
         .order("created_at", { ascending: false })
@@ -113,6 +115,10 @@ export default function MessagesPage() {
           conversationId: null,
           isCompleted,
           completedDateLabel,
+          hostStatus: isCurrentUserGuest
+            ? (b as any).host?.host_status ??
+              ((b as any).host?.verified_guide ? "certified_guide" : "local_host")
+            : null,
         })
       }
 
@@ -452,8 +458,9 @@ export default function MessagesPage() {
           {/* Chat Header + SOS / Report Button */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
             <div>
-              <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
-                {selectedHost ? selectedHost.hostName : "Select a conversation"}
+              <h2 className="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5">
+                <span>{selectedHost ? selectedHost.hostName : "Select a conversation"}</span>
+                {selectedHost && <VerificationBadge status={selectedHost.hostStatus} size="md" />}
               </h2>
               <p className="text-xs font-semibold text-[#0D6F73] dark:text-teal-400">
                 {selectedHost
