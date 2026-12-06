@@ -71,12 +71,14 @@ function CustomTooltip({ active, payload, label }: any) {
 export default function Admin2Overview() {
   const [loading, setLoading] = useState(true)
   const [bookings, setBookings] = useState<any[]>([])
+  const [hostRequests, setHostRequests] = useState<any[]>([])
+  const [approvingId, setApprovingId] = useState<string | null>(null)
   const [platformStats, setPlatformStats] = useState({ totalUsers: 0, totalTours: 0 })
 
   const fetchAll = async () => {
     setLoading(true)
     try {
-      const [usersRes, toursRes, bookingsRes] = await Promise.all([
+      const [usersRes, toursRes, bookingsRes, reqRes] = await Promise.all([
         supabase.from("profiles").select("id", { count: "exact", head: true }),
         supabase.from("tours").select("id", { count: "exact", head: true }),
         supabase
@@ -88,8 +90,14 @@ export default function Admin2Overview() {
             tours!inner(title, profiles!inner(full_name))
           `)
           .order("created_at", { ascending: false }),
+        supabase
+          .from("host_requests" as any)
+          .select("id, user_id, status, created_at, profile:profiles(full_name, email)")
+          .eq("status", "pending")
+          .order("created_at", { ascending: false }),
       ])
       setBookings(bookingsRes.data ?? [])
+      setHostRequests((reqRes.data as any[]) ?? [])
       setPlatformStats({
         totalUsers: usersRes.count ?? 0,
         totalTours: toursRes.count ?? 0,
@@ -98,6 +106,29 @@ export default function Admin2Overview() {
       console.error("Dashboard fetch error:", e)
     } finally {
       setLoading(false)
+    }
+  }
+
+  const handleApproveHostRequest = async (reqRow: any) => {
+    setApprovingId(reqRow.id)
+    try {
+      const { error: reqErr } = await supabase
+        .from("host_requests" as any)
+        .update({ status: "approved" })
+        .eq("id", reqRow.id)
+      if (reqErr) throw reqErr
+
+      const { error: profErr } = await supabase
+        .from("profiles")
+        .update({ role: "host", onboarding_completed: false } as any)
+        .eq("id", reqRow.user_id)
+      if (profErr) throw profErr
+
+      setHostRequests((prev) => prev.filter((r) => r.id !== reqRow.id))
+    } catch (err) {
+      console.error("Failed to approve host request:", err)
+    } finally {
+      setApprovingId(null)
     }
   }
 
@@ -339,6 +370,65 @@ export default function Admin2Overview() {
                     </tr>
                   ))
                 )}
+              </tbody>
+            </table>
+          )}
+        </div>
+      </div>
+
+      {/* Pending Host Requests */}
+      <div className="bg-[#111111] border border-white/10 rounded-xl overflow-hidden">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-white/10">
+          <div>
+            <h2 className="text-sm font-semibold text-white">Pending Host Requests</h2>
+            <p className="text-xs text-gray-500 mt-0.5">
+              Travelers requesting to become verified hosts
+            </p>
+          </div>
+          <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30">
+            {hostRequests.length} Pending
+          </span>
+        </div>
+
+        <div className="overflow-x-auto">
+          {hostRequests.length === 0 ? (
+            <div className="py-10 text-center text-gray-500 text-xs">
+              No pending host requests right now.
+            </div>
+          ) : (
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-white/5 text-gray-500 text-xs uppercase tracking-wider">
+                  <th className="text-left px-5 py-3 font-medium">Traveler</th>
+                  <th className="text-left px-5 py-3 font-medium">Requested</th>
+                  <th className="text-right px-5 py-3 font-medium">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/5">
+                {hostRequests.map((reqRow) => {
+                  const prof = Array.isArray(reqRow.profile) ? reqRow.profile[0] : reqRow.profile
+                  return (
+                    <tr key={reqRow.id} className="hover:bg-white/[0.02]">
+                      <td className="px-5 py-3.5">
+                        <p className="text-white font-medium">{prof?.full_name || "Traveler"}</p>
+                        <p className="text-xs text-gray-500">{prof?.email || reqRow.user_id}</p>
+                      </td>
+                      <td className="px-5 py-3.5 text-xs text-gray-400">
+                        {new Date(reqRow.created_at).toLocaleDateString("en-KE")}
+                      </td>
+                      <td className="px-5 py-3.5 text-right">
+                        <button
+                          type="button"
+                          disabled={approvingId === reqRow.id}
+                          onClick={() => handleApproveHostRequest(reqRow)}
+                          className="px-4 py-2 rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-xs font-bold disabled:opacity-50 cursor-pointer"
+                        >
+                          {approvingId === reqRow.id ? "Approving..." : "Approve"}
+                        </button>
+                      </td>
+                    </tr>
+                  )
+                })}
               </tbody>
             </table>
           )}

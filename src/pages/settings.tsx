@@ -71,6 +71,8 @@ export default function SettingsPage() {
  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
  const [deleteStep, setDeleteStep] = useState<1 | 2>(1)
  const [deleteReason, setDeleteReason] = useState("I'm taking a break from traveling")
+ const [becomeHostOpen, setBecomeHostOpen] = useState(false)
+ const [requestingHost, setRequestingHost] = useState(false)
 
 
  // Personal Info
@@ -257,6 +259,29 @@ export default function SettingsPage() {
  toast.error(err.message || "Failed to export data. Please try again.")
  } finally {
  setExporting(false)
+ }
+ }
+
+ async function handleRequestBecomeHost() {
+ if (!userId) {
+ toast.error("Please log in first.")
+ return
+ }
+ setRequestingHost(true)
+ try {
+ const { error } = await supabase
+ .from("host_requests" as any)
+ .insert({ user_id: userId, status: "pending" })
+
+ if (error) throw error
+
+ toast.success("Request sent! Admin will review it shortly.")
+ setBecomeHostOpen(false)
+ } catch (err: any) {
+ console.error("Become a Host request failed:", err)
+ toast.error(err?.message || "Failed to send host request. Please try again.")
+ } finally {
+ setRequestingHost(false)
  }
  }
 
@@ -1381,6 +1406,24 @@ export default function SettingsPage() {
  </div>
  )}
 
+ {role !== "host" && (
+ <div className="mt-8 pt-6 border-t border-slate-200 dark:border-slate-800/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+ <div>
+ <p className="text-xs font-bold text-slate-900 dark:text-white">Become a Host</p>
+ <p className="text-xs text-slate-500 dark:text-slate-400">
+ Share local Kenyan experiences and earn M-Pesa payouts while keeping your past trips.
+ </p>
+ </div>
+ <button
+ type="button"
+ onClick={() => setBecomeHostOpen(true)}
+ className="min-h-[48px] px-6 rounded-full bg-[#F4A261] hover:bg-[#e5924f] text-slate-950 text-xs font-bold inline-flex items-center justify-center cursor-pointer active:scale-95 transition-transform shrink-0"
+ >
+ Become a Host
+ </button>
+ </div>
+ )}
+
  <div className="mt-8 pt-6 border-t border-slate-200 dark:border-slate-800/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
  <div>
  <p className="text-xs font-bold text-slate-900 dark:text-white">Account Deletion</p>
@@ -1397,6 +1440,38 @@ export default function SettingsPage() {
  </button>
  </div>
  </form>
+
+ {becomeHostOpen && (
+ <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
+ <div className="w-full max-w-md rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-2xl space-y-5 animate-in zoom-in-95 duration-200">
+ <div className="space-y-2">
+ <h3 className="text-xl font-extrabold text-slate-900 dark:text-white">Become a Host?</h3>
+ <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+ Are you sure you want to become a Host? You&rsquo;ll keep your past trips, but will need to set up your M-Pesa payout details.
+ </p>
+ </div>
+ <div className="flex justify-end gap-3 pt-1">
+ <Button
+ type="button"
+ variant="outline"
+ onClick={() => setBecomeHostOpen(false)}
+ disabled={requestingHost}
+ className="min-h-[48px] rounded-full text-xs"
+ >
+ Cancel
+ </Button>
+ <Button
+ type="button"
+ onClick={handleRequestBecomeHost}
+ disabled={requestingHost}
+ className="min-h-[48px] rounded-full text-xs bg-[#0D6F73] hover:bg-[#095457] text-white"
+ >
+ {requestingHost ? "Sending..." : "Confirm Request"}
+ </Button>
+ </div>
+ </div>
+ </div>
+ )}
 
  {deleteConfirmOpen && activeTab !== "privacy" && (
  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">

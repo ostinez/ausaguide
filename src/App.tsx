@@ -22,6 +22,7 @@ const BookingConfirmation = lazy(() => import("@/pages/BookingConfirmation"))
 const AuthPage = lazy(() => import("@/pages/auth"))
 const DashboardPage = lazy(() => import("@/pages/TravelerDashboard"))
 const TravelerOnboardingPage = lazy(() => import("@/pages/TravelerOnboarding"))
+const HostOnboardingPage = lazy(() => import("@/pages/HostOnboarding"))
 const MyToursPage = lazy(() => import("@/pages/MyTours"))
 const FinancialsPage = lazy(() => import("@/pages/Financials"))
 const HostEarningsDashboard = lazy(() => import("@/pages/HostEarningsDashboard"))
@@ -191,6 +192,7 @@ export default function App() {
           {/* Traveler Workspace (Option C Sidebar + MobileNav) */}
           <Route element={<ProtectedRoute allowedRoles={["traveler", "host", "admin"]} />}>
             <Route path="/traveler-onboarding" element={<TravelerOnboardingPage />} />
+            <Route path="/host-onboarding" element={<HostOnboardingPage />} />
             <Route element={<TravelerLayout />}>
               <Route path="/dashboard" element={<DashboardPage />} />
               <Route path="/tours" element={<ToursPage />} />
