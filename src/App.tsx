@@ -3,13 +3,17 @@ import { Routes, Route, useLocation, Navigate } from "react-router-dom"
 import { Analytics } from "@vercel/analytics/react"
 import { SpeedInsights } from "@vercel/speed-insights/react"
 import { Layout } from "@/components/layout/layout"
-import { HostLayout } from "@/components/layout/HostLayout"
-import { TravelerLayout } from "@/components/layout/TravelerLayout"
-import { RoleAwareLayout, useIsHostRole } from "@/components/layout/RoleAwareLayout"
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute"
 import { trackEvent } from "@/lib/posthog"
-import { CookieBanner } from "@/components/layout/CookieBanner"
 import { ThemeProvider } from "@/contexts/ThemeContext"
+
+const CookieBanner = lazy(() =>
+  import("@/components/layout/CookieBanner").then((m) => ({ default: m.CookieBanner }))
+)
+
+const HostLayout = lazy(() => import("@/components/layout/HostLayout"))
+const TravelerLayout = lazy(() => import("@/components/layout/TravelerLayout"))
+const RoleAwareLayout = lazy(() => import("@/components/layout/RoleAwareLayout"))
 
 // Eager load Home for maximum initial LCP speed
 import Home from "@/pages/Home"
@@ -102,8 +106,8 @@ function ScrollToTop() {
 }
 
 function RoleAwareSettings() {
-  const isHost = useIsHostRole()
-  return isHost ? <HostSettingsPage /> : <SettingsPage />
+  const role = localStorage.getItem("user_role")
+  return role === "host" ? <HostSettingsPage /> : <SettingsPage />
 }
 
 /**
@@ -232,7 +236,9 @@ export default function App() {
           </Route>
         </Routes>
       </Suspense>
-      <CookieBanner />
+      <Suspense fallback={null}>
+        <CookieBanner />
+      </Suspense>
       <Analytics />
       <SpeedInsights />
     </ThemeProvider>

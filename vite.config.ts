@@ -45,8 +45,9 @@ export default defineConfig({
           if (id.includes("gsap")) return "vendor-gsap"
           if (id.includes("lucide-react")) return "vendor-icons"
           if (id.includes("date-fns")) return "vendor-date"
+          if (id.includes("@vercel")) return "vendor-analytics"
           if (id.includes("motion")) return "vendor-motion"
-          if (id.includes("@radix-ui")) return "vendor-ui"
+          if (id.includes("@radix-ui") || id.includes("sonner")) return "vendor-ui"
         },
       },
     },

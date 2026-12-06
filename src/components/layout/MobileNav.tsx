@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react"
+import { useState, useEffect, lazy, Suspense } from "react"
 import { Link, useLocation } from "react-router-dom"
 import {
   Home,
@@ -19,7 +19,11 @@ import {
 } from "lucide-react"
 import { useUser } from "@/hooks/useUser"
 import { supabase } from "@/lib/supabase"
-import { CreateContentModal } from "@/components/feed/CreateContentModal"
+const CreateContentModal = lazy(() =>
+  import("@/components/feed/CreateContentModal").then((m) => ({
+    default: m.CreateContentModal,
+  }))
+)
 import { cn } from "@/lib/utils"
 
 export function MobileNav() {
@@ -181,7 +185,11 @@ export function MobileNav() {
         </div>
       </nav>
 
-      <CreateContentModal open={createOpen} onClose={() => setCreateOpen(false)} />
+      {createOpen && (
+        <Suspense fallback={null}>
+          <CreateContentModal open={createOpen} onClose={() => setCreateOpen(false)} />
+        </Suspense>
+      )}
     </>
   )
 }

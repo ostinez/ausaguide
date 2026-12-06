@@ -1,18 +1,31 @@
-import { useState, useEffect } from "react"
+import { useState, useEffect, lazy, Suspense } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { useUser } from "@/hooks/useUser"
 import { HeroSection } from "@/components/landing/HeroSection"
-import { UrgentMatchModal } from "@/components/ui/UrgentMatchModal"
-import { ToursPreview } from "@/components/landing/tours-preview"
-import { DiscoverToursStack } from "@/components/landing/discover-tours-stack"
-import { ImpactPreview } from "@/components/landing/impact-preview"
-import { CTASection } from "@/components/landing/cta-section"
-import { TikTokWidget } from "@/components/home/TikTokWidget"
 import { useSEO } from "@/hooks/useSEO"
 import { JsonLd } from "@/components/seo/JsonLd"
-import ProfileCard from "@/components/ui/ProfileCard"
 import founderPhoto from "../assets/images/founder/austin-mbote.webp"
 import { ArrowRight } from "lucide-react"
+
+const UrgentMatchModal = lazy(() =>
+  import("@/components/ui/UrgentMatchModal").then((m) => ({ default: m.UrgentMatchModal }))
+)
+const ToursPreview = lazy(() =>
+  import("@/components/landing/tours-preview").then((m) => ({ default: m.ToursPreview }))
+)
+const DiscoverToursStack = lazy(() =>
+  import("@/components/landing/discover-tours-stack").then((m) => ({ default: m.DiscoverToursStack }))
+)
+const ImpactPreview = lazy(() =>
+  import("@/components/landing/impact-preview").then((m) => ({ default: m.ImpactPreview }))
+)
+const CTASection = lazy(() =>
+  import("@/components/landing/cta-section").then((m) => ({ default: m.CTASection }))
+)
+const TikTokWidget = lazy(() =>
+  import("@/components/home/TikTokWidget").then((m) => ({ default: m.TikTokWidget }))
+)
+const ProfileCard = lazy(() => import("@/components/ui/ProfileCard"))
 
 export default function Home() {
   const navigate = useNavigate()
@@ -147,23 +160,27 @@ export default function Home() {
         </div>
       </section>
 
-      <UrgentMatchModal isOpen={urgentMatchOpen} onClose={() => setUrgentMatchOpen(false)} />
+      <Suspense fallback={null}>
+        {urgentMatchOpen && (
+          <UrgentMatchModal isOpen={urgentMatchOpen} onClose={() => setUrgentMatchOpen(false)} />
+        )}
 
-      <div className="defer-render">
-        <ToursPreview />
-      </div>
-      <div className="defer-render">
-        <DiscoverToursStack />
-      </div>
-      <div className="defer-render">
-        <ImpactPreview />
-      </div>
-      <div className="defer-render">
-        <TikTokWidget />
-      </div>
-      <div className="defer-render">
-        <CTASection />
-      </div>
+        <div className="defer-render">
+          <ToursPreview />
+        </div>
+        <div className="defer-render">
+          <DiscoverToursStack />
+        </div>
+        <div className="defer-render">
+          <ImpactPreview />
+        </div>
+        <div className="defer-render">
+          <TikTokWidget />
+        </div>
+        <div className="defer-render">
+          <CTASection />
+        </div>
+      </Suspense>
 
       {/* Founder Section */}
       <section className="bg-transparent py-20 px-6 border-t border-[#235E5D]/40 relative overflow-hidden flex flex-col items-center">
@@ -176,21 +193,23 @@ export default function Home() {
         </div>
         
         <div className="flex justify-center w-full max-w-sm relative z-10">
-          <ProfileCard
-            name="Austin M. Mbote"
-            title="Founder & Lead Developer"
-            status="Building connections"
-            contactText="Let's Connect"
-            avatarUrl={founderPhoto}
-            showUserInfo={true}
-            enableTilt={true}
-            enableMobileTilt={true}
-            behindGlowEnabled={true}
-            behindGlowColor="rgba(49, 121, 120, 0.4)"
-            innerGradient="linear-gradient(145deg, rgba(24, 73, 72, 0.8), rgba(17, 59, 58, 0.9))"
-            onContactClick={() => window.open('https://www.linkedin.com/in/austin-murithi-5343aa402', '_blank')}
-            onAvatarClick={() => window.location.href = '/about#founder-story'}
-          />
+          <Suspense fallback={<div className="h-72 w-full rounded-3xl bg-slate-200/40 animate-pulse" />}>
+            <ProfileCard
+              name="Austin M. Mbote"
+              title="Founder & Lead Developer"
+              status="Building connections"
+              contactText="Let's Connect"
+              avatarUrl={founderPhoto}
+              showUserInfo={true}
+              enableTilt={true}
+              enableMobileTilt={true}
+              behindGlowEnabled={true}
+              behindGlowColor="rgba(49, 121, 120, 0.4)"
+              innerGradient="linear-gradient(145deg, rgba(24, 73, 72, 0.8), rgba(17, 59, 58, 0.9))"
+              onContactClick={() => window.open('https://www.linkedin.com/in/austin-murithi-5343aa402', '_blank')}
+              onAvatarClick={() => window.location.href = '/about#founder-story'}
+            />
+          </Suspense>
         </div>
       </section>
     </div>
