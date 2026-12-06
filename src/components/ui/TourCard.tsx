@@ -1,6 +1,6 @@
 import { memo } from "react"
 import { useNavigate } from "react-router-dom"
-import { Clock, Heart, BadgeCheck, MapPin, Star, ArrowRight } from "lucide-react"
+import { Clock, Heart, MapPin, Star, ArrowRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { SpotlightCard } from "@/components/ui/SpotlightCard"

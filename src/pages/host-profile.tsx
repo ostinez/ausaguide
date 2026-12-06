@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { useParams, Link, useNavigate } from "react-router-dom"
-import { MapPin, AlertCircle, ArrowLeft, BadgeCheck, Star, Bookmark, MessageSquare, Camera, GraduationCap } from "lucide-react"
+import { MapPin, AlertCircle, ArrowLeft, Star, Bookmark, MessageSquare, Camera, GraduationCap } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
