@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
-import { Loader2, LogOut, Save } from "lucide-react"
+import { Loader2, LogOut, Moon, Save, Sun } from "lucide-react"
 import { toast } from "sonner"
 import { supabase } from "@/lib/supabase"
 import { SkeletonDashboard } from "@/components/ui/Skeleton"
+import { Switch } from "@/components/ui/switch"
+import { useTheme } from "@/contexts/ThemeContext"
 
 export default function HostSettings() {
+  const { theme, toggleTheme } = useTheme()
   const [userId, setUserId] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -13,6 +16,7 @@ export default function HostSettings() {
   const [mpesaPhone, setMpesaPhone] = useState("")
   const [businessName, setBusinessName] = useState("")
   const [fullName, setFullName] = useState("")
+  const [location, setLocation] = useState("")
   const [bio, setBio] = useState("")
 
   useEffect(() => {
@@ -29,15 +33,20 @@ export default function HostSettings() {
 
         const { data: profile } = await supabase
           .from("profiles")
-          .select("full_name, bio, mpesa_phone, phone")
+          .select("full_name, bio, location, mpesa_phone, phone, business_name")
           .eq("id", uid)
           .maybeSingle()
 
         if (!active) return
         setFullName(profile?.full_name || localStorage.getItem("user_name") || "")
+        setLocation(profile?.location || "")
         setBio(profile?.bio || "")
         setMpesaPhone((profile as any)?.mpesa_phone || profile?.phone || "")
-        setBusinessName(localStorage.getItem(`host_business_name_${uid}`) || "")
+        setBusinessName(
+          (profile as any)?.business_name ||
+            localStorage.getItem(`host_business_name_${uid}`) ||
+            ""
+        )
       } catch (err) {
         console.error("[HostSettings] load error:", err)
         toast.error("Failed to load host settings.")
@@ -64,10 +73,13 @@ export default function HostSettings() {
         .from("profiles")
         .update({
           full_name: fullName.trim() || null,
+          location: location.trim() || null,
           bio: bio.trim() || null,
           mpesa_phone: mpesaPhone.trim() || null,
+          phone: mpesaPhone.trim() || null,
+          business_name: businessName.trim() || null,
           updated_at: new Date().toISOString(),
-        })
+        } as any)
         .eq("id", userId)
 
       if (error) throw error
@@ -91,88 +103,123 @@ export default function HostSettings() {
   }
 
   return (
-    <form onSubmit={handleSave} className="max-w-4xl space-y-6 pb-16">
-      {/* Header */}
-      <div>
-        <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
-          Host Settings
-        </h1>
-        <p className="text-sm text-slate-500 mt-1">
-          Configure your M-Pesa payout destination and public host profile.
-        </p>
-      </div>
-
-      {/* Section 1: Payout Details */}
-      <section className="bg-white rounded-3xl p-6 sm:p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 space-y-5">
-        <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-          <div>
-            <h2 className="text-lg font-extrabold text-slate-900">Payout Details</h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Where your tour earnings are settled automatically.
-            </p>
-          </div>
-          <span className="px-3 py-1 rounded-full bg-[#0D6F73]/10 text-[#0D6F73] text-xs font-bold">
-            M-Pesa Express
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-          <div className="space-y-1.5">
-            <label htmlFor="mpesa-phone" className="block text-xs font-bold text-slate-700">
-              M-Pesa Phone Number
-            </label>
-            <input
-              id="mpesa-phone"
-              type="tel"
-              value={mpesaPhone}
-              onChange={(e) => setMpesaPhone(e.target.value)}
-              placeholder="+254 7XX XXX XXX"
-              className="w-full min-h-[46px] px-4 rounded-2xl border border-slate-200 bg-[#FAF9F6] text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0D6F73]/30 focus:border-[#0D6F73]"
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <label htmlFor="business-name" className="block text-xs font-bold text-slate-700">
-              Business Name
-            </label>
-            <input
-              id="business-name"
-              type="text"
-              value={businessName}
-              onChange={(e) => setBusinessName(e.target.value)}
-              placeholder="Your registered or display business name"
-              className="w-full min-h-[46px] px-4 rounded-2xl border border-slate-200 bg-[#FAF9F6] text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0D6F73]/30 focus:border-[#0D6F73]"
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* Section 2: Profile Info */}
-      <section className="bg-white rounded-3xl p-6 sm:p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 space-y-5">
-        <div className="border-b border-slate-100 pb-4">
-          <h2 className="text-lg font-extrabold text-slate-900">Profile Info</h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Visible to travelers on your tour pages and host profile.
+    <div className="min-h-full bg-[#FAF9F6] dark:bg-slate-950 text-slate-900 dark:text-white pb-16">
+      <form onSubmit={handleSave} className="max-w-4xl space-y-6">
+        {/* Header */}
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white">
+            Host Settings
+          </h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+            Configure your M-Pesa payout destination, public host profile, and theme preferences.
           </p>
         </div>
 
-        <div className="space-y-5">
-          <div className="space-y-1.5">
-            <label htmlFor="host-name" className="block text-xs font-bold text-slate-700">
-              Name
-            </label>
-            <input
-              id="host-name"
-              type="text"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              placeholder="Your full name"
-              className="w-full min-h-[46px] px-4 rounded-2xl border border-slate-200 bg-[#FAF9F6] text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0D6F73]/30 focus:border-[#0D6F73]"
-            />
+        {/* Section 1: Payout Details */}
+        <section className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200 dark:border-slate-800 space-y-5">
+          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
+            <div>
+              <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
+                Payout Details
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                Where your tour earnings are settled automatically.
+              </p>
+            </div>
+            <span className="px-3 py-1 rounded-full bg-[#0D6F73]/10 dark:bg-teal-500/15 text-[#0D6F73] dark:text-teal-400 text-xs font-bold">
+              M-Pesa Express
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div className="space-y-1.5">
+              <label
+                htmlFor="mpesa-phone"
+                className="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400"
+              >
+                M-Pesa Phone Number
+              </label>
+              <input
+                id="mpesa-phone"
+                type="tel"
+                value={mpesaPhone}
+                onChange={(e) => setMpesaPhone(e.target.value)}
+                placeholder="+254 7XX XXX XXX"
+                className="w-full h-12 px-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#0D6F73]/30"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label
+                htmlFor="business-name"
+                className="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400"
+              >
+                Business Name
+              </label>
+              <input
+                id="business-name"
+                type="text"
+                value={businessName}
+                onChange={(e) => setBusinessName(e.target.value)}
+                placeholder="Your registered or display business name"
+                className="w-full h-12 px-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#0D6F73]/30"
+              />
+            </div>
+          </div>
+        </section>
+
+        {/* Section 2: Profile Info */}
+        <section className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200 dark:border-slate-800 space-y-5">
+          <div className="border-b border-slate-100 dark:border-slate-800 pb-4">
+            <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
+              Profile Info
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              Visible to travelers on your tour pages and host profile.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div className="space-y-1.5">
+              <label
+                htmlFor="host-name"
+                className="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400"
+              >
+                Name
+              </label>
+              <input
+                id="host-name"
+                type="text"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder="Your full name"
+                className="w-full h-12 px-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#0D6F73]/30"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label
+                htmlFor="host-location"
+                className="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400"
+              >
+                Location
+              </label>
+              <input
+                id="host-location"
+                type="text"
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+                placeholder="e.g. Nairobi, Kenya"
+                className="w-full h-12 px-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#0D6F73]/30"
+              />
+            </div>
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="host-bio" className="block text-xs font-bold text-slate-700">
+            <label
+              htmlFor="host-bio"
+              className="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400"
+            >
               Bio
             </label>
             <textarea
@@ -181,14 +228,38 @@ export default function HostSettings() {
               value={bio}
               onChange={(e) => setBio(e.target.value)}
               placeholder="Tell travelers about your background and guiding style..."
-              className="w-full p-4 rounded-2xl border border-slate-200 bg-[#FAF9F6] text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0D6F73]/30 focus:border-[#0D6F73]"
+              className="w-full p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#0D6F73]/30"
+            />
+          </div>
+        </section>
+
+        {/* Section 3: Theme Toggle & Save */}
+        <section className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200 dark:border-slate-800 space-y-6">
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="size-10 rounded-2xl bg-[#0D6F73]/10 dark:bg-teal-500/15 text-[#0D6F73] dark:text-teal-400 flex items-center justify-center shrink-0">
+                {theme === "dark" ? <Moon className="size-5" /> : <Sun className="size-5" />}
+              </div>
+              <div>
+                <p className="text-sm font-bold text-slate-900 dark:text-white">
+                  Dark Mode / Light Mode
+                </p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Switch your workspace appearance between light and dark themes.
+                </p>
+              </div>
+            </div>
+            <Switch
+              checked={theme === "dark"}
+              onCheckedChange={toggleTheme}
+              aria-label="Toggle Dark Mode"
             />
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
             <Link
               to="/logout"
-              className="min-h-[48px] px-5 rounded-full border border-red-200 text-red-600 hover:bg-red-50 text-sm font-bold inline-flex items-center gap-2 transition-colors"
+              className="min-h-[48px] px-5 rounded-full border border-red-200 dark:border-red-500/30 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 text-sm font-bold inline-flex items-center gap-2 transition-colors"
             >
               <LogOut className="size-4" />
               <span>Log out</span>
@@ -197,14 +268,14 @@ export default function HostSettings() {
             <button
               type="submit"
               disabled={saving}
-              className="min-h-[48px] px-7 rounded-full bg-[#0D6F73] hover:bg-[#095659] disabled:opacity-60 text-white text-sm font-bold shadow-sm inline-flex items-center gap-2 transition-colors cursor-pointer"
+              className="min-h-[48px] px-8 rounded-full bg-[#0D6F73] hover:bg-[#095457] disabled:opacity-60 text-white text-sm font-bold shadow-sm inline-flex items-center gap-2 transition-transform active:scale-95 cursor-pointer"
             >
               {saving ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
               <span>{saving ? "Saving..." : "Save Changes"}</span>
             </button>
           </div>
-        </div>
-      </section>
-    </form>
+        </section>
+      </form>
+    </div>
   )
 }
