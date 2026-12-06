@@ -93,19 +93,19 @@ export default function HostBookings() {
   }
 
   return (
-    <div className="space-y-6 pb-16">
+    <div className="space-y-6 pb-16 bg-[#FAF9F6] dark:bg-slate-950 text-slate-900 dark:text-white">
       {/* Header */}
       <div>
-        <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
+        <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white">
           Manage Bookings
         </h1>
-        <p className="text-sm text-slate-500 mt-1">
+        <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
           Review incoming booking requests and track your upcoming confirmed tours.
         </p>
       </div>
 
       {/* Tabs */}
-      <div className="inline-flex items-center gap-2 p-1.5 rounded-2xl bg-white border border-slate-200/80 shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
+      <div className="inline-flex items-center gap-2 p-1.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
         <button
           type="button"
           onClick={() => setActiveTab("pending")}
@@ -113,7 +113,7 @@ export default function HostBookings() {
             "px-5 py-2.5 rounded-xl text-sm flex items-center gap-2 transition-colors cursor-pointer",
             activeTab === "pending"
               ? "font-bold bg-[#0D6F73] text-white"
-              : "font-semibold text-slate-600 hover:bg-slate-100"
+              : "font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700"
           )}
         >
           <span>Pending Requests</span>
@@ -122,7 +122,7 @@ export default function HostBookings() {
               "px-2 py-0.5 rounded-full text-[11px] font-extrabold",
               activeTab === "pending"
                 ? "bg-[#F4A261] text-slate-950"
-                : "bg-slate-100 text-slate-700"
+                : "bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200"
             )}
           >
             {pendingBookings.length}
@@ -136,7 +136,7 @@ export default function HostBookings() {
             "px-5 py-2.5 rounded-xl text-sm flex items-center gap-2 transition-colors cursor-pointer",
             activeTab === "upcoming"
               ? "font-bold bg-[#0D6F73] text-white"
-              : "font-semibold text-slate-600 hover:bg-slate-100"
+              : "font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700"
           )}
         >
           <span>Upcoming</span>
@@ -145,7 +145,7 @@ export default function HostBookings() {
               "px-2 py-0.5 rounded-full text-[11px] font-bold",
               activeTab === "upcoming"
                 ? "bg-white/20 text-white"
-                : "bg-slate-100 text-slate-700"
+                : "bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200"
             )}
           >
             {upcomingBookings.length}
@@ -155,12 +155,12 @@ export default function HostBookings() {
 
       {/* Booking Cards */}
       {displayedBookings.length === 0 ? (
-        <div className="bg-white rounded-3xl p-10 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 text-center space-y-2">
-          <Inbox className="size-10 text-slate-300 mx-auto" />
-          <h2 className="text-base font-extrabold text-slate-900">
+        <div className="bg-white dark:bg-slate-900 rounded-3xl p-10 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200 dark:border-slate-800 text-center space-y-2">
+          <Inbox className="size-10 text-slate-300 dark:text-slate-600 mx-auto" />
+          <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
             {activeTab === "pending" ? "No pending requests" : "No upcoming bookings"}
           </h2>
-          <p className="text-sm text-slate-500 max-w-md mx-auto">
+          <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
             {activeTab === "pending"
               ? "New traveler booking requests for your tours will appear here."
               : "Confirmed tours will appear here once you accept incoming requests."}
@@ -191,10 +191,10 @@ export default function HostBookings() {
               <article
                 key={booking.id}
                 className={cn(
-                  "bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5",
+                  "bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5",
                   isPending
                     ? "border-2 border-[#F4A261]/60"
-                    : "border border-slate-200/80"
+                    : "border border-slate-200 dark:border-slate-800"
                 )}
               >
                 <div className="flex items-start sm:items-center gap-4">
@@ -202,41 +202,41 @@ export default function HostBookings() {
                     className={cn(
                       "size-12 rounded-2xl font-extrabold text-sm flex items-center justify-center shrink-0",
                       isPending
-                        ? "bg-[#F4A261]/20 text-[#b45309]"
-                        : "bg-emerald-50 text-emerald-700"
+                        ? "bg-[#F4A261]/20 text-[#b45309] dark:text-[#F4A261]"
+                        : "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
                     )}
                   >
                     {getInitials(guestName)}
                   </div>
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="text-base font-extrabold text-slate-900">{guestName}</h2>
+                      <h2 className="text-base font-extrabold text-slate-900 dark:text-white">{guestName}</h2>
                       <span
                         className={cn(
                           "px-2.5 py-0.5 rounded-full text-[11px] font-bold",
                           isPending
-                            ? "bg-[#F4A261]/15 text-[#b45309]"
-                            : "bg-emerald-100 text-emerald-700"
+                            ? "bg-[#F4A261]/15 text-[#b45309] dark:text-[#F4A261]"
+                            : "bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
                         )}
                       >
                         {isPending ? "Pending Approval" : "Confirmed"}
                       </span>
                     </div>
-                    <p className="text-sm font-semibold text-[#0D6F73]">{tourTitle}</p>
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 pt-0.5">
+                    <p className="text-sm font-semibold text-[#0D6F73] dark:text-teal-400">{tourTitle}</p>
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400 pt-0.5">
                       <span className="inline-flex items-center gap-1">
-                        <Calendar className="size-3.5 text-slate-400" />
-                        <strong className="text-slate-700">{formattedDate}</strong>
+                        <Calendar className="size-3.5 text-slate-400 dark:text-slate-500" />
+                        <strong className="text-slate-700 dark:text-slate-200">{formattedDate}</strong>
                       </span>
                       <span className="inline-flex items-center gap-1">
-                        <Users className="size-3.5 text-slate-400" />
-                        <strong className="text-slate-700">
+                        <Users className="size-3.5 text-slate-400 dark:text-slate-500" />
+                        <strong className="text-slate-700 dark:text-slate-200">
                           {guestsCount} {guestsCount === 1 ? "Traveler" : "Travelers"}
                         </strong>
                       </span>
                       <span>
                         Total:{" "}
-                        <strong className="text-slate-900">
+                        <strong className="text-slate-900 dark:text-white">
                           KES {totalAmount.toLocaleString()}
                         </strong>
                       </span>
@@ -251,7 +251,7 @@ export default function HostBookings() {
                         type="button"
                         disabled={isBusy}
                         onClick={() => handleStatusChange(booking.id, "declined")}
-                        className="min-h-[44px] px-5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 disabled:opacity-50 text-sm font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                        className="min-h-[48px] px-5 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 text-sm font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                       >
                         <X className="size-4" />
                         <span>Decline</span>
@@ -260,7 +260,7 @@ export default function HostBookings() {
                         type="button"
                         disabled={isBusy}
                         onClick={() => handleStatusChange(booking.id, "confirmed")}
-                        className="min-h-[44px] px-6 rounded-xl bg-[#0D6F73] hover:bg-[#095659] disabled:opacity-50 text-white text-sm font-bold shadow-sm inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                        className="min-h-[48px] px-6 rounded-xl bg-[#0D6F73] hover:bg-[#095659] disabled:opacity-50 text-white text-sm font-bold shadow-sm inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                       >
                         <Check className="size-4" />
                         <span>Accept</span>
@@ -269,7 +269,7 @@ export default function HostBookings() {
                   ) : (
                     <Link
                       to="/messages"
-                      className="min-h-[44px] px-5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-bold inline-flex items-center gap-1.5 transition-colors"
+                      className="min-h-[48px] px-5 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 text-sm font-bold inline-flex items-center gap-1.5 transition-colors"
                     >
                       <MessageSquare className="size-4" />
                       <span>Message Traveler</span>

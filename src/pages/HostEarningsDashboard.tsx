@@ -304,14 +304,14 @@ export default function HostEarningsDashboard() {
   const goalPct = Math.min(100, Math.round((monthlyEarned / monthlyGoal) * 100))
 
   return (
-    <div className="space-y-6 pb-16 animate-in fade-in duration-300">
+    <div className="space-y-6 pb-16 bg-[#FAF9F6] dark:bg-slate-950 text-slate-900 dark:text-white animate-in fade-in duration-300">
       {/* ── Header ── */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
+          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white">
             {loading ? "Host Earnings" : getGreeting(hostProfile?.full_name)}
           </h1>
-          <p className="text-sm text-slate-500 mt-1 flex items-center gap-1.5">
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 flex items-center gap-1.5">
             <Sparkles className="size-4 text-[#F4A261]" />
             Host Earnings &amp; M-Pesa Payouts
           </p>
@@ -322,7 +322,7 @@ export default function HostEarningsDashboard() {
             variant="outline"
             onClick={handleRefresh}
             disabled={refreshing || loading}
-            className="min-h-[48px] rounded-full border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold gap-2 px-5"
+            className="min-h-[48px] rounded-full border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-semibold gap-2 px-5"
           >
             <RefreshCw className={`size-4 ${refreshing ? "animate-spin" : ""}`} />
             <span>Refresh</span>
@@ -373,38 +373,37 @@ export default function HostEarningsDashboard() {
             </div>
           </div>
 
-          {/* Pending Payouts - White Card */}
-          <div className="bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 flex flex-col justify-between gap-6">
+          {/* Pending Payouts - White / Dark Card */}
+          <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200 dark:border-slate-800 flex flex-col justify-between gap-6">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                   Pending Payouts
                 </p>
-                <p className="text-3xl sm:text-4xl font-black tracking-tight text-slate-900 mt-2">
+                <p className="text-3xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white mt-2">
                   {fmtKES(availableForPayout)}
                 </p>
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                   Settlements dispatched automatically every Friday
                 </p>
               </div>
-              <div className="size-12 rounded-2xl bg-[#F4A261]/15 text-[#d97d34] flex items-center justify-center shrink-0">
+              <div className="size-12 rounded-2xl bg-[#F4A261]/15 text-[#d97d34] dark:text-[#F4A261] flex items-center justify-center shrink-0">
                 <TrendingUp className="size-5" />
               </div>
             </div>
 
-            <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0D6F73]">
+            <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0D6F73] dark:text-teal-400">
                 <CheckCircle2 className="size-4" />
                 Ready for M-Pesa transfer
               </span>
-              <Button
-                variant="outline"
-                onClick={() => setSupportOpen(true)}
-                className="min-h-[48px] rounded-full border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-semibold px-4"
+              <a
+                href="mailto:welcome@ausaguide.com,ausaguides@gmail.com?subject=Host%20Payout%20Inquiry"
+                className="min-h-[48px] rounded-full border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold px-4 inline-flex items-center justify-center transition-colors"
               >
                 <Headphones className="size-3.5 mr-1.5" />
-                Support
-              </Button>
+                Contact Support
+              </a>
             </div>
           </div>
         </div>
@@ -413,35 +412,35 @@ export default function HostEarningsDashboard() {
       {/* ── Middle Row: This Month's Goal & Recent M-Pesa Payouts ── */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* This Month's Goal */}
-        <div className="bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 flex flex-col justify-between gap-6">
+        <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200 dark:border-slate-800 flex flex-col justify-between gap-6">
           <div className="space-y-1">
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+            <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               Monthly Target
             </p>
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-lg font-bold text-slate-900">
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white">
                 This Month&apos;s Goal
               </h2>
-              <span className="px-3 py-1 rounded-full bg-[#0D6F73]/10 text-[#0D6F73] text-xs font-bold">
+              <span className="px-3 py-1 rounded-full bg-[#0D6F73]/10 dark:bg-teal-500/15 text-[#0D6F73] dark:text-teal-400 text-xs font-bold">
                 {goalPct}% reached
               </span>
             </div>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               Track your rolling 4-week host earnings against your monthly milestone
             </p>
           </div>
 
           <div className="space-y-3">
             <div className="flex items-baseline justify-between">
-              <span className="text-2xl font-black text-slate-900">
+              <span className="text-2xl font-black text-slate-900 dark:text-white">
                 {fmtKES(monthlyEarned)}
               </span>
-              <span className="text-xs font-semibold text-slate-500">
+              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                 of {fmtKES(monthlyGoal)} goal
               </span>
             </div>
 
-            <div className="h-3.5 w-full rounded-full bg-slate-100 overflow-hidden">
+            <div className="h-3.5 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
               <div
                 className="h-full rounded-full bg-[#0D6F73] transition-all duration-500"
                 style={{ width: `${goalPct}%` }}
@@ -450,18 +449,18 @@ export default function HostEarningsDashboard() {
           </div>
 
           {/* Weekly & Tour Type Summary */}
-          <div className="pt-4 border-t border-slate-100 space-y-3">
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+          <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-3">
+            <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               Experience Breakdown
             </p>
             <div className="grid grid-cols-2 gap-3">
               {chartPieData.map((item) => (
                 <div
                   key={item.name}
-                  className="rounded-2xl bg-[#FAF9F6] border border-slate-200/70 p-3"
+                  className="rounded-2xl bg-[#FAF9F6] dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-800 p-3"
                 >
-                  <p className="text-xs font-semibold text-slate-500">{item.name}</p>
-                  <p className="text-sm font-black text-slate-900 mt-1">
+                  <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">{item.name}</p>
+                  <p className="text-sm font-black text-slate-900 dark:text-white mt-1">
                     {tourTypeSplit.length > 0 ? fmtKES(item.value) : "KES 0"}
                   </p>
                 </div>
@@ -471,20 +470,20 @@ export default function HostEarningsDashboard() {
         </div>
 
         {/* Recent M-Pesa Payouts */}
-        <div className="bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 flex flex-col justify-between gap-5">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+        <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200 dark:border-slate-800 flex flex-col justify-between gap-5">
+          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
             <div>
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                 Settlements
               </p>
-              <h2 className="text-lg font-bold text-slate-900 mt-0.5">
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white mt-0.5">
                 Recent M-Pesa Payouts
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 Completed tour payouts sent to your M-Pesa number
               </p>
             </div>
-            <Badge variant="outline" className="rounded-full text-xs font-semibold border-slate-200 text-slate-600">
+            <Badge variant="outline" className="rounded-full text-xs font-semibold border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">
               {recentTransactions.length}{" "}
               {recentTransactions.length === 1 ? "payout" : "payouts"}
             </Badge>
@@ -497,14 +496,14 @@ export default function HostEarningsDashboard() {
               ))}
             </div>
           ) : recentTransactions.length === 0 ? (
-            <div className="py-12 text-center text-slate-500 text-sm space-y-2">
-              <div className="size-12 rounded-2xl bg-[#0D6F73]/10 text-[#0D6F73] flex items-center justify-center mx-auto">
+            <div className="py-12 text-center text-slate-500 dark:text-slate-400 text-sm space-y-2">
+              <div className="size-12 rounded-2xl bg-[#0D6F73]/10 dark:bg-teal-500/15 text-[#0D6F73] dark:text-teal-400 flex items-center justify-center mx-auto">
                 <CheckCircle2 className="size-5" />
               </div>
-              <p className="font-semibold text-slate-700">
+              <p className="font-semibold text-slate-700 dark:text-slate-200">
                 No completed M-Pesa payouts yet
               </p>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-400 dark:text-slate-500">
                 When guests complete tours with you, M-Pesa payouts appear here immediately.
               </p>
             </div>
@@ -513,35 +512,35 @@ export default function HostEarningsDashboard() {
               {recentTransactions.map((tx) => (
                 <div
                   key={tx.id}
-                  className="p-4 rounded-2xl bg-[#FAF9F6] border border-slate-200/70 flex items-center justify-between gap-3"
+                  className="p-4 rounded-2xl bg-[#FAF9F6] dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-800 flex items-center justify-between gap-3"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="size-10 rounded-full bg-[#0D6F73]/10 text-[#0D6F73] flex items-center justify-center shrink-0">
+                    <div className="size-10 rounded-full bg-[#0D6F73]/10 dark:bg-teal-500/15 text-[#0D6F73] dark:text-teal-400 flex items-center justify-center shrink-0">
                       <CheckCircle2 className="size-5" />
                     </div>
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <p className="text-sm font-bold text-slate-900 truncate">
+                        <p className="text-sm font-bold text-slate-900 dark:text-white truncate">
                           {tx.guest_name}
                         </p>
-                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600 capitalize shrink-0">
+                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 capitalize shrink-0">
                           {tx.tour_type === "virtual" ? "Virtual" : "Physical"}
                         </span>
                       </div>
-                      <p className="text-xs text-slate-500 truncate">
+                      <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
                         {tx.tour_title}
                       </p>
-                      <p className="text-[11px] text-slate-400 mt-0.5">
+                      <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">
                         {format(parseISO(tx.booking_date), "MMM d, yyyy")} • Paid to M-Pesa
                       </p>
                     </div>
                   </div>
 
                   <div className="text-right shrink-0">
-                    <p className="text-sm font-black text-[#0D6F73]">
+                    <p className="text-sm font-black text-[#0D6F73] dark:text-teal-400">
                       + {fmtKES(tx.payout_amount)}
                     </p>
-                    <p className="text-[11px] font-semibold text-emerald-600">
+                    <p className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
                       Completed
                     </p>
                   </div>
@@ -617,7 +616,7 @@ export default function HostEarningsDashboard() {
           <div className="space-y-3 py-2 text-xs">
             <div className="rounded-2xl border border-border p-4 bg-muted/15 space-y-3">
               <a
-                href="mailto:support@ausaguide.com?subject=Host%20Payout%20Inquiry"
+                href="mailto:welcome@ausaguide.com,ausaguides@gmail.com?subject=Host%20Payout%20Inquiry"
                 className="flex items-center justify-between p-3 rounded-xl bg-card border border-border/60 hover:border-primary/50 transition-colors"
               >
                 <div className="flex items-center gap-2.5">

@@ -302,11 +302,11 @@ export function BookingRow({
           <p className="text-[11px] text-slate-500">
             Payout issue? Contact support at{" "}
             <a
-              href="mailto:ausaguide@gmail.com"
+              href="mailto:welcome@ausaguide.com,ausaguides@gmail.com"
               onClick={(e) => e.stopPropagation()}
               className="font-semibold text-[#0D6F73] hover:underline"
             >
-              ausaguide@gmail.com
+              welcome@ausaguide.com / ausaguides@gmail.com
             </a>
           </p>
         </div>

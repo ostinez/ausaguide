@@ -14,7 +14,7 @@ import { DashboardShell, type DashboardNavItem } from "./DashboardShell"
 
 const HOST_NAV_ITEMS: DashboardNavItem[] = [
   { label: "Dashboard", to: "/host/dashboard", icon: LayoutDashboard, exact: true },
-  { label: "My Tours", to: "/host/tours", icon: Map },
+  { label: "Manage Tours", to: "/host/tours", icon: Map },
   { label: "Bookings", to: "/host/bookings", icon: CalendarCheck },
   { label: "Earnings", to: "/host/earnings", icon: Wallet },
   { label: "Confirmed Travelers", to: "/messages", icon: MessageSquare },

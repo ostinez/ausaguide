@@ -356,7 +356,7 @@ export default function MessagesPage() {
   }
 
   return (
-    <div className="bg-[#FAF9F6] dark:bg-slate-950 text-slate-900 dark:text-white space-y-6 pb-16">
+    <div className="bg-[#FAF9F6] dark:bg-slate-950 text-slate-900 dark:text-white space-y-6 pb-20 sm:pb-16 overflow-x-hidden">
       <div>
         <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">
           Chats &amp; Live Video
@@ -448,7 +448,7 @@ export default function MessagesPage() {
         </div>
 
         {/* Right Column: Chat Thread + Tour Management */}
-        <div className="rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-5">
+        <div className="rounded-3xl p-4 sm:p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-4 sm:space-y-5 min-w-0">
           {/* Chat Header + SOS / Report Button */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
             <div>
@@ -481,7 +481,7 @@ export default function MessagesPage() {
           </p>
 
           {/* Message Thread */}
-          <div className="space-y-3 bg-[#FAF9F6] dark:bg-slate-950 rounded-2xl p-4 border border-slate-200/60 dark:border-slate-800 min-h-[180px] max-h-72 overflow-y-auto">
+          <div className="space-y-3 bg-[#FAF9F6] dark:bg-slate-950 rounded-2xl p-4 border border-slate-200/60 dark:border-slate-800 min-h-[160px] max-h-[40dvh] sm:max-h-72 overflow-y-auto">
             {messages.length === 0 ? (
               <p className="text-xs text-slate-500 dark:text-slate-400 text-center py-8">
                 No messages yet. Say hello to {selectedHost?.hostName || "your host"}!
@@ -520,7 +520,7 @@ export default function MessagesPage() {
               <label htmlFor="chat-message-input" className="block text-xs font-bold text-slate-600 dark:text-slate-300">
                 Message {selectedHost?.hostName || "Host"}
               </label>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2 sm:gap-3">
                 <input
                   id="chat-message-input"
                   type="text"
@@ -532,12 +532,12 @@ export default function MessagesPage() {
                       : "Select a confirmed host..."
                   }
                   disabled={!selectedHost}
-                  className="flex-1 h-12 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#0D6F73]/30"
+                  className="flex-1 min-w-0 h-12 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#0D6F73]/30"
                 />
                 <button
                   type="submit"
                   disabled={!selectedHost || !draft.trim() || sending}
-                  className="rounded-full bg-[#0D6F73] hover:bg-[#095457] disabled:opacity-50 text-white text-xs font-bold px-6 h-12 min-h-[48px] inline-flex items-center gap-1.5 transition-all active:scale-95 shrink-0 cursor-pointer"
+                  className="rounded-full bg-[#0D6F73] hover:bg-[#095457] disabled:opacity-50 text-white text-xs font-bold px-4 sm:px-6 h-12 min-h-[48px] inline-flex items-center gap-1.5 transition-all active:scale-95 shrink-0 cursor-pointer"
                 >
                   <Send className="size-3.5" />
                   Send
@@ -548,7 +548,7 @@ export default function MessagesPage() {
 
           {/* Tour Management Card (Two-Sided Completion & Payout) */}
           {selectedHost && (
-            <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 dark:border-slate-800 space-y-4">
+            <div className="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 dark:border-slate-800 space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <div>
                   <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">Tour Management</h3>
@@ -616,10 +616,10 @@ export default function MessagesPage() {
               <p className="text-[11px] text-slate-500 pt-1">
                 Payout issue? Contact support at{" "}
                 <a
-                  href="mailto:ausaguide@gmail.com"
+                  href="mailto:welcome@ausaguide.com,ausaguides@gmail.com"
                   className="font-semibold text-[#0D6F73] hover:underline"
                 >
-                  ausaguide@gmail.com
+                  welcome@ausaguide.com / ausaguides@gmail.com
                 </a>
               </p>
             </div>

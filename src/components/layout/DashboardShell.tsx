@@ -55,7 +55,7 @@ export function DashboardShell({
   const isRail = variant === "rail"
 
   return (
-    <div className="min-h-svh bg-[#FAF9F6] dark:bg-slate-950 text-slate-900 dark:text-white">
+    <div className="min-h-svh overflow-x-hidden bg-[#FAF9F6] dark:bg-slate-950 text-slate-900 dark:text-white">
       {/* ── Desktop Fixed Left Sidebar (lg and up) ───────────────────── */}
       <aside
         className={cn(
@@ -143,7 +143,7 @@ export function DashboardShell({
       </aside>
 
       {/* ── Mobile & Tablet Top Header & Secondary Drawer (< lg) ──────── */}
-      <header className="sticky top-0 z-40 flex lg:hidden items-center justify-between px-4 h-14 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
+      <header className="sticky top-0 z-40 flex lg:hidden items-center justify-between px-4 pt-[env(safe-area-inset-top,0px)] min-h-14 h-auto py-2 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
         <Link to="/" className="flex items-center gap-2 min-w-0">
           <img
             src="/logo-primary.png"

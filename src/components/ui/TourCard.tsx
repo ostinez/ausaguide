@@ -198,7 +198,7 @@ export const TourCard = memo(function TourCard({ tour, isWishlisted, onToggleWis
 
  <div className="flex-1" />
 
- <div className={cn("flex justify-between pt-2 gap-4", isList ? "items-end" : "items-center")}>
+ <div className={cn("flex flex-col sm:flex-row justify-between pt-2 gap-3 sm:gap-4", isList ? "items-stretch sm:items-end" : "items-stretch sm:items-center")}>
  <div className="flex flex-col gap-1">
  <div className="flex flex-wrap items-center gap-1">
  <span className="flex items-center gap-1">
@@ -244,7 +244,7 @@ export const TourCard = memo(function TourCard({ tour, isWishlisted, onToggleWis
  </div>
  </div>
 
- <Button size="sm" className="gap-1 rounded-full shrink-0">
+ <Button size="sm" className="gap-1 rounded-full shrink-0 w-full sm:w-auto min-h-[48px] sm:min-h-[36px]">
  View Tour
  <ArrowRight className="size-3.5" />
  </Button>

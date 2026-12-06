@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
-import { Loader2, LogOut, Moon, Save, Sun } from "lucide-react"
+import { LifeBuoy, Loader2, LogOut, Moon, Save, Sun } from "lucide-react"
 import { toast } from "sonner"
 import { supabase } from "@/lib/supabase"
 import { SkeletonDashboard } from "@/components/ui/Skeleton"
@@ -257,13 +257,23 @@ export default function HostSettings() {
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
-            <Link
-              to="/logout"
-              className="min-h-[48px] px-5 rounded-full border border-red-200 dark:border-red-500/30 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 text-sm font-bold inline-flex items-center gap-2 transition-colors"
-            >
-              <LogOut className="size-4" />
-              <span>Log out</span>
-            </Link>
+            <div className="flex flex-wrap items-center gap-3">
+              <Link
+                to="/logout"
+                className="min-h-[48px] px-5 rounded-full border border-red-200 dark:border-red-500/30 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 text-sm font-bold inline-flex items-center gap-2 transition-colors"
+              >
+                <LogOut className="size-4" />
+                <span>Log out</span>
+              </Link>
+
+              <a
+                href="mailto:welcome@ausaguide.com,ausaguides@gmail.com?subject=Host%20Support"
+                className="min-h-[48px] px-5 rounded-full border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-bold inline-flex items-center gap-2 transition-colors"
+              >
+                <LifeBuoy className="size-4" />
+                <span>Support</span>
+              </a>
+            </div>
 
             <button
               type="submit"

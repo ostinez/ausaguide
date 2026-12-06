@@ -7,7 +7,6 @@ import {
   Clock,
   TrendingUp,
   ArrowRight,
-  Inbox,
   PieChart as PieChartIcon,
 } from "lucide-react"
 import {
@@ -23,14 +22,10 @@ import {
   Cell,
 } from "recharts"
 import { StatCard } from "@/components/dashboard/StatCard"
-import { PendingBookingRow } from "@/components/dashboard/PendingBookingRow"
-import { BookingRow } from "@/components/dashboard/BookingRow"
 import { supabase } from "@/lib/supabase"
-import { updateBookingStatus } from "@/lib/api/bookings"
-import type { Booking, BookingStatus } from "@/lib/types"
+import type { Booking } from "@/lib/types"
 import { Button } from "@/components/ui/button"
 import { SkeletonDashboard } from "@/components/ui/Skeleton"
-import { toast } from "sonner"
 import { cn } from "@/lib/utils"
 
 interface ChartPoint {
@@ -169,36 +164,6 @@ export default function HostDashboardOverview() {
     }))
   }, [bookings])
 
-  // ── Handlers ───────────────────────────────────────────────────────────────
-  const handleUpdateStatus = async (
-    bookingId: string,
-    status: BookingStatus,
-    reason?: string
-  ) => {
-    try {
-      const updated = await updateBookingStatus(bookingId, status, reason)
-      setBookings((prev) =>
-        prev.map((b) =>
-          b.id === bookingId
-            ? {
-                ...b,
-                status: updated.status,
-                decline_reason: updated.decline_reason,
-              }
-            : b
-        )
-      )
-      toast.success(
-        `Booking ${status === "confirmed" ? "confirmed" : status === "declined" ? "declined" : "updated"} successfully!`
-      )
-    } catch (err: any) {
-      toast.error(err?.message || "Failed to update booking status.")
-    }
-    loadData()
-  }
-
-  const handleChat = (b: Booking) => navigate(`/messages?bookingId=${b.id}`)
-
   if (loading) {
     return (
       <div className="animate-in fade-in duration-300 p-6">
@@ -240,10 +205,10 @@ export default function HostDashboardOverview() {
       {/* ── Stats Row (3 Cards) ── */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <StatCard
-          icon={DollarSign}
-          label="Total Earnings"
-          value={`KES ${totalEarnings.toLocaleString()}`}
-          subtitle="Paid out to M-Pesa"
+          icon={Calendar}
+          label="Upcoming Tours"
+          value={upcomingBookings.length.toString()}
+          subtitle="Confirmed bookings"
         />
 
         <div className="relative">
@@ -268,12 +233,25 @@ export default function HostDashboardOverview() {
           )}
         </div>
 
-        <StatCard
-          icon={Calendar}
-          label="Upcoming Tours"
-          value={upcomingBookings.length.toString()}
-          subtitle="Confirmed bookings"
-        />
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => navigate("/host/earnings")}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault()
+              navigate("/host/earnings")
+            }
+          }}
+          className="cursor-pointer rounded-3xl transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[#0D6F73]/40"
+        >
+          <StatCard
+            icon={DollarSign}
+            label="Total Earnings"
+            value={`KES ${totalEarnings.toLocaleString()}`}
+            subtitle="Paid out to M-Pesa • View details"
+          />
+        </div>
       </div>
 
       {/* ── Middle Row (Analytics): Earnings LineChart & Revenue Breakdown PieChart ── */}
@@ -400,89 +378,6 @@ export default function HostDashboardOverview() {
             ))}
           </div>
         </div>
-      </div>
-
-      {/* ── Bottom Row (2 Columns): Pending Requests & Upcoming Tours ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Left: Pending Requests */}
-        <section className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 dark:border-slate-800 space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-            <div>
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">Pending Requests</h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Booking requests awaiting your confirmation
-              </p>
-            </div>
-            {pendingBookings.length > 0 && (
-              <span className="px-3 py-1 rounded-full bg-[#F4A261]/20 text-[#b8621d] text-xs font-bold">
-                {pendingBookings.length} pending
-              </span>
-            )}
-          </div>
-
-          <div className="space-y-4">
-            {pendingBookings.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-10 gap-2 text-center">
-                <div className="size-12 rounded-2xl bg-[#0D6F73]/10 flex items-center justify-center">
-                  <Inbox className="size-5 text-[#0D6F73]" />
-                </div>
-                <p className="font-semibold text-slate-700">No pending requests</p>
-                <p className="text-sm text-slate-400">
-                  New traveler booking requests will appear here.
-                </p>
-              </div>
-            ) : (
-              pendingBookings.map((b) => (
-                <PendingBookingRow
-                  key={b.id}
-                  booking={b}
-                  onUpdateStatus={handleUpdateStatus}
-                  onChat={handleChat}
-                />
-              ))
-            )}
-          </div>
-        </section>
-
-        {/* Right: Upcoming Tours */}
-        <section className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 dark:border-slate-800 space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-            <div>
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">Upcoming Tours</h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Confirmed guests scheduled for your experiences
-              </p>
-            </div>
-            <span className="px-3 py-1 rounded-full bg-[#0D6F73]/10 text-[#0D6F73] text-xs font-bold">
-              {upcomingBookings.length} confirmed
-            </span>
-          </div>
-
-          <div className="space-y-4">
-            {upcomingBookings.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-10 gap-3 text-center">
-                <div className="size-12 rounded-2xl bg-[#0D6F73]/10 flex items-center justify-center">
-                  <Calendar className="size-5 text-[#0D6F73]" />
-                </div>
-                <div>
-                  <p className="font-semibold text-slate-700">No upcoming tours yet</p>
-                  <p className="text-sm text-slate-400 mt-0.5">
-                    Confirmed bookings will show up here.
-                  </p>
-                </div>
-              </div>
-            ) : (
-              upcomingBookings.map((b) => (
-                <BookingRow
-                  key={b.id}
-                  booking={b}
-                  onChat={handleChat}
-                  onRefresh={loadData}
-                />
-              ))
-            )}
-          </div>
-        </section>
       </div>
     </div>
   )
