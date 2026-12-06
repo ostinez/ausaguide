@@ -2,6 +2,7 @@ import type React from "react"
 import { Link } from "react-router-dom"
 import {
   LayoutDashboard,
+  Search,
   Map,
   CalendarCheck,
   Compass,
@@ -14,11 +15,12 @@ import { DashboardShell, type DashboardNavItem } from "./DashboardShell"
 
 const HOST_NAV_ITEMS: DashboardNavItem[] = [
   { label: "Dashboard", to: "/host/dashboard", icon: LayoutDashboard, exact: true },
+  { label: "Explore", to: "/tours", icon: Search },
   { label: "My Tours", to: "/host/tours", icon: Map },
   { label: "Bookings", to: "/host/bookings", icon: CalendarCheck },
+  { label: "Chats", to: "/messages", icon: MessageSquare },
   { label: "Feed", to: "/feed", icon: Compass },
   { label: "Journal", to: "/host/journal", icon: BookOpen },
-  { label: "Chats", to: "/messages", icon: MessageSquare },
   { label: "Settings", to: "/settings", icon: Settings },
 ]
 

@@ -82,23 +82,23 @@ export class GlobalErrorBoundary extends React.Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#06363D] text-white flex flex-col items-center justify-center p-6 text-center select-none">
-          <div className="max-w-md w-full bg-white/5 border border-white/10 backdrop-blur-xl rounded-3xl p-8 shadow-2xl space-y-6 animate-in fade-in zoom-in duration-300">
-            <div className="size-16 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center mx-auto text-amber-400">
+        <div className="min-h-screen bg-[#FAF9F6] dark:bg-slate-950 text-slate-900 dark:text-white flex flex-col items-center justify-center p-6 text-center select-none">
+          <div className="max-w-md w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)] space-y-6 animate-in fade-in zoom-in duration-300">
+            <div className="size-16 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center mx-auto text-amber-500">
               <AlertTriangle className="size-8 animate-pulse" />
             </div>
 
             <div className="space-y-2">
-              <h1 className="text-2xl font-bold tracking-tight text-white">
+              <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
                 Something went wrong
               </h1>
-              <p className="text-xs text-white/70 leading-relaxed">
+              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                 An unexpected error occurred while loading this page. You can refresh or clear your local cache to recover.
               </p>
             </div>
 
             {import.meta.env.DEV && this.state.error && (
-              <div className="text-left bg-black/40 border border-white/10 rounded-xl p-3.5 text-[11px] font-mono text-red-300 max-h-32 overflow-y-auto leading-relaxed">
+              <div className="text-left bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-3.5 text-[11px] font-mono text-red-600 dark:text-red-300 max-h-32 overflow-y-auto leading-relaxed">
                 {this.state.error.message || String(this.state.error)}
               </div>
             )}
@@ -107,7 +107,7 @@ export class GlobalErrorBoundary extends React.Component<
               <button
                 type="button"
                 onClick={this.handleReload}
-                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#0D6F73] hover:bg-[#0B3037] text-white text-xs font-bold transition duration-200 cursor-pointer shadow-md"
+                className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-xs font-bold transition duration-200 cursor-pointer shadow-md"
               >
                 <RefreshCw className="size-3.5" />
                 <span>Reload Page</span>
@@ -115,7 +115,7 @@ export class GlobalErrorBoundary extends React.Component<
               <button
                 type="button"
                 onClick={this.handleHardReset}
-                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-bold border border-white/15 transition duration-200 cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-bold border border-slate-200 dark:border-slate-700 transition duration-200 cursor-pointer"
               >
                 <Trash2 className="size-3.5" />
                 <span>Clear Cache & Reset</span>
@@ -125,7 +125,7 @@ export class GlobalErrorBoundary extends React.Component<
             <div className="pt-2">
               <a
                 href="/"
-                className="inline-flex items-center gap-1.5 text-xs text-white/60 hover:text-white transition-colors"
+                className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors"
               >
                 <Home className="size-3.5" />
                 <span>Back to Ausaguide Home</span>

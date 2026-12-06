@@ -2,7 +2,6 @@ import { useEffect, useState, useCallback, useMemo } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { format, subMonths } from "date-fns"
 import {
-  Plus,
   DollarSign,
   Calendar,
   Clock,
@@ -236,13 +235,6 @@ export default function HostDashboardOverview() {
             Manage your earnings, pending requests, and upcoming tours.
           </p>
         </div>
-
-        <Link to="/host/tours/new" className="w-full sm:w-auto">
-          <Button className="w-full sm:w-auto min-h-[48px] rounded-full bg-[#F4A261] hover:bg-[#e78f48] text-slate-950 font-bold px-6 shadow-sm active:scale-95 transition-transform">
-            <Plus className="size-4 mr-2" />
-            Create Tour
-          </Button>
-        </Link>
       </div>
 
       {/* ── Stats Row (3 Cards) ── */}

@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { useLocation, useNavigate } from "react-router-dom"
-import { BookOpen, CirclePlus, PenSquare, X } from "lucide-react"
+import { BookOpen, CirclePlus, MapPin, PenSquare, X } from "lucide-react"
 import { CreatePostModal } from "@/components/feed/CreatePostModal"
 
 interface CreateContentModalProps {
@@ -12,6 +12,7 @@ export function CreateContentModal({ open, onClose }: CreateContentModalProps) {
   const navigate = useNavigate()
   const location = useLocation()
   const [postModalOpen, setPostModalOpen] = useState(false)
+  const isHost = localStorage.getItem("user_role") === "host"
 
   const handleAddToStory = () => {
     onClose()
@@ -119,6 +120,30 @@ export function CreateContentModal({ open, onClose }: CreateContentModalProps) {
                   </p>
                 </div>
               </button>
+
+              {/* 4. Create a New Tour (Hosts only) */}
+              {isHost && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose()
+                    navigate("/host/tours/new")
+                  }}
+                  className="w-full min-h-[72px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#FAF9F6] dark:bg-slate-800/60 hover:border-[#0D6F73] p-4 flex items-center gap-4 text-left transition-all cursor-pointer active:scale-[0.98]"
+                >
+                  <div className="size-12 rounded-2xl bg-[#F4A261] text-slate-950 flex items-center justify-center shrink-0">
+                    <MapPin className="size-6" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-extrabold text-slate-900 dark:text-white">
+                      Create a New Tour
+                    </p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      Publish a new virtual or in-person experience
+                    </p>
+                  </div>
+                </button>
+              )}
             </div>
           </div>
         </div>

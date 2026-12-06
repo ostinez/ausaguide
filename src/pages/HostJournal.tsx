@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { useNavigate } from "react-router-dom"
 import { BookOpen, Plus, Bookmark } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/Skeleton"
@@ -22,6 +23,7 @@ const FALLBACK_COVERS = [
 ]
 
 export default function HostJournal() {
+  const navigate = useNavigate()
   const [entries, setEntries] = useState<HostJournalEntry[]>([])
   const [loading, setLoading] = useState(true)
   const hostName = localStorage.getItem("user_name") || "Sammy Kamau"
@@ -59,22 +61,22 @@ export default function HostJournal() {
   }, [])
 
   return (
-    <div className="rounded-3xl bg-[#F3EFE6] border border-amber-900/10 p-6 sm:p-8 space-y-8 pb-16">
+    <div className="min-h-full bg-[#FAF9F6] dark:bg-slate-950 text-slate-900 dark:text-white space-y-8 pb-16">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
+          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white">
             Host Journal
           </h1>
-          <p className="text-sm text-slate-600 mt-1">
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
             Share your stories, guides, and experiences.
           </p>
         </div>
 
         <Button
           type="button"
-          onClick={() => toast.info("Host journal editor coming soon!")}
-          className="rounded-full bg-[#F4A261] hover:bg-[#e5924f] text-slate-950 font-bold text-xs sm:text-sm px-5 min-h-[48px] shadow-sm self-start sm:self-auto"
+          onClick={() => navigate("/journal/create")}
+          className="rounded-full bg-[#F4A261] hover:bg-[#e5924f] text-slate-950 font-bold text-xs sm:text-sm px-5 min-h-[48px] shadow-sm self-start sm:self-auto cursor-pointer"
         >
           <Plus className="size-4 mr-1.5" />
           Write New Entry
@@ -89,18 +91,18 @@ export default function HostJournal() {
           ))}
         </div>
       ) : entries.length === 0 ? (
-        <div className="rounded-3xl p-10 shadow-[0_8px_30px_rgb(0,0,0,0.04)] bg-white border border-slate-200/80 text-center flex flex-col items-center gap-3">
-          <div className="size-12 rounded-2xl bg-[#0D6F73]/10 text-[#0D6F73] flex items-center justify-center">
+        <div className="rounded-3xl p-10 shadow-[0_8px_30px_rgb(0,0,0,0.04)] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-center flex flex-col items-center gap-3">
+          <div className="size-12 rounded-2xl bg-[#0D6F73]/10 dark:bg-teal-500/15 text-[#0D6F73] dark:text-teal-400 flex items-center justify-center">
             <BookOpen className="size-6" />
           </div>
-          <h2 className="text-lg font-bold text-slate-900">No journal entries yet</h2>
-          <p className="text-sm text-slate-500 max-w-sm">
+          <h2 className="text-lg font-bold text-slate-900 dark:text-white">No journal entries yet</h2>
+          <p className="text-sm text-slate-500 dark:text-slate-400 max-w-sm">
             Document your favorite routes, local insights, and behind-the-scenes host stories.
           </p>
           <Button
             type="button"
-            onClick={() => toast.info("Host journal editor coming soon!")}
-            className="mt-2 rounded-full bg-[#F4A261] hover:bg-[#e5924f] text-slate-950 font-bold text-xs sm:text-sm px-6 min-h-[48px]"
+            onClick={() => navigate("/journal/create")}
+            className="mt-2 rounded-full bg-[#F4A261] hover:bg-[#e5924f] text-slate-950 font-bold text-xs sm:text-sm px-6 min-h-[48px] cursor-pointer"
           >
             <Plus className="size-4 mr-1.5" />
             Write New Entry
@@ -116,7 +118,7 @@ export default function HostJournal() {
             return (
               <article
                 key={book.id}
-                className="rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] bg-white border border-slate-200/80 hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between gap-4"
+                className="rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between gap-4"
               >
                 <div className="space-y-4">
                   {/* Tall Vertical Book Cover */}
@@ -139,8 +141,8 @@ export default function HostJournal() {
                   </div>
 
                   {/* Chapter / Location Preview */}
-                  <p className="text-xs font-semibold text-slate-600 flex items-center gap-1.5">
-                    <Bookmark className="size-3.5 text-[#0D6F73] shrink-0" />
+                  <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                    <Bookmark className="size-3.5 text-[#0D6F73] dark:text-teal-400 shrink-0" />
                     <span className="truncate">{previewText}</span>
                   </p>
                 </div>
