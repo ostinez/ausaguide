@@ -526,17 +526,17 @@ export default function SettingsPage() {
  {/* Content Panel */}
  <form onSubmit={handleSave} className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200 dark:border-slate-800/80">
  {/* Horizontal Tabs inside the main card */}
- <nav className="flex flex-wrap gap-2 border-b border-slate-100 pb-5 mb-6" aria-label="Settings sections">
+ <nav className="flex flex-wrap gap-2 border-b border-slate-100 dark:border-slate-800 pb-5 mb-6" aria-label="Settings sections">
  {tabs.map((tab) => (
  <button
  key={tab.id}
  type="button"
  onClick={() => setActiveTab(tab.id)}
  className={cn(
- "inline-flex items-center gap-2 min-h-[48px] rounded-full px-5 text-sm font-semibold transition-colors",
+ "inline-flex items-center gap-2 min-h-[48px] rounded-full px-5 text-sm font-semibold transition-colors cursor-pointer",
  activeTab === tab.id
  ? "bg-[#0D6F73] text-white shadow-sm font-bold"
- : "bg-slate-100 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 hover:text-slate-900 dark:text-white"
+ : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white"
  )}
  >
  <tab.icon className="size-4" />

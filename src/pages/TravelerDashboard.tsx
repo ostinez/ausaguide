@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   ShieldCheck,
   ArrowRight,
-  Compass,
   Wallet,
 } from "lucide-react"
 import {
@@ -167,13 +166,6 @@ export default function TravelerDashboard() {
             </p>
           </div>
         </div>
-
-        <Link to="/tours" className="w-full sm:w-auto shrink-0">
-          <Button className="w-full sm:w-auto min-h-[48px] px-6 rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white font-bold active:scale-95 transition-transform">
-            <Compass className="size-4 mr-2" />
-            Explore Tours
-          </Button>
-        </Link>
       </div>
 
       {/* ── Stats Row (3 Cards) ── */}

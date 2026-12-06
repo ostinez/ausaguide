@@ -129,7 +129,6 @@ export default function App() {
         <Routes>
           <Route element={<Layout />}>
             <Route path="/" element={<Home />} />
-            <Route path="/tours" element={<ToursPage />} />
             <Route path="/tours/:id" element={<TourDetailPage />} />
             <Route path="/checkout/:tourId" element={<CheckoutPage />} />
             <Route path="/payment-success" element={<PaymentSuccessPage />} />
@@ -194,6 +193,7 @@ export default function App() {
             <Route path="/traveler-onboarding" element={<TravelerOnboardingPage />} />
             <Route element={<TravelerLayout />}>
               <Route path="/dashboard" element={<DashboardPage />} />
+              <Route path="/tours" element={<ToursPage />} />
               <Route path="/financials" element={<FinancialsPage />} />
               <Route path="/my-tours" element={<MyToursPage />} />
               <Route path="/bookings" element={<Navigate to="/my-tours" replace />} />
