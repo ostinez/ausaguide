@@ -81,17 +81,17 @@ export default function MyTours() {
   }
 
   return (
-    <div className="space-y-6 pb-16">
+    <div className="min-h-full bg-[#FAF9F6] dark:bg-slate-950 text-slate-900 dark:text-white space-y-6 pb-16">
       {/* Header & Tabs */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-black tracking-tight text-slate-900">My Tours</h1>
-          <p className="text-sm text-slate-500 mt-0.5">
+          <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">My Tours</h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
             Manage your upcoming, past, cancelled, and saved journeys.
           </p>
         </div>
 
-        <div className="inline-flex flex-wrap gap-1.5 rounded-full bg-white border border-slate-200/80 p-1.5 shadow-sm">
+        <div className="inline-flex flex-wrap gap-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-1.5 shadow-sm">
           {(["upcoming", "past", "cancelled", "wishlist"] as TourTab[]).map((tab) => (
             <button
               key={tab}
@@ -101,7 +101,7 @@ export default function MyTours() {
                 "px-4 min-h-[48px] rounded-full text-xs font-bold capitalize transition-all active:scale-95",
                 activeTab === tab
                   ? "bg-[#0D6F73] text-white"
-                  : "text-slate-600 hover:text-slate-900"
+                  : "text-slate-600 hover:text-slate-900 dark:text-white"
               )}
             >
               {tab}
@@ -113,11 +113,11 @@ export default function MyTours() {
       {/* Wishlist Grid */}
       {activeTab === "wishlist" ? (
         wishlist.length === 0 ? (
-          <div className="bg-white rounded-3xl p-12 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 flex flex-col items-center text-center gap-3">
+          <div className="bg-white dark:bg-slate-900 rounded-3xl p-12 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 dark:border-slate-800 flex flex-col items-center text-center gap-3">
             <div className="size-12 rounded-2xl bg-[#0D6F73]/10 text-[#0D6F73] flex items-center justify-center">
               <Heart className="size-5" />
             </div>
-            <p className="font-bold text-slate-800">No saved tours yet</p>
+            <p className="font-bold text-slate-800 dark:text-slate-100">No saved tours yet</p>
             <Link to="/tours">
               <Button className="rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-xs font-bold">
                 Explore Tours <ArrowRight className="size-3.5 ml-1.5" />
@@ -129,16 +129,16 @@ export default function MyTours() {
             {wishlist.map((item) => (
               <div
                 key={item.id}
-                className="bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between gap-4"
+                className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 dark:border-slate-800 hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between gap-4"
               >
                 <div className="space-y-4">
                   <div className="relative h-44 rounded-2xl overflow-hidden">
                     <img src={item.image_url} alt={item.title} className="w-full h-full object-cover" loading="lazy" decoding="async" />
                   </div>
-                  <h3 className="text-base font-extrabold text-slate-900 leading-snug">{item.title}</h3>
+                  <h3 className="text-base font-extrabold text-slate-900 dark:text-white leading-snug">{item.title}</h3>
                 </div>
-                <div className="flex items-center justify-between pt-3 border-t border-slate-100">
-                  <span className="text-2xl font-black text-slate-900">KSh {item.price.toLocaleString()}</span>
+                <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800">
+                  <span className="text-2xl font-black text-slate-900 dark:text-white">KSh {item.price.toLocaleString()}</span>
                   <Link to={`/tours/${item.id}`}>
                     <Button className="rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-xs font-bold px-4">
                       View Tour
@@ -150,11 +150,11 @@ export default function MyTours() {
           </div>
         )
       ) : filteredBookings.length === 0 ? (
-        <div className="bg-white rounded-3xl p-12 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 flex flex-col items-center text-center gap-3">
+        <div className="bg-white dark:bg-slate-900 rounded-3xl p-12 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 dark:border-slate-800 flex flex-col items-center text-center gap-3">
           <div className="size-12 rounded-2xl bg-[#0D6F73]/10 text-[#0D6F73] flex items-center justify-center">
             <Calendar className="size-5" />
           </div>
-          <p className="font-bold text-slate-800">No {activeTab} tours</p>
+          <p className="font-bold text-slate-800 dark:text-slate-100">No {activeTab} tours</p>
           <Link to="/tours">
             <Button className="rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-xs font-bold">
               Explore Tours <ArrowRight className="size-3.5 ml-1.5" />
@@ -181,7 +181,7 @@ export default function MyTours() {
             return (
               <div
                 key={b.id}
-                className="bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between gap-4"
+                className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 dark:border-slate-800 hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between gap-4"
               >
                 <div className="space-y-4">
                   <div className="relative h-44 rounded-2xl overflow-hidden">
@@ -201,19 +201,19 @@ export default function MyTours() {
                   </div>
 
                   <div>
-                    <h3 className="text-base font-extrabold text-slate-900 leading-snug">{tourTitle}</h3>
-                    <p className="text-xs text-slate-500 mt-1">
-                      Host: <strong className="text-slate-700">{hostName}</strong>
+                    <h3 className="text-base font-extrabold text-slate-900 dark:text-white leading-snug">{tourTitle}</h3>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                      Host: <strong className="text-slate-700 dark:text-slate-300">{hostName}</strong>
                     </p>
-                    <p className="text-xs text-slate-500 mt-0.5 flex items-center gap-1.5">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-1.5">
                       <Calendar className="size-3.5 text-[#0D6F73]" />
                       {dateStr}
                     </p>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between pt-3 border-t border-slate-100">
-                  <span className="text-2xl font-black text-slate-900">
+                <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800">
+                  <span className="text-2xl font-black text-slate-900 dark:text-white">
                     KSh {(b.total_price ?? 0).toLocaleString()}
                   </span>
                   {isVirtual && b.status === "confirmed" ? (

@@ -1,9 +1,8 @@
 import { useEffect, useState, useCallback } from "react"
 import { useNavigate, useSearchParams } from "react-router-dom"
-import { Search, LayoutGrid, List, Heart, MapPin, Compass, Globe, ShieldCheck, TreePine, Users } from "lucide-react"
+import { Search, LayoutGrid, List } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
-import { GlassIcons } from "@/components/ui/GlassIcons"
 import { Input } from "@/components/ui/input"
 import { SkeletonTourGrid } from "@/components/ui/Skeleton"
 import { cn } from "@/lib/utils"
@@ -85,58 +84,6 @@ export default function ToursPage() {
  const saved = localStorage.getItem("tours_view_mode")
  return (saved === "list" || saved === "grid") ? saved : "grid"
  })
-
- const glassItems = [
- {
- icon: <Compass size={20} />,
- color: "purple",
- label: "All Tours",
- active: typeFilter === "all",
- onClick: () => setTypeFilter("all"),
- },
-    {
-      icon: <ShieldCheck size={20} className="text-[#317978]" />,
-      color: "teal",
-      label: "Recommended",
-      active: typeFilter === "recommended",
-      onClick: () => setTypeFilter("recommended"),
-    },
-    {
-      icon: <Globe size={20} />,
-      color: "blue",
-      label: "Virtual",
-      active: typeFilter === "virtual",
-      onClick: () => setTypeFilter("virtual"),
-    },
-    {
-      icon: <Users size={20} />,
-      color: "green",
-      label: "In-Person",
-      active: typeFilter === "in-person",
-      onClick: () => setTypeFilter("in-person"),
-    },
-    {
-      icon: <MapPin size={20} />,
-      color: "orange",
-      label: "Walking",
-      active: typeFilter === "walking",
-      onClick: () => setTypeFilter("walking"),
-    },
-    {
-      icon: <Heart size={20} />,
-      color: "red",
-      label: "Food",
-      active: typeFilter === "food",
-      onClick: () => setTypeFilter("food"),
-    },
-    {
-      icon: <TreePine size={20} />,
-      color: "teal",
-      label: "Nature",
-      active: typeFilter === "nature",
-      onClick: () => setTypeFilter("nature"),
-    },
- ]
 
  const toggleViewMode = (mode: "grid" | "list") => {
  setViewMode(mode)
@@ -276,7 +223,7 @@ export default function ToursPage() {
 
 
   return (
-    <div className="relative overflow-hidden min-h-screen bg-[#FAF9F6] text-slate-900">
+    <div className="relative overflow-hidden min-h-screen bg-[#FAF9F6] dark:bg-slate-950 text-slate-900 dark:text-white">
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -291,14 +238,14 @@ export default function ToursPage() {
       />
       <div className="relative z-10 px-6 py-10">
         <div className="mx-auto max-w-7xl">
-          <h1 className="scroll-m-20 text-4xl font-black tracking-tight text-slate-900">
+          <h1 className="scroll-m-20 text-4xl font-black tracking-tight text-slate-900 dark:text-white">
             Explore Tours
           </h1>
-          <p className="mt-2 text-base text-slate-500">
+          <p className="mt-2 text-base text-slate-500 dark:text-slate-400">
             Discover Kenya through the eyes of locals — virtual or in-person.
           </p>
 
- <div className="flex flex-col gap-3.5 mt-6">
+          <div className="flex flex-col gap-3.5 mt-6">
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
               <div className="relative max-w-md w-full">
                 <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
@@ -306,40 +253,21 @@ export default function ToursPage() {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Search tours or destinations..."
-                  className="h-12 rounded-2xl border border-slate-200 bg-white pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:ring-[#0D6F73]"
+                  className="h-12 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 pl-10 pr-4 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus-visible:ring-[#0D6F73]"
                   aria-label="Search tours or destinations"
                 />
-              </div>
-              <div className="flex items-center gap-2.5 shrink-0 flex-wrap sm:flex-nowrap">
-                <Button
-                  variant="outline"
-                  onClick={() => navigate("/onboarding/interests")}
-                  className="min-h-[48px] px-5 rounded-full border-slate-200 bg-white text-slate-800 hover:border-[#0D6F73]/50 text-xs font-bold gap-1.5 shrink-0"
-                  title="Personalize travel recommendations"
-                >
-                  <Compass className="size-3.5 text-[#317978]" />
-                  <span className="hidden sm:inline">Interests</span>
-                  <span className="sm:hidden">Interests</span>
-                </Button>
-                <Button
-                  onClick={() => setUrgentMatchOpen(true)}
-                  className="min-h-[48px] px-6 rounded-full bg-[#F4A261] hover:bg-[#e78f48] text-slate-950 font-bold shadow-sm shrink-0 transition duration-300 cursor-pointer"
-                >
-                  <Compass className="size-4 mr-2" />
-                  Find a Host Now
-                </Button>
               </div>
             </div>
 
             {/* Filter Dropdowns */}
             <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 pt-1">
-              <span className="text-xs font-semibold text-slate-500 mr-1">Filter by:</span>
+              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 mr-1">Filter by:</span>
 
               {/* Category Dropdown */}
               <select
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
-                className="h-12 px-4 rounded-2xl text-xs font-semibold bg-white border border-slate-200 text-slate-800 focus:outline-none focus:border-[#0D6F73] cursor-pointer"
+                className="h-12 px-4 rounded-2xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:outline-none focus:border-[#0D6F73] cursor-pointer"
                 aria-label="Filter by Category"
               >
                 <option value="all">All Categories</option>
@@ -355,7 +283,7 @@ export default function ToursPage() {
               <select
                 value={selectedLocation}
                 onChange={(e) => setSelectedLocation(e.target.value)}
-                className="h-12 px-4 rounded-2xl text-xs font-semibold bg-white border border-slate-200 text-slate-800 focus:outline-none focus:border-[#0D6F73] cursor-pointer"
+                className="h-12 px-4 rounded-2xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:outline-none focus:border-[#0D6F73] cursor-pointer"
                 aria-label="Filter by Location"
               >
                 <option value="all">All Locations</option>
@@ -375,7 +303,7 @@ export default function ToursPage() {
               <select
                 value={priceFilter}
                 onChange={(e) => setPriceFilter(e.target.value as PriceFilter)}
-                className="h-12 px-4 rounded-2xl text-xs font-semibold bg-white border border-slate-200 text-slate-800 focus:outline-none focus:border-[#0D6F73] cursor-pointer"
+                className="h-12 px-4 rounded-2xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:outline-none focus:border-[#0D6F73] cursor-pointer"
                 aria-label="Filter by Price Range"
               >
                 <option value="all">All Prices</option>
@@ -393,75 +321,67 @@ export default function ToursPage() {
                     setPriceFilter("all")
                     setQuery("")
                   }}
-                  className="min-h-[48px] px-4 text-xs text-teal-400 hover:text-teal-300 font-semibold underline underline-offset-2 transition-colors ml-auto sm:ml-0"
+                  className="min-h-[48px] px-4 text-xs text-[#0D6F73] dark:text-teal-400 hover:underline font-semibold underline-offset-2 transition-colors ml-auto sm:ml-0 cursor-pointer"
                 >
                   Reset Filters
                 </button>
               )}
             </div>
           </div>
- </div>
- </div>
+        </div>
+      </div>
 
- <div className="mx-auto max-w-7xl px-4 sm:px-6 py-6 sm:py-8">
- <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
- <div className="flex flex-wrap items-center gap-2">
- <div className="flex flex-wrap gap-2">
- <GlassIcons items={glassItems} className="mb-2" />
- </div>
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 py-6 sm:py-8">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-wrap gap-2">
+            {PRICE_FILTERS.map((f) => (
+              <button
+                key={f.value}
+                onClick={() =>
+                  setPriceFilter(priceFilter === f.value ? "all" : f.value)
+                }
+                className={cn(
+                  "min-h-[48px] rounded-full border px-5 text-sm font-medium transition-colors cursor-pointer",
+                  priceFilter === f.value
+                    ? "border-[#0D6F73] bg-[#0D6F73] text-white"
+                    : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:border-[#0D6F73]/60"
+                )}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
 
- <div className="mx-1 hidden h-5 w-px bg-border sm:block" />
-
- <div className="flex flex-wrap gap-2">
- {PRICE_FILTERS.map((f) => (
- <button
- key={f.value}
- onClick={() =>
- setPriceFilter(priceFilter === f.value ? "all" : f.value)
- }
- className={cn(
- "min-h-[48px] rounded-full border px-5 text-sm font-medium transition-colors",
- priceFilter === f.value
- ? "border-[#0D6F73] bg-[#0D6F73] text-white"
- : "border-slate-200 bg-white text-slate-700 hover:border-[#0D6F73]/60"
- )}
- >
- {f.label}
- </button>
- ))}
- </div>
- </div>
-
- {/* View Switcher Toggle */}
- <div className="flex items-center gap-1 rounded-full border border-slate-200 bg-white p-1 self-start sm:self-center shrink-0">
- <button
- onClick={() => toggleViewMode("grid")}
- className={cn(
- "min-h-[40px] min-w-[40px] flex items-center justify-center rounded-full p-2 transition-all duration-200 cursor-pointer",
- viewMode === "grid"
- ? "bg-[#0D6F73] text-white shadow-sm"
- : "text-slate-500 hover:text-slate-900"
- )}
- title="Grid View"
- aria-label="Grid View"
- >
- <LayoutGrid className="size-4" />
- </button>
- <button
- onClick={() => toggleViewMode("list")}
- className={cn(
- "min-h-[40px] min-w-[40px] flex items-center justify-center rounded-full p-2 transition-all duration-200 cursor-pointer",
- viewMode === "list"
- ? "bg-[#0D6F73] text-white shadow-sm"
- : "text-slate-500 hover:text-slate-900"
- )}
- title="List View"
- aria-label="List View"
- >
- <List className="size-4" />
- </button>
- </div>
- </div>
+          {/* View Switcher Toggle */}
+          <div className="flex items-center gap-1 rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-1 self-start sm:self-center shrink-0">
+            <button
+              onClick={() => toggleViewMode("grid")}
+              className={cn(
+                "min-h-[40px] min-w-[40px] flex items-center justify-center rounded-full p-2 transition-all duration-200 cursor-pointer",
+                viewMode === "grid"
+                  ? "bg-[#0D6F73] text-white shadow-sm"
+                  : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+              )}
+              title="Grid View"
+              aria-label="Grid View"
+            >
+              <LayoutGrid className="size-4" />
+            </button>
+            <button
+              onClick={() => toggleViewMode("list")}
+              className={cn(
+                "min-h-[40px] min-w-[40px] flex items-center justify-center rounded-full p-2 transition-all duration-200 cursor-pointer",
+                viewMode === "list"
+                  ? "bg-[#0D6F73] text-white shadow-sm"
+                  : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+              )}
+              title="List View"
+              aria-label="List View"
+            >
+              <List className="size-4" />
+            </button>
+          </div>
+        </div>
 
  {loading ? (
  <div className="mt-8 animate-in fade-in duration-300">

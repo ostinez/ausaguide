@@ -616,23 +616,23 @@ export default function SettingsPage() {
  <div className="grid gap-4 sm:grid-cols-2">
  <div className="space-y-1.5">
  <Label htmlFor="settings-name" className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-1.5">Full Name</Label>
- <Input id="settings-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" required className="h-12 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white px-4 text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-[#0D6F73]/30" />
+ <Input id="settings-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" required className="h-12 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-[#0D6F73]/30" />
  </div>
  <div className="space-y-1.5">
  <Label htmlFor="settings-email" className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-1.5">Email</Label>
- <Input id="settings-email" type="email" value={email} disabled className="h-12 rounded-2xl border border-slate-200 dark:border-slate-800 px-4 text-sm bg-slate-100 text-slate-500 dark:text-slate-400 cursor-not-allowed" />
+ <Input id="settings-email" type="email" value={email} disabled className="h-12 rounded-2xl border border-slate-200 dark:border-slate-800 px-4 text-sm bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 cursor-not-allowed" />
  </div>
  <div className="space-y-1.5">
  <Label htmlFor="settings-phone" className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-1.5">Phone</Label>
- <Input id="settings-phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+254 700 000 000" className="h-12 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white px-4 text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-[#0D6F73]/30" />
+ <Input id="settings-phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+254 700 000 000" className="h-12 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-[#0D6F73]/30" />
  </div>
  <div className="space-y-1.5">
  <Label htmlFor="settings-location" className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-1.5">Location</Label>
- <Input id="settings-location" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Nairobi, Kenya" className="h-12 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white px-4 text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-[#0D6F73]/30" />
+ <Input id="settings-location" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Nairobi, Kenya" className="h-12 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-[#0D6F73]/30" />
  </div>
  <div className="space-y-1.5">
  <Label htmlFor="settings-languages" className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-1.5">Languages (comma-separated)</Label>
- <Input id="settings-languages" value={languages} onChange={(e) => setLanguages(e.target.value)} placeholder="English, Swahili" className="h-12 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white px-4 text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-[#0D6F73]/30" />
+ <Input id="settings-languages" value={languages} onChange={(e) => setLanguages(e.target.value)} placeholder="English, Swahili" className="h-12 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-[#0D6F73]/30" />
  </div>
  {role === "host" && (
  <div className="space-y-1.5">
@@ -641,7 +641,7 @@ export default function SettingsPage() {
  id="settings-host-type"
  value={hostType}
  onChange={(e) => setHostType(e.target.value)}
- className="h-12 w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-white px-4 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0D6F73]/30"
+ className="h-12 w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0D6F73]/30"
  >
  <option value="local_host">Local Host</option>
  <option value="certified_guide">Certified Guide</option>
@@ -656,7 +656,7 @@ export default function SettingsPage() {
  onChange={(e) => setBio(e.target.value)}
  placeholder="Tell us about yourself..."
  rows={4}
- className="w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-white p-4 text-sm text-slate-900 dark:text-white min-h-[120px] focus:outline-none focus:ring-2 focus:ring-[#0D6F73]/30"
+ className="w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 text-sm text-slate-900 dark:text-white min-h-[120px] focus:outline-none focus:ring-2 focus:ring-[#0D6F73]/30"
  />
  </div>
 
@@ -679,7 +679,7 @@ export default function SettingsPage() {
  placeholder={placeholder}
  value={value}
  onChange={(e) => set(e.target.value)}
- className="h-12 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white px-4 text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-[#0D6F73]/30"
+ className="h-12 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-[#0D6F73]/30"
  />
  </div>
  ))}
@@ -1137,7 +1137,7 @@ export default function SettingsPage() {
  id="payout-method"
  value={payoutMethod}
  onChange={(e) => setPayoutMethod(e.target.value)}
- className="flex h-10 w-full rounded-xl border border-border bg-card px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
+ className="flex h-12 w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0D6F73]/30"
  >
  <option value="mpesa">M-Pesa (Mobile Money)</option>
  <option value="bank">Bank Transfer</option>
@@ -1168,6 +1168,7 @@ export default function SettingsPage() {
                       onChange={(e) => setPayoutPhone(e.target.value)}
                       placeholder="+254 700 000 000"
                       required
+                      className="h-12 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 text-sm text-slate-900 dark:text-white"
                     />
                     <p className="text-[11px] text-muted-foreground">
                       This is the M-Pesa number where we will send your 80% earnings. Ensure it is registered to your name. If left blank, your account phone will be used.
@@ -1183,6 +1184,7 @@ export default function SettingsPage() {
  onChange={(e) => setPayoutBankName(e.target.value)}
  placeholder="e.g. KCB Bank Kenya"
  required
+ className="h-12 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 text-sm text-slate-900 dark:text-white"
  />
  </div>
  <div className="space-y-1.5">
@@ -1193,6 +1195,7 @@ export default function SettingsPage() {
  onChange={(e) => setPayoutAccountNo(e.target.value)}
  placeholder="Bank account number"
  required
+ className="h-12 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 text-sm text-slate-900 dark:text-white"
  />
  </div>
  <div className="space-y-1.5">
@@ -1203,6 +1206,7 @@ export default function SettingsPage() {
  onChange={(e) => setPayoutAccountName(e.target.value)}
  placeholder="Full name on bank record"
  required
+ className="h-12 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 text-sm text-slate-900 dark:text-white"
  />
  </div>
  </div>

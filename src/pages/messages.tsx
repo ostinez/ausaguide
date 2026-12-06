@@ -356,33 +356,33 @@ export default function MessagesPage() {
   }
 
   return (
-    <div className="bg-[#FAF9F6] text-slate-900 space-y-6 pb-16">
+    <div className="bg-[#FAF9F6] dark:bg-slate-950 text-slate-900 dark:text-white space-y-6 pb-16">
       <div>
-        <h1 className="text-2xl font-black tracking-tight text-slate-900">
+        <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">
           Chats &amp; Live Video
         </h1>
-        <p className="text-sm text-slate-500 mt-0.5">
+        <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
           Only hosts with confirmed bookings appear here.
         </p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-[300px_1fr] gap-6">
         {/* Left Column: Confirmed Hosts List */}
-        <div className="rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] bg-white border border-slate-200/80 space-y-4">
+        <div className="rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-extrabold text-slate-900">Confirmed Hosts</h2>
-            <span className="text-[11px] font-bold text-[#0D6F73] bg-[#0D6F73]/10 px-2.5 py-0.5 rounded-full">
+            <h2 className="text-sm font-extrabold text-slate-900 dark:text-white">Confirmed Hosts</h2>
+            <span className="text-[11px] font-bold text-[#0D6F73] dark:text-teal-400 bg-[#0D6F73]/10 dark:bg-teal-500/15 px-2.5 py-0.5 rounded-full">
               {hosts.length} Active
             </span>
           </div>
 
           {loading ? (
-            <p className="text-xs text-slate-400 py-6 text-center">Loading hosts...</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400 py-6 text-center">Loading hosts...</p>
           ) : hosts.length === 0 ? (
             <div className="py-10 text-center space-y-2">
-              <MessageSquare className="size-8 text-slate-300 mx-auto" />
-              <p className="text-xs font-semibold text-slate-600">No active host chats yet</p>
-              <p className="text-[11px] text-slate-400">
+              <MessageSquare className="size-8 text-slate-300 dark:text-slate-600 mx-auto" />
+              <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">No active host chats yet</p>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
                 Book a tour to unlock direct messaging and live video calls.
               </p>
             </div>
@@ -405,14 +405,14 @@ export default function MessagesPage() {
                     className={cn(
                       "w-full text-left flex items-center gap-3 p-3 rounded-2xl border transition-all active:scale-95 min-h-12 cursor-pointer",
                       active
-                        ? "bg-[#0D6F73]/10 border-[#0D6F73]/25"
-                        : "border-transparent hover:bg-slate-50"
+                        ? "bg-[#0D6F73]/10 dark:bg-teal-500/15 border-[#0D6F73]/25 dark:border-teal-500/30"
+                        : "border-transparent hover:bg-slate-50 dark:hover:bg-slate-800"
                     )}
                   >
                     <div
                       className={cn(
                         "size-10 rounded-full font-bold text-xs flex items-center justify-center shrink-0",
-                        active ? "bg-[#0D6F73] text-white" : "bg-slate-200 text-slate-700",
+                        active ? "bg-[#0D6F73] text-white" : "bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200",
                         h.isCompleted && "opacity-60"
                       )}
                     >
@@ -424,7 +424,7 @@ export default function MessagesPage() {
                           "text-xs font-extrabold truncate",
                           h.isCompleted
                             ? "line-through text-slate-400 opacity-60"
-                            : "text-slate-900"
+                            : "text-slate-900 dark:text-white"
                         )}
                       >
                         {h.hostName}
@@ -434,7 +434,7 @@ export default function MessagesPage() {
                           "text-[11px] font-semibold truncate",
                           h.isCompleted
                             ? "line-through text-slate-400 opacity-60"
-                            : "text-[#0D6F73]"
+                            : "text-[#0D6F73] dark:text-teal-400"
                         )}
                       >
                         {h.tourTitle}
@@ -448,14 +448,14 @@ export default function MessagesPage() {
         </div>
 
         {/* Right Column: Chat Thread + Tour Management */}
-        <div className="rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] bg-white border border-slate-200/80 space-y-5">
+        <div className="rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-5">
           {/* Chat Header + SOS / Report Button */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
             <div>
-              <h2 className="text-base font-extrabold text-slate-900">
+              <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
                 {selectedHost ? selectedHost.hostName : "Select a conversation"}
               </h2>
-              <p className="text-xs font-semibold text-[#0D6F73]">
+              <p className="text-xs font-semibold text-[#0D6F73] dark:text-teal-400">
                 {selectedHost
                   ? selectedHost.tourTitle
                   : "Choose a booking thread from the left to start chatting"}
@@ -476,14 +476,14 @@ export default function MessagesPage() {
             </button>
           </div>
 
-          <p className="text-[11px] font-medium text-slate-500 bg-rose-50/70 border border-rose-200/70 rounded-xl px-3.5 py-2">
+          <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300 bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200/70 dark:border-rose-500/20 rounded-xl px-3.5 py-2">
             🛡️ Tip: If you ever feel unsafe, tap the SOS button. Please screenshot or record the call for our safety team.
           </p>
 
           {/* Message Thread */}
-          <div className="space-y-3 bg-[#FAF9F6] rounded-2xl p-4 border border-slate-200/60 min-h-[180px] max-h-72 overflow-y-auto">
+          <div className="space-y-3 bg-[#FAF9F6] dark:bg-slate-950 rounded-2xl p-4 border border-slate-200/60 dark:border-slate-800 min-h-[180px] max-h-72 overflow-y-auto">
             {messages.length === 0 ? (
-              <p className="text-xs text-slate-400 text-center py-8">
+              <p className="text-xs text-slate-500 dark:text-slate-400 text-center py-8">
                 No messages yet. Say hello to {selectedHost?.hostName || "your host"}!
               </p>
             ) : (
@@ -499,7 +499,7 @@ export default function MessagesPage() {
                         "rounded-2xl px-4 py-2.5 text-xs max-w-prose",
                         isMe
                           ? "bg-[#0D6F73] text-white"
-                          : "bg-white border border-slate-200/70 text-slate-700"
+                          : "bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-slate-900 dark:text-white"
                       )}
                     >
                       {m.message}
@@ -512,12 +512,12 @@ export default function MessagesPage() {
 
           {/* Chat Input Box */}
           {selectedHost?.isCompleted ? (
-            <div className="bg-slate-100 text-slate-500 rounded-full px-4 py-2 text-xs font-semibold text-center w-full max-w-sm mx-auto">
+            <div className="bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 rounded-full px-4 py-2 text-xs font-semibold text-center w-full max-w-sm mx-auto">
               This tour has ended. Chat is read-only.
             </div>
           ) : (
             <form onSubmit={handleSend} className="space-y-1.5">
-              <label htmlFor="chat-message-input" className="block text-xs font-bold text-slate-600">
+              <label htmlFor="chat-message-input" className="block text-xs font-bold text-slate-600 dark:text-slate-300">
                 Message {selectedHost?.hostName || "Host"}
               </label>
               <div className="flex items-center gap-3">
@@ -532,12 +532,12 @@ export default function MessagesPage() {
                       : "Select a confirmed host..."
                   }
                   disabled={!selectedHost}
-                  className="flex-1 h-12 rounded-2xl border border-slate-200 bg-white px-4 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0D6F73]/30"
+                  className="flex-1 h-12 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#0D6F73]/30"
                 />
                 <button
                   type="submit"
                   disabled={!selectedHost || !draft.trim() || sending}
-                  className="rounded-full bg-[#0D6F73] hover:bg-[#095457] disabled:opacity-50 text-white text-xs font-bold px-6 h-12 min-h-[48px] inline-flex items-center gap-1.5 transition-all active:scale-95 shrink-0"
+                  className="rounded-full bg-[#0D6F73] hover:bg-[#095457] disabled:opacity-50 text-white text-xs font-bold px-6 h-12 min-h-[48px] inline-flex items-center gap-1.5 transition-all active:scale-95 shrink-0 cursor-pointer"
                 >
                   <Send className="size-3.5" />
                   Send
@@ -548,11 +548,11 @@ export default function MessagesPage() {
 
           {/* Tour Management Card (Two-Sided Completion & Payout) */}
           {selectedHost && (
-            <div className="bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 space-y-4">
+            <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 dark:border-slate-800 space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <h3 className="text-sm font-extrabold text-slate-900">Tour Management</h3>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">Tour Management</h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                     Two-sided confirmation releases M-Pesa payout safely after the tour.
                   </p>
                 </div>
