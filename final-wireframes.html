@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AusaGuide — Final UI/UX Bug Bash Wireframes</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      background-color: #FAF9F6;
+      color: #0F172A;
+    }
+    .font-serif-reader {
+      font-family: "Newsreader", Georgia, serif;
+    }
+  </style>
+</head>
+<body class="bg-[#FAF9F6] text-slate-900 antialiased">
+
+  <!-- Sticky Wireframe Review Header -->
+  <header class="sticky top-0 z-50 bg-[#FAF9F6]/90 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0D6F73] bg-[#0D6F73]/10 px-2.5 py-1 rounded-full">
+          Bug Bash Review
+        </span>
+        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 mt-1">
+          AusaGuide — Final UI/UX Wireframes
+        </h1>
+      </div>
+      <nav class="flex flex-wrap gap-2">
+        <a href="#wireframe-1" class="min-h-[40px] px-4 rounded-full bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-[#0D6F73] hover:text-[#0D6F73] inline-flex items-center transition-colors">1. Journal Library &amp; Reader</a>
+        <a href="#wireframe-2" class="min-h-[40px] px-4 rounded-full bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-[#0D6F73] hover:text-[#0D6F73] inline-flex items-center transition-colors">2. Host &amp; Traveler Profiles</a>
+        <a href="#wireframe-3" class="min-h-[40px] px-4 rounded-full bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-[#0D6F73] hover:text-[#0D6F73] inline-flex items-center transition-colors">3. Story Creator &amp; Viewer</a>
+        <a href="#wireframe-4" class="min-h-[40px] px-4 rounded-full bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-red-500 hover:text-red-600 inline-flex items-center transition-colors">4. Delete Account Flow</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-20">
+
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <!-- WIREFRAME 1: THE JOURNAL LIBRARY & READER                           -->
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <section id="wireframe-1" class="space-y-8 scroll-mt-24">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200 pb-4">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-widest text-[#0D6F73]">Wireframe 01</p>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
+            The Journal Library &amp; Reader
+          </h2>
+          <p class="text-sm text-slate-500 mt-1">
+            Kindle-inspired Library Grid with Saved Sidebar &amp; Distraction-Free Chapter Reader.
+          </p>
+        </div>
+      </div>
+
+      <!-- 1A. Library View -->
+      <div class="bg-white rounded-3xl border border-slate-200/80 shadow-[0_8px_30px_rgb(0,0,0,0.04)] overflow-hidden">
+        <div class="px-6 py-4 bg-slate-50 border-b border-slate-200/80 flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">1A · Library View</span>
+          <span class="text-xs font-semibold text-[#0D6F73]">Grid + Sidebar</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12">
+          <!-- Sidebar: My Kindle Board / Saved -->
+          <aside class="lg:col-span-3 bg-[#FAF9F6] border-b lg:border-b-0 lg:border-r border-slate-200/80 p-6 space-y-6">
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">My Kindle Board</h3>
+              <nav class="mt-3 space-y-1.5">
+                <button class="w-full min-h-[48px] px-4 rounded-2xl bg-[#0D6F73] text-white text-sm font-bold flex items-center justify-between">
+                  <span>All Journals</span>
+                  <span class="text-xs bg-white/20 px-2 py-0.5 rounded-full">12</span>
+                </button>
+                <button class="w-full min-h-[48px] px-4 rounded-2xl bg-white border border-slate-200/80 text-slate-700 hover:bg-slate-50 text-sm font-semibold flex items-center justify-between">
+                  <span>Saved</span>
+                  <span class="text-xs text-slate-400">4</span>
+                </button>
+                <button class="w-full min-h-[48px] px-4 rounded-2xl text-slate-600 hover:bg-white text-sm font-semibold flex items-center justify-between">
+                  <span>Reading Now</span>
+                  <span class="text-xs text-slate-400">2</span>
+                </button>
+              </nav>
+            </div>
+
+            <div class="pt-4 border-t border-slate-200/80 space-y-2">
+              <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Collections</p>
+              <div class="flex flex-wrap gap-2">
+                <span class="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700">Coastal Kenya</span>
+                <span class="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700">Safari Notes</span>
+                <span class="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700">Street Food</span>
+              </div>
+            </div>
+          </aside>
+
+          <!-- Main Library Grid -->
+          <div class="lg:col-span-9 p-6 sm:p-8 space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h3 class="text-xl font-extrabold text-slate-900">Travel Journals</h3>
+                <p class="text-xs text-slate-500">Long-form field notes written by verified local hosts &amp; travelers.</p>
+              </div>
+              <button class="min-h-[48px] px-5 rounded-full bg-[#F4A261] text-slate-950 text-sm font-bold shrink-0">
+                + Write Journal
+              </button>
+            </div>
+
+            <!-- Book Cover Grid -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-5">
+              <!-- Book 1 -->
+              <article class="group space-y-2.5 cursor-pointer">
+                <div class="aspect-[2/3] rounded-2xl overflow-hidden shadow-md border border-slate-200 relative bg-gradient-to-br from-[#0D6F73] to-slate-900 p-4 flex flex-col justify-between text-white">
+                  <span class="text-[10px] font-bold uppercase tracking-widest bg-white/15 px-2 py-0.5 rounded-full w-fit">Lamu</span>
+                  <div>
+                    <h4 class="font-serif-reader text-lg font-semibold leading-snug">Dhow Sails &amp; Swahili Stone</h4>
+                    <p class="text-[11px] text-white/75 mt-1">by Amina Hassan</p>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between text-xs text-slate-500 px-0.5">
+                  <span>6 Chapters</span>
+                  <span>1.4k views</span>
+                </div>
+              </article>
+
+              <!-- Book 2 -->
+              <article class="group space-y-2.5 cursor-pointer">
+                <div class="aspect-[2/3] rounded-2xl overflow-hidden shadow-md border border-slate-200 relative bg-gradient-to-br from-amber-700 to-stone-900 p-4 flex flex-col justify-between text-white">
+                  <span class="text-[10px] font-bold uppercase tracking-widest bg-white/15 px-2 py-0.5 rounded-full w-fit">Maasai Mara</span>
+                  <div>
+                    <h4 class="font-serif-reader text-lg font-semibold leading-snug">Dawn on the Mara Plains</h4>
+                    <p class="text-[11px] text-white/75 mt-1">by David Ole</p>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between text-xs text-slate-500 px-0.5">
+                  <span>4 Chapters</span>
+                  <span>2.9k views</span>
+                </div>
+              </article>
+
+              <!-- Book 3 -->
+              <article class="group space-y-2.5 cursor-pointer">
+                <div class="aspect-[2/3] rounded-2xl overflow-hidden shadow-md border border-slate-200 relative bg-gradient-to-br from-emerald-800 to-slate-900 p-4 flex flex-col justify-between text-white">
+                  <span class="text-[10px] font-bold uppercase tracking-widest bg-white/15 px-2 py-0.5 rounded-full w-fit">Nairobi</span>
+                  <div>
+                    <h4 class="font-serif-reader text-lg font-semibold leading-snug">After-Hours Nyama Choma</h4>
+                    <p class="text-[11px] text-white/75 mt-1">by Austin Mbote</p>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between text-xs text-slate-500 px-0.5">
+                  <span>5 Chapters</span>
+                  <span>980 views</span>
+                </div>
+              </article>
+
+              <!-- Book 4 -->
+              <article class="group space-y-2.5 cursor-pointer">
+                <div class="aspect-[2/3] rounded-2xl overflow-hidden shadow-md border border-slate-200 relative bg-gradient-to-br from-sky-800 to-indigo-950 p-4 flex flex-col justify-between text-white">
+                  <span class="text-[10px] font-bold uppercase tracking-widest bg-white/15 px-2 py-0.5 rounded-full w-fit">Diani</span>
+                  <div>
+                    <h4 class="font-serif-reader text-lg font-semibold leading-snug">Reef Tides &amp; Coral Trails</h4>
+                    <p class="text-[11px] text-white/75 mt-1">by Grace Wanjiku</p>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between text-xs text-slate-500 px-0.5">
+                  <span>3 Chapters</span>
+                  <span>710 views</span>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1B. Reader View -->
+      <div class="bg-white rounded-3xl border border-slate-200/80 shadow-[0_8px_30px_rgb(0,0,0,0.04)] overflow-hidden">
+        <div class="px-6 py-4 bg-slate-50 border-b border-slate-200/80 flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">1B · Reader View</span>
+          <span class="text-xs font-semibold text-[#0D6F73]">Cover + Comfortable Reading Width</span>
+        </div>
+
+        <div class="p-6 sm:p-10 grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+          <!-- Cover on left (top on mobile) -->
+          <div class="md:col-span-4 lg:col-span-3 space-y-4">
+            <div class="aspect-[2/3] max-w-[220px] mx-auto md:max-w-none rounded-2xl shadow-lg bg-gradient-to-br from-[#0D6F73] to-slate-900 p-5 flex flex-col justify-between text-white">
+              <span class="text-[10px] font-bold uppercase tracking-widest bg-white/15 px-2.5 py-1 rounded-full w-fit">Lamu Island</span>
+              <div>
+                <h4 class="font-serif-reader text-xl font-semibold leading-snug">Dhow Sails &amp; Swahili Stone</h4>
+                <p class="text-xs text-white/75 mt-1">Amina Hassan</p>
+              </div>
+            </div>
+            <div class="flex items-center justify-between text-xs text-slate-500 px-1">
+              <span class="font-semibold text-slate-700">1,428 views</span>
+              <span>8 min read</span>
+            </div>
+            <button class="w-full min-h-[48px] rounded-full border border-slate-200 bg-[#FAF9F6] text-xs font-bold text-slate-800 hover:border-[#0D6F73]">
+              Save to Kindle Board
+            </button>
+          </div>
+
+          <!-- Comfortable Reading Column -->
+          <div class="md:col-span-8 lg:col-span-9">
+            <div class="max-w-prose mx-auto space-y-6">
+              <div class="space-y-2 border-b border-slate-100 pb-5">
+                <span class="text-xs font-bold uppercase tracking-wider text-[#0D6F73]">Chapter 1 · The Morning Tide</span>
+                <h3 class="font-serif-reader text-3xl sm:text-4xl font-semibold text-slate-900 leading-tight">
+                  Dhow Sails &amp; Swahili Stone
+                </h3>
+                <p class="text-xs text-slate-500">
+                  By <span class="font-bold text-slate-700">Amina Hassan</span> · Updated Dec 2026
+                </p>
+              </div>
+
+              <div class="font-serif-reader text-lg leading-relaxed text-slate-700 space-y-5">
+                <p>
+                  At six in the morning, before the donkeys begin their slow march down the narrow coral-rag alleys of Lamu Old Town, the waterfront smells of cardamom tea and salt. Wooden dhows rest tilted on the wet sand, waiting for the rising tide to lift their hulls.
+                </p>
+                <p>
+                  Walking with a local captain means learning to read the wind off Shela Channel. Every carved wooden door along the seafront tells a century-old story of trade winds, monsoon seasons, and hospitality that still defines coastal Kenya today.
+                </p>
+              </div>
+
+              <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-4">
+                <button class="min-h-[48px] px-5 rounded-full bg-slate-100 text-slate-600 text-xs font-bold">
+                  ← Previous Chapter
+                </button>
+                <button class="min-h-[48px] px-6 rounded-full bg-[#0D6F73] text-white text-xs font-bold">
+                  Next: Chapter 2 →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <!-- WIREFRAME 2: THE PROFILES (HOST VS TRAVELER)                        -->
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <section id="wireframe-2" class="space-y-8 scroll-mt-24">
+      <div class="border-b border-slate-200 pb-4">
+        <p class="text-xs font-bold uppercase tracking-widest text-[#0D6F73]">Wireframe 02</p>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
+          User Profiles: Traveler vs. Host
+        </h2>
+        <p class="text-sm text-slate-500 mt-1">
+          Side-by-side comparison using "Travel Buddies" terminology instead of "Followers".
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Left Design: Traveler Profile (Light Background, Dark Text) -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-[0_8px_30px_rgb(0,0,0,0.04)] overflow-hidden">
+          <div class="px-6 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Traveler Profile (Light)</span>
+            <span class="text-xs font-semibold text-slate-600">Action: Message</span>
+          </div>
+
+          <div class="p-6 sm:p-8 space-y-6 bg-[#FAF9F6] text-slate-900">
+            <div class="flex items-start justify-between gap-4">
+              <div class="flex items-center gap-4">
+                <div class="size-20 rounded-full bg-[#F4A261]/20 border-2 border-[#F4A261] flex items-center justify-center text-xl font-extrabold text-slate-900">
+                  JW
+                </div>
+                <div>
+                  <h3 class="text-xl font-extrabold text-slate-900">Julia Wanjiru</h3>
+                  <p class="text-xs text-slate-500">Explorer · Nairobi &amp; Coast</p>
+                  <span class="inline-block mt-1.5 px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-[11px] font-semibold text-slate-600">
+                    Traveler
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Slow traveler documenting hidden coffee roasters, highland trails, and coastal dhow routes across East Africa.
+            </p>
+
+            <!-- Stats Row -->
+            <div class="grid grid-cols-3 gap-3 bg-white rounded-2xl p-4 border border-slate-200/80 text-center">
+              <div>
+                <p class="text-lg font-extrabold text-slate-900">148</p>
+                <p class="text-[11px] font-semibold text-slate-500">Travel Buddies</p>
+              </div>
+              <div class="border-x border-slate-100">
+                <p class="text-lg font-extrabold text-slate-900">94</p>
+                <p class="text-[11px] font-semibold text-slate-500">Following</p>
+              </div>
+              <div>
+                <p class="text-lg font-extrabold text-slate-900">19</p>
+                <p class="text-[11px] font-semibold text-slate-500">Trips</p>
+              </div>
+            </div>
+
+            <!-- Traveler Actions -->
+            <div class="flex flex-col sm:flex-row gap-3">
+              <button class="flex-1 min-h-[48px] rounded-full bg-[#0D6F73] text-white text-sm font-bold">
+                Message
+              </button>
+              <button class="flex-1 min-h-[48px] rounded-full bg-white border border-slate-200 text-slate-800 text-sm font-bold">
+                Add Travel Buddy
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Design: Host Profile (Dark Gradient Background, White Text) -->
+        <div class="rounded-3xl overflow-hidden shadow-[0_12px_36px_rgb(13,111,115,0.22)] border border-slate-800 bg-gradient-to-br from-slate-900 via-[#093D40] to-[#0D6F73] text-white">
+          <div class="px-6 py-3 bg-black/25 border-b border-white/10 flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-white/75">Host Profile (Dark Gradient)</span>
+            <span class="text-xs font-semibold text-[#F4A261]">Verified Guide</span>
+          </div>
+
+          <div class="p-6 sm:p-8 space-y-6">
+            <div class="flex items-start justify-between gap-4">
+              <div class="flex items-center gap-4">
+                <div class="size-20 rounded-full bg-white/15 border-2 border-[#F4A261] flex items-center justify-center text-xl font-extrabold text-white">
+                  AM
+                </div>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h3 class="text-xl font-extrabold text-white">Austin Mbote</h3>
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-400/20 border border-emerald-300/40 text-emerald-200 text-[11px] font-bold">
+                      ✓ Verified
+                    </span>
+                  </div>
+                  <p class="text-xs text-white/75 mt-0.5">Certified Cultural Host · Nairobi</p>
+                </div>
+              </div>
+            </div>
+
+            <p class="text-sm text-white/85 leading-relaxed">
+              Curating authentic street food walks, rooftop sunset sessions, and wildlife day trips around Nairobi for 5+ years.
+            </p>
+
+            <!-- Stats Row -->
+            <div class="grid grid-cols-3 gap-3 bg-white/10 backdrop-blur-sm rounded-2xl p-4 border border-white/15 text-center">
+              <div>
+                <p class="text-lg font-extrabold text-white">312</p>
+                <p class="text-[11px] font-semibold text-white/75">Travel Buddies</p>
+              </div>
+              <div class="border-x border-white/15">
+                <p class="text-lg font-extrabold text-white">4.9 ★</p>
+                <p class="text-[11px] font-semibold text-white/75">Rating</p>
+              </div>
+              <div>
+                <p class="text-lg font-extrabold text-white">86</p>
+                <p class="text-[11px] font-semibold text-white/75">Tours Hosted</p>
+              </div>
+            </div>
+
+            <!-- Host Actions -->
+            <div class="flex flex-col sm:flex-row gap-3">
+              <button class="flex-1 min-h-[48px] rounded-full bg-[#F4A261] text-slate-950 text-sm font-extrabold">
+                Follow +
+              </button>
+              <button class="flex-1 min-h-[48px] rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-white text-sm font-bold">
+                Book a Tour
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <!-- WIREFRAME 3: THE STORY CREATOR & VIEWER                             -->
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <section id="wireframe-3" class="space-y-8 scroll-mt-24">
+      <div class="border-b border-slate-200 pb-4">
+        <p class="text-xs font-bold uppercase tracking-widest text-[#0D6F73]">Wireframe 03</p>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
+          The Story Creator &amp; Viewer
+        </h2>
+        <p class="text-sm text-slate-500 mt-1">
+          Clean Story Creator Modal and 9:16 Mobile Story Viewer with top progress bar.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+        <!-- Story Creator Modal -->
+        <div class="bg-slate-900/80 rounded-3xl p-6 sm:p-8 flex items-center justify-center min-h-[540px]">
+          <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 p-6 space-y-5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-extrabold text-slate-900">Create Story</h3>
+              <button class="size-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center font-bold">✕</button>
+            </div>
+
+            <!-- Photo Upload Area -->
+            <div class="aspect-video w-full rounded-2xl border-2 border-dashed border-slate-300 bg-[#FAF9F6] flex flex-col items-center justify-center gap-2 text-center p-4">
+              <div class="size-11 rounded-2xl bg-[#0D6F73]/10 text-[#0D6F73] flex items-center justify-center font-bold text-lg">
+                +
+              </div>
+              <p class="text-sm font-bold text-slate-900">Upload a photo or short clip</p>
+              <p class="text-xs text-slate-500">Expires automatically after 24 hours</p>
+            </div>
+
+            <!-- Caption / Text Input -->
+            <div class="space-y-1.5">
+              <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500">
+                Add Story Text
+              </label>
+              <textarea
+                rows="3"
+                placeholder="Golden hour over Nairobi National Park..."
+                class="w-full rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0D6F73]/30"
+              ></textarea>
+            </div>
+
+            <button class="w-full min-h-[48px] rounded-full bg-[#0D6F73] text-white text-sm font-bold">
+              Share to Story
+            </button>
+          </div>
+        </div>
+
+        <!-- Story Viewer (9:16 Aspect Ratio) -->
+        <div class="flex flex-col items-center">
+          <div class="w-full max-w-[320px] aspect-[9/16] rounded-[2.25rem] overflow-hidden shadow-2xl border-4 border-slate-900 relative bg-gradient-to-b from-amber-500/80 via-[#0D6F73] to-slate-950 flex flex-col justify-between p-4 text-white">
+            <!-- Top Progress Bar + Author -->
+            <div class="space-y-3">
+              <div class="grid grid-cols-3 gap-1.5">
+                <div class="h-1 rounded-full bg-white"></div>
+                <div class="h-1 rounded-full bg-white/40 overflow-hidden">
+                  <div class="h-full w-2/3 bg-white rounded-full"></div>
+                </div>
+                <div class="h-1 rounded-full bg-white/40"></div>
+              </div>
+
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                  <div class="size-9 rounded-full bg-white/20 border border-white/40 flex items-center justify-center text-xs font-bold">
+                    AM
+                  </div>
+                  <div>
+                    <p class="text-xs font-bold">Austin Mbote</p>
+                    <p class="text-[10px] text-white/75">2h ago · Nairobi</p>
+                  </div>
+                </div>
+                <button class="size-9 rounded-full bg-black/30 text-white text-xs font-bold flex items-center justify-center">✕</button>
+              </div>
+            </div>
+
+            <!-- Center Visual Placeholder -->
+            <div class="my-auto text-center space-y-2 px-3">
+              <span class="inline-block px-3 py-1 rounded-full bg-black/30 backdrop-blur-sm text-[11px] font-semibold">
+                9:16 Story Frame
+              </span>
+            </div>
+
+            <!-- Bottom Text Overlay -->
+            <div class="space-y-3">
+              <div class="rounded-2xl bg-black/45 backdrop-blur-md p-3.5 border border-white/15">
+                <p class="text-sm font-semibold leading-snug">
+                  “Just wrapped up our sunrise walk — giraffes right by the acacia ridge!”
+                </p>
+              </div>
+              <div class="flex items-center gap-2">
+                <input
+                  type="text"
+                  placeholder="Reply to Austin..."
+                  class="flex-1 h-11 rounded-full bg-white/15 border border-white/25 px-4 text-xs text-white placeholder:text-white/70 focus:outline-none"
+                />
+                <button class="min-h-[44px] px-4 rounded-full bg-[#F4A261] text-slate-950 text-xs font-bold">
+                  Send
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <!-- WIREFRAME 4: THE DELETE ACCOUNT FLOW                                -->
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <section id="wireframe-4" class="space-y-8 scroll-mt-24">
+      <div class="border-b border-slate-200 pb-4">
+        <p class="text-xs font-bold uppercase tracking-widest text-red-600">Wireframe 04</p>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
+          The Delete Account Flow
+        </h2>
+        <p class="text-sm text-slate-500 mt-1">
+          Two-step account deletion modal: Exit survey ("Why are you leaving?") followed by final confirmation.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Step 1: Why are you leaving? -->
+        <div class="bg-slate-900/75 rounded-3xl p-6 sm:p-8 flex items-center justify-center">
+          <div class="w-full max-w-md bg-white rounded-3xl p-6 shadow-2xl border border-slate-200 space-y-5">
+            <div class="space-y-1">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Step 1 of 2</span>
+              <h3 class="text-xl font-extrabold text-slate-900">Why are you leaving?</h3>
+              <p class="text-xs text-slate-500">
+                Help us improve AusaGuide before you permanently delete your account.
+              </p>
+            </div>
+
+            <div class="space-y-2.5">
+              <label class="flex items-center gap-3 p-3.5 rounded-2xl border border-slate-200 bg-[#FAF9F6] cursor-pointer">
+                <input type="radio" name="leave-reason" checked class="accent-[#0D6F73] size-4" />
+                <span class="text-sm font-medium text-slate-800">I&rsquo;m taking a break from traveling</span>
+              </label>
+              <label class="flex items-center gap-3 p-3.5 rounded-2xl border border-slate-200 bg-white cursor-pointer">
+                <input type="radio" name="leave-reason" class="accent-[#0D6F73] size-4" />
+                <span class="text-sm font-medium text-slate-800">Privacy or data concerns</span>
+              </label>
+              <label class="flex items-center gap-3 p-3.5 rounded-2xl border border-slate-200 bg-white cursor-pointer">
+                <input type="radio" name="leave-reason" class="accent-[#0D6F73] size-4" />
+                <span class="text-sm font-medium text-slate-800">Didn&rsquo;t find the tours I was looking for</span>
+              </label>
+              <label class="flex items-center gap-3 p-3.5 rounded-2xl border border-slate-200 bg-white cursor-pointer">
+                <input type="radio" name="leave-reason" class="accent-[#0D6F73] size-4" />
+                <span class="text-sm font-medium text-slate-800">Other reason</span>
+              </label>
+            </div>
+
+            <div class="flex flex-col-reverse sm:flex-row justify-end gap-3 pt-2">
+              <button class="min-h-[48px] px-6 rounded-full bg-slate-100 text-slate-700 text-sm font-bold">
+                Cancel
+              </button>
+              <button class="min-h-[48px] px-6 rounded-full bg-red-600 text-white text-sm font-bold">
+                Continue
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Final Confirmation with Red Trash Icon -->
+        <div class="bg-slate-900/75 rounded-3xl p-6 sm:p-8 flex items-center justify-center">
+          <div class="w-full max-w-md bg-white rounded-3xl p-6 shadow-2xl border border-slate-200 text-center space-y-5">
+            <div class="size-16 rounded-full bg-red-50 border border-red-200 text-red-600 mx-auto flex items-center justify-center">
+              <!-- Red Trash Icon -->
+              <svg xmlns="http://www.w3.org/2000/svg" class="size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 6h18" />
+                <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                <line x1="10" x2="10" y1="11" y2="17" />
+                <line x1="14" x2="14" y1="11" y2="17" />
+              </svg>
+            </div>
+
+            <div class="space-y-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-red-500">Step 2 of 2 · Permanent Action</span>
+              <h3 class="text-xl font-extrabold text-slate-900">Delete Account?</h3>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                This will permanently erase your profile, bookings, messages, posts, and travel journals. You cannot undo this action.
+              </p>
+            </div>
+
+            <div class="flex flex-col-reverse sm:flex-row justify-center gap-3 pt-2">
+              <button class="flex-1 min-h-[48px] px-6 rounded-full bg-slate-100 text-slate-700 text-sm font-bold">
+                Cancel
+              </button>
+              <button class="flex-1 min-h-[48px] px-6 rounded-full bg-red-600 hover:bg-red-700 text-white text-sm font-bold">
+                Confirm
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+</body>
+</html>

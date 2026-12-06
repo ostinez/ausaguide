@@ -169,7 +169,7 @@ export default function TravelerDashboard() {
         </div>
 
         <Link to="/tours" className="w-full sm:w-auto shrink-0">
-          <Button className="w-full sm:w-auto min-h-[48px] px-6 rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white font-bold">
+          <Button className="w-full sm:w-auto min-h-[48px] px-6 rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white font-bold active:scale-95 transition-transform">
             <Compass className="size-4 mr-2" />
             Explore Tours
           </Button>
@@ -330,7 +330,7 @@ export default function TravelerDashboard() {
         </div>
 
         <Link to="/financials" className="w-full sm:w-auto shrink-0">
-          <Button className="w-full sm:w-auto min-h-[48px] px-6 rounded-full bg-white text-[#0D6F73] hover:bg-slate-100 font-bold">
+          <Button className="w-full sm:w-auto min-h-[48px] px-6 rounded-full bg-white text-[#0D6F73] hover:bg-slate-100 font-bold active:scale-95 transition-transform">
             <span>See Breakdown</span>
             <ArrowRight className="size-4 ml-1.5" />
           </Button>

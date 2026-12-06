@@ -1,8 +1,9 @@
 import { useEffect, useState, useCallback } from "react"
 import { useSearchParams, useNavigate } from "react-router-dom"
-import { Send, Mic, Video, MessageSquare, ShieldAlert } from "lucide-react"
+import { Send, MessageSquare, ShieldAlert, CheckCircle2, Clock, Loader2 } from "lucide-react"
 import { supabase } from "@/lib/supabase"
 import { findOrCreateDirectConversation } from "@/lib/api/follows"
+import { createNotification } from "@/lib/api/notifications"
 import { toast } from "sonner"
 import { cn } from "@/lib/utils"
 
@@ -11,6 +12,11 @@ interface ConfirmedHostChat {
   hostName: string
   tourTitle: string
   bookingId: string
+  actualHostId: string
+  totalPrice: number
+  isHost: boolean
+  hostConfirmedCompletion: boolean
+  travelerConfirmedCompletion: boolean
   conversationId: string | null
   isCompleted: boolean
   completedDateLabel: string
@@ -38,6 +44,7 @@ export default function MessagesPage() {
   const [draft, setDraft] = useState("")
   const [loading, setLoading] = useState(true)
   const [sending, setSending] = useState(false)
+  const [processingAction, setProcessingAction] = useState(false)
 
   // Strict rule: load only hosts with an existing booking record
   const loadConfirmedHosts = useCallback(async () => {
@@ -48,12 +55,16 @@ export default function MessagesPage() {
     try {
       const { data: bookings } = await supabase
         .from("bookings")
-        .select("id, host_id, guest_id, guest_name, status, booking_date, booking_time, tour:tours(title, duration_hours), host:profiles!bookings_host_id_fkey(full_name)")
+        .select("id, host_id, guest_id, guest_name, total_price, payment_amount, status, booking_date, booking_time, host_confirmed_completion, traveler_confirmed_completion, tour:tours(title, duration_hours), host:profiles!bookings_host_id_fkey(full_name)")
         .or(`guest_id.eq.${userId},host_id.eq.${userId}`)
         .not("status", "in", '("cancelled","declined")')
         .order("created_at", { ascending: false })
 
       const sortedBookings = [...(bookings ?? [])].sort((a: any, b: any) => {
+        if (paramBookingId) {
+          if (a.id === paramBookingId && b.id !== paramBookingId) return -1
+          if (b.id === paramBookingId && a.id !== paramBookingId) return 1
+        }
         const rank = (s: string) => (s === "confirmed" ? 0 : s === "pending" ? 1 : 2)
         return rank(a.status) - rank(b.status)
       })
@@ -94,6 +105,11 @@ export default function MessagesPage() {
             : (b as any).guest_name || "Verified Guest",
           tourTitle: (b as any).tour?.title || "AusaGuide Tour",
           bookingId: b.id,
+          actualHostId: (b as any).host_id,
+          totalPrice: Number((b as any).payment_amount || (b as any).total_price || 0),
+          isHost: !isCurrentUserGuest,
+          hostConfirmedCompletion: Boolean((b as any).host_confirmed_completion),
+          travelerConfirmedCompletion: Boolean((b as any).traveler_confirmed_completion),
           conversationId: null,
           isCompleted,
           completedDateLabel,
@@ -124,10 +140,11 @@ export default function MessagesPage() {
     loadConfirmedHosts()
   }, [loadConfirmedHosts])
 
-  // Load messages for the selected host conversation
+  // Load messages + subscribe to realtime updates for the selected conversation
   useEffect(() => {
     if (!selectedHost || !userId) return
     let mounted = true
+    let channel: ReturnType<typeof supabase.channel> | null = null
 
     async function loadThread() {
       try {
@@ -142,6 +159,26 @@ export default function MessagesPage() {
           .order("created_at", { ascending: true })
 
         if (mounted) setMessages((data as ChatMsg[]) ?? [])
+
+        channel = supabase
+          .channel(`messages-thread-${convId}-${Date.now()}`)
+          .on(
+            "postgres_changes",
+            {
+              event: "INSERT",
+              schema: "public",
+              table: "messages",
+              filter: `conversation_id=eq.${convId}`,
+            },
+            (payload: any) => {
+              const incoming = payload.new as ChatMsg | undefined
+              if (!incoming || !mounted) return
+              setMessages((prev) =>
+                prev.some((m) => m.id === incoming.id) ? prev : [...prev, incoming]
+              )
+            }
+          )
+          .subscribe()
       } catch (err) {
         console.error("[Messages] loadThread error:", err)
       }
@@ -150,6 +187,10 @@ export default function MessagesPage() {
     loadThread()
     return () => {
       mounted = false
+      if (channel) {
+        channel.unsubscribe()
+        supabase.removeChannel(channel)
+      }
     }
   }, [selectedHost?.hostId, userId])
 
@@ -182,6 +223,135 @@ export default function MessagesPage() {
       toast.error(err?.message || "Failed to send message.")
     } finally {
       setSending(false)
+    }
+  }
+
+  const handleHostRequestCompletion = async () => {
+    if (!selectedHost || processingAction) return
+    setProcessingAction(true)
+    try {
+      const { error } = await supabase
+        .from("bookings")
+        .update({
+          host_confirmed_completion: true,
+          updated_at: new Date().toISOString(),
+        } as any)
+        .eq("id", selectedHost.bookingId)
+
+      if (error) throw error
+
+      const hostDisplayName = localStorage.getItem("user_name") || "Your host"
+      createNotification(
+        selectedHost.hostId,
+        `${hostDisplayName} has marked your tour as complete. Please confirm to release payment.`,
+        "traveler_completion_reminder",
+        selectedHost.bookingId,
+        "Confirm Tour Completion",
+        `/messages?bookingId=${selectedHost.bookingId}`
+      ).catch((notifErr) => console.warn("[Messages] Failed to notify traveler:", notifErr))
+
+      setSelectedHost((prev) =>
+        prev ? { ...prev, hostConfirmedCompletion: true } : prev
+      )
+      setHosts((prev) =>
+        prev.map((h) =>
+          h.bookingId === selectedHost.bookingId
+            ? { ...h, hostConfirmedCompletion: true }
+            : h
+        )
+      )
+      toast.success("Completion requested! Waiting for traveler confirmation.")
+    } catch (err: any) {
+      console.error("[Messages] host request completion error:", err)
+      toast.error(err?.message || "Failed to request tour completion.")
+    } finally {
+      setProcessingAction(false)
+    }
+  }
+
+  const handleTravelerConfirmPayout = async () => {
+    if (!selectedHost || processingAction) return
+    setProcessingAction(true)
+    try {
+      const { data: hostProfile, error: profileError } = await supabase
+        .from("profiles")
+        .select("id, full_name, mpesa_phone, phone")
+        .eq("id", selectedHost.actualHostId)
+        .single()
+
+      if (profileError) {
+        console.error("[Messages] Failed to fetch host profile:", profileError)
+      }
+
+      const hostPhone = (hostProfile as any)?.mpesa_phone || hostProfile?.phone
+      if (!hostPhone) {
+        toast.error("Host has not added an M-Pesa phone number in Settings yet.")
+        return
+      }
+
+      const formattedPhone = String(hostPhone)
+        .replace(/\D/g, "")
+        .replace(/^0/, "254")
+        .replace(/^\+?254/, "254")
+
+      const { error: updateErr } = await supabase
+        .from("bookings")
+        .update({
+          traveler_confirmed_completion: true,
+          updated_at: new Date().toISOString(),
+        } as any)
+        .eq("id", selectedHost.bookingId)
+
+      if (updateErr) throw updateErr
+
+      const hostCutAmount = Math.round(selectedHost.totalPrice * 0.80)
+      const { data, error: fnErr } = await supabase.functions.invoke("mpesa-b2c-payout", {
+        body: {
+          booking_id: selectedHost.bookingId,
+          host_id: selectedHost.actualHostId,
+          amount: hostCutAmount,
+          host_name: hostProfile?.full_name || selectedHost.hostName,
+          phone: formattedPhone,
+        },
+      })
+
+      if (fnErr) {
+        let detail = fnErr.message || "Payout failed"
+        try {
+          const ctx = (fnErr as any)?.context
+          if (ctx && typeof ctx.json === "function") {
+            const parsed = await ctx.json()
+            if (parsed?.error || parsed?.errorMessage) {
+              detail = parsed.error || parsed.errorMessage
+            }
+          }
+        } catch {
+          // ignore body parse failure
+        }
+        throw new Error(detail)
+      }
+      if (data?.error || data?.errorMessage) {
+        throw new Error(data.error || data.errorMessage)
+      }
+
+      setSelectedHost((prev) =>
+        prev
+          ? { ...prev, travelerConfirmedCompletion: true, isCompleted: true }
+          : prev
+      )
+      setHosts((prev) =>
+        prev.map((h) =>
+          h.bookingId === selectedHost.bookingId
+            ? { ...h, travelerConfirmedCompletion: true, isCompleted: true }
+            : h
+        )
+      )
+      toast.success("Tour confirmed! M-Pesa payout released to the host.")
+    } catch (err: any) {
+      console.error("[Messages] traveler confirm payout error:", err)
+      toast.error(err?.message || "Failed to release host payout.")
+    } finally {
+      setProcessingAction(false)
     }
   }
 
@@ -233,7 +403,7 @@ export default function MessagesPage() {
                     onClick={() => setSelectedHost(h)}
                     title={h.isCompleted ? `Tour Completed on ${h.completedDateLabel}` : undefined}
                     className={cn(
-                      "w-full text-left flex items-center gap-3 p-3 rounded-2xl border transition-all min-h-12",
+                      "w-full text-left flex items-center gap-3 p-3 rounded-2xl border transition-all active:scale-95 min-h-12 cursor-pointer",
                       active
                         ? "bg-[#0D6F73]/10 border-[#0D6F73]/25"
                         : "border-transparent hover:bg-slate-50"
@@ -277,17 +447,21 @@ export default function MessagesPage() {
           )}
         </div>
 
-        {/* Right Column: 16:9 Live Video Feed + Chat Thread */}
+        {/* Right Column: Chat Thread + Tour Management */}
         <div className="rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] bg-white border border-slate-200/80 space-y-5">
-          {/* 16:9 Live Video Feed Placeholder */}
-          <div className="aspect-video w-full rounded-2xl bg-slate-950 relative overflow-hidden flex flex-col items-center justify-center text-white p-6">
-            <img
-              src="https://images.unsplash.com/photo-1516426122078-c23e76319801?w=1200&q=80"
-              alt="Live Video Preview"
-              className="absolute inset-0 w-full h-full object-cover opacity-40"
-            />
+          {/* Chat Header + SOS / Report Button */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+            <div>
+              <h2 className="text-base font-extrabold text-slate-900">
+                {selectedHost ? selectedHost.hostName : "Select a conversation"}
+              </h2>
+              <p className="text-xs font-semibold text-[#0D6F73]">
+                {selectedHost
+                  ? selectedHost.tourTitle
+                  : "Choose a booking thread from the left to start chatting"}
+              </p>
+            </div>
 
-            {/* SOS / Report Host Button */}
             <button
               type="button"
               onClick={() =>
@@ -295,39 +469,11 @@ export default function MessagesPage() {
                   "Report escalated to Trust & Safety (welcome@ausaguide.com). Please attach a screenshot if needed."
                 )
               }
-              className="absolute top-3 right-3 z-20 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold px-4 min-h-[48px] inline-flex items-center gap-1.5 shadow-md transition-all active:scale-95"
+              className="rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-5 min-h-[48px] inline-flex items-center justify-center gap-1.5 shadow-sm transition-all active:scale-95 shrink-0 w-full sm:w-auto cursor-pointer"
             >
-              <ShieldAlert className="size-3.5" />
-              🚨 Report Host
+              <ShieldAlert className="size-4" />
+              <span>Report User</span>
             </button>
-
-            <div className="relative z-10 flex flex-col items-center text-center gap-3">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-600 text-white text-xs font-bold">
-                <span className="size-2 rounded-full bg-white animate-pulse" />
-                LIVE VIDEO FEED (16:9)
-              </span>
-              <p className="text-sm font-bold">
-                {selectedHost
-                  ? `${selectedHost.hostName} — ${selectedHost.tourTitle}`
-                  : "Select a confirmed host to start a live preview"}
-              </p>
-              <div className="flex items-center gap-2 mt-1">
-                <button
-                  type="button"
-                  className="min-h-[48px] min-w-[48px] rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center hover:bg-white/30"
-                  aria-label="Toggle microphone"
-                >
-                  <Mic className="size-4" />
-                </button>
-                <button
-                  type="button"
-                  className="min-h-[48px] min-w-[48px] rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center hover:bg-white/30"
-                  aria-label="Toggle video"
-                >
-                  <Video className="size-4" />
-                </button>
-              </div>
-            </div>
           </div>
 
           <p className="text-[11px] font-medium text-slate-500 bg-rose-50/70 border border-rose-200/70 rounded-xl px-3.5 py-2">
@@ -398,6 +544,85 @@ export default function MessagesPage() {
                 </button>
               </div>
             </form>
+          )}
+
+          {/* Tour Management Card (Two-Sided Completion & Payout) */}
+          {selectedHost && (
+            <div className="bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-sm font-extrabold text-slate-900">Tour Management</h3>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Two-sided confirmation releases M-Pesa payout safely after the tour.
+                  </p>
+                </div>
+              </div>
+
+              {selectedHost.isHost ? (
+                selectedHost.travelerConfirmedCompletion || selectedHost.isCompleted ? (
+                  <div className="inline-flex items-center gap-2 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-4 min-h-[48px]">
+                    <CheckCircle2 className="size-4" />
+                    <span>Tour completed &amp; payout released</span>
+                  </div>
+                ) : selectedHost.hostConfirmedCompletion ? (
+                  <button
+                    type="button"
+                    disabled
+                    className="min-h-[48px] rounded-full w-full md:w-auto px-6 bg-slate-100 text-slate-500 text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-not-allowed"
+                  >
+                    <Clock className="size-4" />
+                    <span>Waiting for Traveler to confirm...</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={processingAction}
+                    onClick={handleHostRequestCompletion}
+                    className="min-h-[48px] rounded-full w-full md:w-auto px-6 bg-[#0D6F73] hover:bg-[#095457] disabled:opacity-60 text-white text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer transition-transform active:scale-95"
+                  >
+                    {processingAction ? (
+                      <Loader2 className="size-4 animate-spin" />
+                    ) : (
+                      <CheckCircle2 className="size-4" />
+                    )}
+                    <span>Complete Tour &amp; Request Payout</span>
+                  </button>
+                )
+              ) : selectedHost.travelerConfirmedCompletion || selectedHost.isCompleted ? (
+                <div className="inline-flex items-center gap-2 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-4 min-h-[48px]">
+                  <CheckCircle2 className="size-4" />
+                  <span>Tour confirmed &amp; payment released</span>
+                </div>
+              ) : selectedHost.hostConfirmedCompletion ? (
+                <button
+                  type="button"
+                  disabled={processingAction}
+                  onClick={handleTravelerConfirmPayout}
+                  className="min-h-[48px] rounded-full w-full md:w-auto px-6 bg-[#F4A261] hover:bg-[#e78f48] disabled:opacity-60 text-slate-950 text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer transition-transform active:scale-95"
+                >
+                  {processingAction ? (
+                    <Loader2 className="size-4 animate-spin" />
+                  ) : (
+                    <CheckCircle2 className="size-4" />
+                  )}
+                  <span>Confirm Tour Happened &amp; Release Payment</span>
+                </button>
+              ) : (
+                <p className="text-xs text-slate-500">
+                  Once your host marks the tour complete, you can confirm here to release their M-Pesa payout.
+                </p>
+              )}
+
+              <p className="text-[11px] text-slate-500 pt-1">
+                Payout issue? Contact support at{" "}
+                <a
+                  href="mailto:ausaguide@gmail.com"
+                  className="font-semibold text-[#0D6F73] hover:underline"
+                >
+                  ausaguide@gmail.com
+                </a>
+              </p>
+            </div>
           )}
         </div>
       </div>

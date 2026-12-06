@@ -8,8 +8,6 @@ import {
   Clock,
   MessageSquare,
   Video,
-  BadgeCheck,
-  CheckCircle2,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -18,8 +16,6 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import type { BookingStatus, Booking } from "@/lib/types"
 import ReviewForm from "@/components/ui/ReviewForm"
 import { createOrGetDailyRoom } from "@/lib/api/daily"
-import { supabase } from "@/lib/supabase"
-import { toast } from "sonner"
 import { cn } from "@/lib/utils"
 import { EditBookingModal } from "@/components/dashboard/EditBookingModal"
 
@@ -138,94 +134,18 @@ export function BookingRow({
   const dateStr = format(new Date(booking.booking_date), "MMM d, yyyy")
   const [joiningCall, setJoiningCall] = useState(false)
   const [countdown, setCountdown] = useState<string>("")
-  const [payingOut, setPayingOut] = useState(false)
-  const [payoutDone, setPayoutDone] = useState(booking.host_paid === true)
-  const [canConfirmCompletion, setCanConfirmCompletion] = useState(false)
 
   const isFutureBooking = new Date(booking.booking_date).getTime() >= new Date().setHours(0, 0, 0, 0)
   const canEditBooking = isFutureBooking && booking.status !== "cancelled" && booking.status !== "declined"
-
-  async function handleConfirmCompletion(e: React.MouseEvent) {
-    e.stopPropagation()
-    if (payoutDone) return
-    setPayingOut(true)
-    try {
-      // Retrieve host payout account information from profiles
-      const { data: hostProfile, error: profileError } = await supabase
-        .from("profiles")
-        .select("id, full_name, mpesa_phone, phone")
-        .eq("id", booking.host_id)
-        .single()
-
-      if (profileError) {
-        console.error("[BookingRow] Failed to fetch host profile:", profileError)
-      }
-
-      const hostPhone = (hostProfile as any)?.mpesa_phone || hostProfile?.phone
-      if (!hostPhone) {
-        toast.error("Please add your M-Pesa phone number in Settings before confirming payout.")
-        return
-      }
-      const formattedPhone = String(hostPhone).replace(/[\s-]/g, "").replace(/^\+?254|^0/, "254")
-      const targetName = hostProfile?.full_name || "Ausaguide Host"
-
-      const totalBookingAmount = Number(booking.payment_amount || booking.total_price || 0)
-      const hostCutAmount = Math.round(totalBookingAmount * 0.80)
-
-      console.log("Sending to Edge Function. Host Phone:", formattedPhone)
-      const { data, error: fnErr } = await supabase.functions.invoke("mpesa-b2c-payout", {
-        body: {
-          booking_id: booking.id,
-          host_id: booking.host_id,
-          amount: hostCutAmount,
-          host_name: targetName,
-          phone: formattedPhone,
-        },
-      })
-      if (fnErr) {
-        let detail = fnErr.message || "Payout failed"
-        try {
-          const ctx = (fnErr as any)?.context
-          if (ctx && typeof ctx.json === "function") {
-            const parsed = await ctx.json()
-            if (parsed?.error || parsed?.errorMessage) {
-              detail = parsed.error || parsed.errorMessage
-            }
-          }
-        } catch {
-          // ignore body parse failure
-        }
-        throw new Error(detail)
-      }
-      if (data?.error || data?.errorMessage) throw new Error(data.error || data.errorMessage)
-      setPayoutDone(true)
-      toast.success("Tour marked complete and M-Pesa payout initiated!")
-      onRefresh?.()
-    } catch (err: any) {
-      console.error("Payout Error:", err)
-      toast.error(err?.message || "Failed to initiate host payout")
-    } finally {
-      setPayingOut(false)
-    }
-  }
 
   useEffect(() => {
     const startStr = booking.booking_time
       ? `${booking.booking_date}T${booking.booking_time.slice(0, 5)}:00`
       : `${booking.booking_date}T23:59:59`
     const startTime = new Date(startStr).getTime()
-    const durationHours = Number((booking.tour as any)?.duration_hours || 1)
-    const scheduledEndTime = booking.booking_time
-      ? startTime + durationHours * 60 * 60 * 1000
-      : startTime
 
     function updateTimer() {
       const now = Date.now()
-      const hasEnded = !Number.isNaN(scheduledEndTime) && now >= scheduledEndTime
-      setCanConfirmCompletion(
-        (booking.status === "completed" && !payoutDone) ||
-          (booking.status === "confirmed" && hasEnded)
-      )
       const diff = startTime - now
 
       if (diff <= 0) {
@@ -251,7 +171,7 @@ export function BookingRow({
     updateTimer()
     const timer = setInterval(updateTimer, 1000)
     return () => clearInterval(timer)
-  }, [booking.booking_date, booking.booking_time, booking.status, booking.tour, payoutDone])
+  }, [booking.booking_date, booking.booking_time, booking.status])
 
   async function handleJoinCall(e: React.MouseEvent) {
     e.stopPropagation()
@@ -269,13 +189,13 @@ export function BookingRow({
   return (
     <div
       onClick={() => setExpanded(!expanded)}
-      className="flex flex-col gap-3 rounded-2xl border border-border/80 bg-card p-4 transition-all hover:bg-accent/40 hover:border-primary/30 cursor-pointer select-none shadow-sm"
+      className="flex flex-col gap-3 rounded-3xl border border-slate-200/80 bg-white p-5 transition-all hover:border-[#0D6F73]/40 cursor-pointer select-none shadow-[0_8px_30px_rgb(0,0,0,0.04)]"
     >
       {/* Top Header Row: Avatar, Names & Badges */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0 flex-1">
-          <Avatar className="size-10 shrink-0 ring-1 ring-border/60" onClick={(e) => e.stopPropagation()}>
-            <AvatarFallback className="bg-primary/10 text-xs font-bold text-primary">
+          <Avatar className="size-10 shrink-0 ring-1 ring-slate-200" onClick={(e) => e.stopPropagation()}>
+            <AvatarFallback className="bg-[#0D6F73]/10 text-xs font-bold text-[#0D6F73]">
               {booking.guest_name
                 .split(" ")
                 .map((n) => n[0])
@@ -283,23 +203,23 @@ export function BookingRow({
             </AvatarFallback>
           </Avatar>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-bold text-foreground">
+            <p className="truncate text-sm font-bold text-slate-900">
               {showTour ? booking.tour?.title : booking.guest_name}
             </p>
-            <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted-foreground">
+            <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-500">
               <span className="flex items-center gap-1 font-medium">
-                <Calendar className="size-3 text-primary" />
+                <Calendar className="size-3 text-[#0D6F73]" />
                 {dateStr}
               </span>
               <span className="flex items-center gap-1">
-                <Users className="size-3" />
+                <Users className="size-3 text-[#0D6F73]" />
                 {booking.guest_count} {booking.guest_count === 1 ? "guest" : "guests"}
               </span>
-              <span className="font-semibold text-foreground">
+              <span className="font-bold text-slate-900">
                 {booking.total_price ? `KSh ${booking.total_price.toLocaleString()}` : "KSh 0"}
               </span>
               {countdown && (booking.status === "confirmed" || booking.status === "pending") && (
-                <span className="inline-flex items-center rounded-full bg-teal-500/10 px-2 py-0.5 text-[10px] font-semibold text-teal-400">
+                <span className="inline-flex items-center rounded-full bg-[#0D6F73]/10 px-2.5 py-0.5 text-[10px] font-semibold text-[#0D6F73]">
                   <Clock className="size-3 mr-1 inline" /> {countdown}
                 </span>
               )}
@@ -325,89 +245,70 @@ export function BookingRow({
         </div>
       </div>
 
-      {/* Action buttons row */}
+      {/* Action buttons row (60% white, 30% Deep Teal, 10% Warm Orange for primary action) */}
       {(onChat || canEditBooking || (booking.status as string) === "confirmed" || (((booking.status as string) === "confirmed" || (booking.status as string) === "completed") && !showTour) || (booking.status === "declined" && booking.decline_reason)) && (
-        <div className="flex flex-wrap items-center gap-2 pt-2.5 border-t border-border/50">
-          {canEditBooking && (
-            <Button
-              size="sm"
-              variant="outline"
-              className="rounded-full border-primary/50 text-primary hover:bg-primary/10 h-8 text-xs font-semibold px-3 gap-1.5"
-              onClick={(e) => {
-                e.stopPropagation()
-                setEditModalOpen(true)
-              }}
+        <div className="space-y-2 pt-3 border-t border-slate-100">
+          <div className="flex flex-wrap items-center gap-2">
+            {canEditBooking && (
+              <Button
+                size="sm"
+                variant="outline"
+                className="rounded-full border-[#0D6F73]/40 text-[#0D6F73] hover:bg-[#0D6F73]/10 min-h-[48px] text-xs font-semibold px-4 gap-1.5 active:scale-95 transition-transform"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  setEditModalOpen(true)
+                }}
+              >
+                <Pencil className="size-3.5" />
+                Edit Booking
+              </Button>
+            )}
+            {onChat && (
+              <Button
+                size="sm"
+                variant="outline"
+                className="rounded-full border-[#0D6F73] text-[#0D6F73] hover:bg-[#0D6F73]/10 min-h-[48px] text-xs font-bold px-4 active:scale-95 transition-transform"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onChat(booking)
+                }}
+              >
+                <MessageSquare className="size-3.5 mr-1.5" />
+                Chat
+              </Button>
+            )}
+            {booking.status === "confirmed" && (
+              <Button
+                size="sm"
+                className="rounded-full bg-[#F4A261] hover:bg-[#e78f48] text-slate-950 min-h-[48px] text-xs font-bold px-4 gap-1.5 shadow-sm active:scale-95 transition-transform"
+                onClick={handleJoinCall}
+                disabled={joiningCall}
+              >
+                {joiningCall ? (
+                  <Spinner className="size-3.5 animate-spin" />
+                ) : (
+                  <Video className="size-3.5" />
+                )}
+                Join Call
+              </Button>
+            )}
+            {booking.status === "declined" && booking.decline_reason && (
+              <span className="text-xs text-rose-600 bg-rose-50 border border-rose-200 px-3 py-1 rounded-xl block max-w-full truncate" title={booking.decline_reason}>
+                Reason: {booking.decline_reason}
+              </span>
+            )}
+          </div>
+
+          <p className="text-[11px] text-slate-500">
+            Payout issue? Contact support at{" "}
+            <a
+              href="mailto:ausaguide@gmail.com"
+              onClick={(e) => e.stopPropagation()}
+              className="font-semibold text-[#0D6F73] hover:underline"
             >
-              <Pencil className="size-3.5" />
-              Edit Booking
-            </Button>
-          )}
-          {onChat && (
-            <Button
-              size="sm"
-              variant="outline"
-              className="rounded-full border-primary/50 text-primary hover:bg-primary/10 h-8 text-xs font-semibold px-3"
-              onClick={(e) => {
-                e.stopPropagation()
-                onChat(booking)
-              }}
-            >
-              <MessageSquare className="size-3.5 mr-1.5" />
-              Chat
-            </Button>
-          )}
-          {booking.status === "confirmed" && (
-            <Button
-              size="sm"
-              variant="outline"
-              className="rounded-full border-teal/50 text-teal hover:bg-teal/10 h-8 text-xs font-semibold px-3 gap-1.5"
-              onClick={handleJoinCall}
-              disabled={joiningCall}
-            >
-              {joiningCall ? (
-                <Spinner className="size-3.5 text-teal animate-spin" />
-              ) : (
-                <Video className="size-3.5" />
-              )}
-              Join Call
-            </Button>
-          )}
-          {(booking.status === "confirmed" || booking.status === "completed") && !showTour && (
-            <Button
-              size="sm"
-              variant={payoutDone ? "ghost" : "outline"}
-              className={cn(
-                "rounded-full gap-1.5 h-8 text-xs font-semibold px-3",
-                payoutDone
-                  ? "text-green-500 border-green-500/30 bg-green-500/10 cursor-default"
-                  : canConfirmCompletion
-                  ? "border-primary text-primary bg-primary/10 hover:bg-primary/20 animate-pulse"
-                  : "border-border/60 text-muted-foreground opacity-60 cursor-not-allowed"
-              )}
-              onClick={handleConfirmCompletion}
-              disabled={payingOut || payoutDone || !canConfirmCompletion || new Date() < new Date(booking.booking_date)}
-              title={
-                (!canConfirmCompletion || new Date() < new Date(booking.booking_date)) && !payoutDone
-                  ? "You can only complete a tour after the scheduled start time."
-                  : undefined
-              }
-            >
-              {payingOut ? (
-                <><Spinner className="size-3 animate-spin" /> Paying out…</>
-              ) : payoutDone ? (
-                <><CheckCircle2 className="size-3" /> Paid Out</>
-              ) : !canConfirmCompletion ? (
-                <><Clock className="size-3" /> Available after tour ends</>
-              ) : (
-                <><BadgeCheck className="size-3" /> Confirm Tour Completion</>
-              )}
-            </Button>
-          )}
-          {booking.status === "declined" && booking.decline_reason && (
-            <span className="text-xs text-destructive bg-destructive/10 border border-destructive/20 px-3 py-1 rounded-xl block max-w-full truncate" title={booking.decline_reason}>
-              Reason: {booking.decline_reason}
-            </span>
-          )}
+              ausaguide@gmail.com
+            </a>
+          </p>
         </div>
       )}
 

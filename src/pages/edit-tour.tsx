@@ -658,15 +658,15 @@ export default function EditTourPage() {
               type="submit"
               form="edit-tour-form"
               disabled={submitting}
-              className="bg-[#0D6F73] hover:bg-[#095457] text-white rounded-full min-h-[48px] px-8 text-sm font-bold inline-flex items-center gap-2 disabled:opacity-60 cursor-pointer transition-colors"
+              className="bg-[#0D6F73] hover:bg-[#095457] text-white rounded-full min-h-[48px] px-8 text-sm font-bold inline-flex items-center gap-2 disabled:opacity-60 cursor-pointer active:scale-95 transition-transform"
             >
               {submitting ? (
                 <>
                   <Loader2 className="size-4 animate-spin" />
-                  <span>Publishing...</span>
+                  <span>Saving...</span>
                 </>
               ) : (
-                <span>Publish</span>
+                <span>Save Changes</span>
               )}
             </button>
           </div>

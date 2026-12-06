@@ -1,17 +1,60 @@
 import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
-import { MessageSquarePlus, Compass } from "lucide-react"
+import {
+  MessageSquarePlus,
+  Compass,
+  Send,
+  Loader2,
+  Heart,
+  Trash2,
+  MessageCircle,
+} from "lucide-react"
+import { formatDistanceToNow } from "date-fns"
 import { toast } from "sonner"
 import { supabase } from "@/lib/supabase"
-import { fetchPosts, deletePost, type Post } from "@/lib/api/content"
+import {
+  fetchPosts,
+  deletePost,
+  fetchPostComments,
+  addComment,
+  toggleCommentLike,
+  deleteComment,
+  type Post,
+  type Comment,
+} from "@/lib/api/content"
 import { StoriesRow } from "@/components/feed/StoriesRow"
 import { PostCard } from "@/components/feed/PostCard"
 import { Skeleton } from "@/components/ui/Skeleton"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet"
+import { cn } from "@/lib/utils"
+
+function getInitials(name: string) {
+  return name
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .toUpperCase()
+    .slice(0, 2)
+}
 
 export default function Feed() {
   const [posts, setPosts] = useState<Post[]>([])
   const [loading, setLoading] = useState(true)
   const [currentUserId, setCurrentUserId] = useState<string | null>(null)
+
+  // Bottom sheet comments state
+  const [activeCommentPost, setActiveCommentPost] = useState<Post | null>(null)
+  const [comments, setComments] = useState<Comment[]>([])
+  const [loadingComments, setLoadingComments] = useState(false)
+  const [commentInput, setCommentInput] = useState("")
+  const [submittingComment, setSubmittingComment] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -48,6 +91,101 @@ export default function Feed() {
     } catch (err) {
       console.error("Failed to delete post:", err)
       toast.error("Failed to delete post.")
+    }
+  }
+
+  const handleOpenComments = async (post: Post) => {
+    setActiveCommentPost(post)
+    setComments([])
+    setCommentInput("")
+    setLoadingComments(true)
+    try {
+      const fetched = await fetchPostComments(post.id, currentUserId)
+      setComments(fetched)
+      setPosts((prev) =>
+        prev.map((p) =>
+          p.id === post.id ? { ...p, comments_count: fetched.length } : p
+        )
+      )
+    } catch (err) {
+      console.error("Failed to load comments:", err)
+      toast.error("Failed to load comments.")
+    } finally {
+      setLoadingComments(false)
+    }
+  }
+
+  const handleAddComment = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!activeCommentPost) return
+    if (!currentUserId) {
+      toast.error("Please sign in to comment on posts.")
+      return
+    }
+    const text = commentInput.trim()
+    if (!text || submittingComment) return
+
+    setSubmittingComment(true)
+    try {
+      const created = await addComment(activeCommentPost.id, currentUserId, text)
+      setComments((prev) => [...prev, created])
+      setCommentInput("")
+      setPosts((prev) =>
+        prev.map((p) =>
+          p.id === activeCommentPost.id
+            ? { ...p, comments_count: (p.comments_count ?? 0) + 1 }
+            : p
+        )
+      )
+      toast.success("Comment added!")
+    } catch (err) {
+      console.error("Failed to add comment:", err)
+      toast.error("Could not post comment.")
+    } finally {
+      setSubmittingComment(false)
+    }
+  }
+
+  const handleDeleteComment = async (commentId: string) => {
+    if (!activeCommentPost) return
+    try {
+      await deleteComment(commentId)
+      setComments((prev) => prev.filter((c) => c.id !== commentId))
+      setPosts((prev) =>
+        prev.map((p) =>
+          p.id === activeCommentPost.id
+            ? { ...p, comments_count: Math.max(0, (p.comments_count ?? 1) - 1) }
+            : p
+        )
+      )
+      toast.success("Comment deleted.")
+    } catch (err) {
+      console.error("Failed to delete comment:", err)
+      toast.error("Failed to delete comment.")
+    }
+  }
+
+  const handleToggleCommentLike = async (commentId: string, currentlyLiked: boolean) => {
+    if (!currentUserId) {
+      toast.error("Please sign in to like comments.")
+      return
+    }
+    const nextLiked = !currentlyLiked
+    setComments((prev) =>
+      prev.map((c) =>
+        c.id === commentId
+          ? {
+              ...c,
+              liked_by_me: nextLiked,
+              likes_count: Math.max(0, (c.likes_count ?? 0) + (nextLiked ? 1 : -1)),
+            }
+          : c
+      )
+    )
+    try {
+      await toggleCommentLike(commentId, currentUserId, nextLiked)
+    } catch (err) {
+      console.error("Failed to toggle comment like:", err)
     }
   }
 
@@ -108,10 +246,148 @@ export default function Feed() {
               post={post}
               currentUserId={currentUserId}
               onDelete={handleDeletePost}
+              onOpenComments={handleOpenComments}
             />
           ))}
         </div>
       )}
+
+      {/* Comments Bottom Sheet */}
+      <Sheet
+        open={Boolean(activeCommentPost)}
+        onOpenChange={(open) => {
+          if (!open) setActiveCommentPost(null)
+        }}
+      >
+        <SheetContent
+          side="bottom"
+          className="rounded-t-3xl max-h-[82vh] bg-[#FAF9F6] border-t border-slate-200 p-0 flex flex-col max-w-2xl mx-auto"
+        >
+          <SheetHeader className="px-6 pt-5 pb-4 bg-white border-b border-slate-200/80 rounded-t-3xl">
+            <div className="w-10 h-1 rounded-full bg-slate-300 mx-auto mb-2" />
+            <SheetTitle className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+              <MessageCircle className="size-5 text-[#0D6F73]" />
+              <span>Comments ({comments.length})</span>
+            </SheetTitle>
+            <SheetDescription className="text-xs text-slate-500 truncate">
+              {activeCommentPost?.author?.full_name
+                ? `Discussion on ${activeCommentPost.author.full_name}'s post`
+                : "Join the conversation"}
+            </SheetDescription>
+          </SheetHeader>
+
+          {/* Comments List */}
+          <div className="flex-1 overflow-y-auto px-6 py-4 space-y-3">
+            {loadingComments ? (
+              <div className="py-12 flex flex-col items-center justify-center gap-2 text-slate-500">
+                <Loader2 className="size-6 animate-spin text-[#0D6F73]" />
+                <span className="text-xs font-medium">Loading comments...</span>
+              </div>
+            ) : comments.length === 0 ? (
+              <div className="py-12 text-center space-y-1">
+                <p className="text-sm font-bold text-slate-800">No comments yet</p>
+                <p className="text-xs text-slate-500">Be the first to share your thoughts below.</p>
+              </div>
+            ) : (
+              comments.map((comment) => {
+                const isAuthor = comment.user_id === currentUserId
+                const authorName = comment.author?.full_name ?? "Traveler"
+                return (
+                  <div
+                    key={comment.id}
+                    className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex items-start gap-3"
+                  >
+                    <Avatar className="size-9 border border-slate-200 shrink-0">
+                      <AvatarImage src={comment.author?.avatar_url ?? ""} />
+                      <AvatarFallback className="bg-[#0D6F73]/10 text-[#0D6F73] text-xs font-bold">
+                        {getInitials(authorName)}
+                      </AvatarFallback>
+                    </Avatar>
+
+                    <div className="flex-1 min-w-0 space-y-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className="text-xs font-bold text-slate-900 truncate">
+                            {authorName}
+                          </span>
+                          <span className="text-[11px] text-slate-400 shrink-0">
+                            {formatDistanceToNow(new Date(comment.created_at), { addSuffix: true })}
+                          </span>
+                        </div>
+                        {isAuthor && (
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteComment(comment.id)}
+                            className="text-slate-400 hover:text-red-500 p-1 cursor-pointer"
+                            title="Delete comment"
+                          >
+                            <Trash2 className="size-3.5" />
+                          </button>
+                        )}
+                      </div>
+
+                      <p className="text-sm text-slate-700 leading-relaxed break-words">
+                        {comment.content}
+                      </p>
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleToggleCommentLike(comment.id, Boolean(comment.liked_by_me))
+                        }
+                        className={cn(
+                          "inline-flex items-center gap-1 text-xs font-semibold pt-1 cursor-pointer transition-colors",
+                          comment.liked_by_me
+                            ? "text-red-500"
+                            : "text-slate-400 hover:text-slate-700"
+                        )}
+                      >
+                        <Heart
+                          className={cn(
+                            "size-3.5",
+                            comment.liked_by_me && "fill-red-500 text-red-500"
+                          )}
+                        />
+                        {(comment.likes_count ?? 0) > 0 && <span>{comment.likes_count}</span>}
+                      </button>
+                    </div>
+                  </div>
+                )
+              })
+            )}
+          </div>
+
+          {/* Add Comment Input */}
+          <form
+            onSubmit={handleAddComment}
+            className="px-6 py-4 bg-white border-t border-slate-200/80 flex items-center gap-2"
+          >
+            <input
+              type="text"
+              value={commentInput}
+              onChange={(e) => setCommentInput(e.target.value)}
+              placeholder={currentUserId ? "Write a comment..." : "Sign in to comment..."}
+              disabled={!currentUserId || submittingComment}
+              className="flex-1 h-12 rounded-2xl border border-slate-200 bg-white px-4 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0D6F73]/30"
+            />
+            <button
+              type="submit"
+              disabled={!commentInput.trim() || submittingComment || !currentUserId}
+              className="min-h-[48px] min-w-[48px] px-5 rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-sm font-bold inline-flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer active:scale-95 transition-transform shrink-0"
+              title="Post comment"
+            >
+              {submittingComment ? (
+                <Loader2 className="size-4 animate-spin" />
+              ) : (
+                <>
+                  <Send className="size-4" />
+                  <span className="hidden sm:inline">Post</span>
+                </>
+              )}
+            </button>
+          </form>
+        </SheetContent>
+      </Sheet>
     </div>
   )
 }

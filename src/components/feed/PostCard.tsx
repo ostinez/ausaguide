@@ -233,6 +233,7 @@ export interface PostCardProps {
   isFollowing?: boolean
   onFollowToggle?: (authorId: string) => void
   onLikesChange?: (postId: string, newLikes: PostLiker[]) => void
+  onOpenComments?: (post: Post) => void
 }
 
 export const PostCard = memo(function PostCard({
@@ -241,6 +242,7 @@ export const PostCard = memo(function PostCard({
   onDelete,
   onImageClick = () => {},
   onLikesChange = () => {},
+  onOpenComments,
 }: PostCardProps) {
   const isOwn = post.user_id === currentUserId
   const [editing, setEditing] = useState(false)
@@ -277,8 +279,17 @@ export const PostCard = memo(function PostCard({
     }
   }, [post.id, currentUserId])
 
-  // Load comments when expanded
+  useEffect(() => {
+    setCommentCount(post.comments_count ?? 0)
+  }, [post.comments_count])
+
+  // Load comments when expanded (or delegate to bottom sheet)
   const toggleCommentsSection = async () => {
+    if (onOpenComments) {
+      onOpenComments(post)
+      return
+    }
+
     const nextState = !showComments
     setShowComments(nextState)
 

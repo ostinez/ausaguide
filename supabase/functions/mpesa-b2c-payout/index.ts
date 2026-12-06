@@ -90,6 +90,7 @@ serve(async (req) => {
   try {
     const body = await req.json()
     const { phone, amount, booking_id, host_name, host_id, email, user_email } = body
+    console.log("1. Received Payload:", JSON.stringify({ booking_id, host_id, amount, phone }, null, 2))
     currentBookingId = booking_id
     currentEmail = email || user_email
 
@@ -210,8 +211,7 @@ serve(async (req) => {
       )
     }
 
-    const resolvedPhone = String(rawPhone).replace(/[\s-]/g, "")
-    const formattedPhone = resolvedPhone.replace(/^\+?254|^0/, "254")
+    const formattedPhone = String(rawPhone).replace(/\D/g, "").replace(/^0/, "254").replace(/^\+?254/, "254")
     // Default to 80% of booking total if amount was not explicitly provided
     const rawAmount = amount !== undefined && amount !== null
       ? Number(amount)
@@ -380,6 +380,8 @@ serve(async (req) => {
         })
       )
 
+      console.log("2. Safaricom B2C Payload:", JSON.stringify(b2cPayload, null, 2))
+
       const response = await fetch(b2cUrl, {
         method: "POST",
         headers: {
@@ -389,10 +391,15 @@ serve(async (req) => {
         body: JSON.stringify(b2cPayload),
       })
 
-      responseData = await response.json()
+      const responseText = await response.text()
+      console.log("3. Safaricom Raw Response:", response.status, responseText)
+      try {
+        responseData = JSON.parse(responseText || "{}")
+      } catch {
+        responseData = { raw: responseText }
+      }
       b2cResponse = response
       b2cData = responseData ?? {}
-      console.log(`[M-Pesa B2C] Step 5 - Response from Safaricom (HTTP ${b2cResponse.status}):`, JSON.stringify(responseData, null, 2))
     } catch (safaricomErr: any) {
       console.error("[M-Pesa B2C] Safaricom API call threw an exception:", safaricomErr?.message || safaricomErr)
       await logErrorToDb({

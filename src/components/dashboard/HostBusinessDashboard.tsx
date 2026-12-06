@@ -402,29 +402,6 @@ export function HostBusinessDashboard({
                             </Button>
                           )}
 
-                          {/* Confirm Completion Button (only after tour date has passed) */}
-                          {b.status === "confirmed" && isPast && (
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => handleConfirmCompletion(b)}
-                              disabled={completingId === b.id || new Date() < new Date(b.booking_date)}
-                              title={
-                                new Date() < new Date(b.booking_date)
-                                  ? "You can only complete a tour after the scheduled start time."
-                                  : undefined
-                              }
-                              className="h-8 text-xs rounded-full border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/10 font-semibold gap-1"
-                            >
-                              {completingId === b.id ? (
-                                <Loader2 className="size-3 animate-spin" />
-                              ) : (
-                                <CheckCircle2 className="size-3.5" />
-                              )}
-                              Complete
-                            </Button>
-                          )}
-
                           {/* Host Cancel Tour (Triggers Apology Modal) */}
                           {canCancel && (
                             <Button

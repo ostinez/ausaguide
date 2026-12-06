@@ -3,6 +3,7 @@ import { Bell, BellDot, Clock, Check, Loader2 } from "lucide-react"
 import { useNavigate } from "react-router-dom"
 import {
  fetchNotifications,
+ createNotification,
  markAsRead,
  markAllAsRead,
  type Notification,
@@ -26,12 +27,83 @@ export default function NotificationBell() {
  ? notifications.filter((n) => n && !n.read).length
  : 0
 
+ async function syncConfirmationReminders(uid: string, existing: Notification[]) {
+ try {
+ const { data: activeBookings } = await supabase
+ .from("bookings")
+ .select("id, host_id, guest_id, guest_name, booking_date, host_confirmed_completion, traveler_confirmed_completion, tour:tours(start_date), host:profiles!bookings_host_id_fkey(full_name)")
+ .or(`host_id.eq.${uid},guest_id.eq.${uid}`)
+ .eq("status", "confirmed")
+ .eq("traveler_confirmed_completion", false)
+
+ if (!activeBookings || activeBookings.length === 0) return false
+
+ const now = Date.now()
+ let createdAny = false
+
+ for (const b of activeBookings as any[]) {
+ const tourStartDate = b.tour?.start_date || b.booking_date
+ const startPassed = tourStartDate ? new Date(`${tourStartDate}T23:59:59`).getTime() <= now : false
+
+ // Host reminder: tour start_date passed and host hasn't requested completion
+ if (b.host_id === uid && !b.host_confirmed_completion && startPassed) {
+ const alreadyExists = existing.some(
+ (n) => n.booking_id === b.id && n.type === "host_completion_reminder"
+ )
+ if (!alreadyExists) {
+ const travelerName = b.guest_name || "your traveler"
+ await createNotification(
+ uid,
+ `Your tour with ${travelerName} has ended. Please click 'Complete Tour' in the chat to request payment.`,
+ "host_completion_reminder",
+ b.id,
+ "Complete Your Tour",
+ `/messages?bookingId=${b.id}`
+ )
+ createdAny = true
+ }
+ }
+
+ // Traveler reminder: host confirmed completion, waiting on traveler
+ if (b.guest_id === uid && b.host_confirmed_completion && !b.traveler_confirmed_completion) {
+ const alreadyExists = existing.some(
+ (n) => n.booking_id === b.id && n.type === "traveler_completion_reminder"
+ )
+ if (!alreadyExists) {
+ const hostName = b.host?.full_name || "Your host"
+ await createNotification(
+ uid,
+ `${hostName} has marked your tour as complete. Please confirm to release payment.`,
+ "traveler_completion_reminder",
+ b.id,
+ "Confirm Tour Completion",
+ `/messages?bookingId=${b.id}`
+ )
+ createdAny = true
+ }
+ }
+ }
+
+ return createdAny
+ } catch (err) {
+ console.warn("[NotificationBell] syncConfirmationReminders error:", err)
+ return false
+ }
+ }
+
  async function loadNotifications() {
  if (!userId) return
  try {
  setLoading(true)
  const data = await fetchNotifications(userId)
- setNotifications(Array.isArray(data) ? data : [])
+ const list = Array.isArray(data) ? data : []
+ const created = await syncConfirmationReminders(userId, list)
+ if (created) {
+ const refreshed = await fetchNotifications(userId)
+ setNotifications(Array.isArray(refreshed) ? refreshed : list)
+ } else {
+ setNotifications(list)
+ }
  } catch (err) {
  console.error("Failed to load notifications:", err)
  setNotifications([])
@@ -132,7 +204,7 @@ export default function NotificationBell() {
  <div className="relative" ref={dropdownRef}>
  <button
  onClick={() => setIsOpen(!isOpen)}
- className="relative flex items-center justify-center p-2 rounded-full hover:bg-white/10 text-foreground transition-all duration-300 focus:outline-none"
+ className="relative flex items-center justify-center p-2 rounded-full hover:bg-white/10 text-foreground transition-transform active:scale-95 focus:outline-none"
  aria-label="Notifications"
  >
  {unreadCount > 0 ? (
@@ -226,7 +298,7 @@ export default function NotificationBell() {
  <div className="mt-2.5 pt-2.5 border-t border-white/5 flex justify-end">
  <button
  onClick={(e) => handleActionClick(notif, e)}
- className="flex items-center gap-1 px-3 py-1.5 text-[11px] font-bold text-white bg-primary hover:bg-primary/80 rounded-lg transition-colors"
+ className="flex items-center gap-1 px-3 py-1.5 text-[11px] font-bold text-white bg-primary hover:bg-primary/80 rounded-lg transition-transform active:scale-95"
  >
  <span>Go to details</span>
  <ExternalLink className="size-3" />

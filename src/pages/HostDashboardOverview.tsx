@@ -238,7 +238,7 @@ export default function HostDashboardOverview() {
         </div>
 
         <Link to="/host/tours/new" className="w-full sm:w-auto">
-          <Button className="w-full sm:w-auto min-h-[48px] rounded-full bg-[#F4A261] hover:bg-[#e78f48] text-slate-950 font-bold px-6 shadow-sm transition-all">
+          <Button className="w-full sm:w-auto min-h-[48px] rounded-full bg-[#F4A261] hover:bg-[#e78f48] text-slate-950 font-bold px-6 shadow-sm active:scale-95 transition-transform">
             <Plus className="size-4 mr-2" />
             Create Tour
           </Button>
@@ -301,7 +301,7 @@ export default function HostDashboardOverview() {
             <Link to="/host/earnings">
               <Button
                 variant="ghost"
-                className="min-h-[48px] rounded-full text-[#0D6F73] font-semibold hover:bg-[#0D6F73]/10 px-4"
+                className="min-h-[48px] rounded-full text-[#0D6F73] font-semibold hover:bg-[#0D6F73]/10 px-4 active:scale-95 transition-transform"
               >
                 Full earnings
                 <ArrowRight className="size-4 ml-1.5" />

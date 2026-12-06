@@ -263,13 +263,13 @@ export default function SettingsPage() {
  try {
  const { data: { session } } = await supabase.auth.getSession()
  const token = session?.access_token
- 
+
  if (!token) {
  throw new Error("No active session. Please log in again.")
  }
 
- // Call Supabase Edge Function
- const { error } = await supabase.functions.invoke("delete-user-data", {
+ // Call Supabase Edge Function to delete user from auth.users & purge data
+ const { error } = await supabase.functions.invoke("delete-account", {
  headers: {
  Authorization: `Bearer ${token}`,
  },
@@ -277,11 +277,12 @@ export default function SettingsPage() {
 
  if (error) throw error
 
- // Clear local storage and redirect
+ // Log the user out, clear local storage, and redirect to homepage
+ await supabase.auth.signOut()
  localStorage.clear()
- toast.success("Your account and all associated data have been permanently deleted.")
+ toast.success("Your account has been permanently deleted.")
  navigate("/")
- window.location.reload()
+ window.location.href = "/"
  } catch (err: any) {
  console.error("Account deletion failed:", err)
  toast.error(err.message || "Failed to delete account. Please try again.")
@@ -778,7 +779,7 @@ export default function SettingsPage() {
  ? "Host accounts are always public so travelers can discover and book your tours."
  : publicProfile
  ? "Anyone can follow you and view your posts and journals."
- : "Only approved followers can see your posts and travel journals."}
+ : "Only approved travel buddies can see your posts and travel journals."}
  </p>
  </div>
  {role !== "host" ? (
@@ -792,7 +793,7 @@ export default function SettingsPage() {
  toast.success(
  nextPublic
  ? "Account is now Public. Posts and journals are visible to all travelers."
- : "Account is now Private. Posts and journals are only visible to approved followers."
+ : "Account is now Private. Posts and journals are only visible to approved travel buddies."
  )
  } catch (err) {
  console.error("Failed to update privacy:", err)
@@ -818,7 +819,7 @@ export default function SettingsPage() {
  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
  {[
  { id: "everyone", label: "Everyone", desc: "Any registered traveler or host on Ausaguide" },
- { id: "followers", label: "Connections Only", desc: "People you follow & approved followers" },
+ { id: "followers", label: "Connections Only", desc: "People you follow & approved travel buddies" },
  { id: "bookings", label: "Bookings Only", desc: "Users with active or confirmed tours" },
  ].map((opt) => (
  <button
@@ -1313,12 +1314,64 @@ export default function SettingsPage() {
  Changes saved!
  </span>
  )}
- <Button type="submit" className="bg-[#0D6F73] hover:bg-[#095457] text-white min-h-[48px] rounded-full font-bold px-8">
+ <Button type="submit" className="bg-[#0D6F73] hover:bg-[#095457] text-white min-h-[48px] rounded-full font-bold px-8 active:scale-95 transition-transform">
  Save Changes
  </Button>
  </div>
  )}
+
+ <div className="mt-8 pt-6 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+ <div>
+ <p className="text-xs font-bold text-slate-900">Account Deletion</p>
+ <p className="text-xs text-slate-500">
+ Permanently remove your profile, auth record, and associated data.
+ </p>
+ </div>
+ <button
+ type="button"
+ onClick={() => setDeleteConfirmOpen(true)}
+ className="min-h-[48px] px-6 rounded-full border border-red-200 text-red-600 hover:bg-red-50 text-xs font-bold inline-flex items-center justify-center cursor-pointer active:scale-95 transition-transform shrink-0"
+ >
+ Delete Account
+ </button>
+ </div>
  </form>
+
+ {deleteConfirmOpen && activeTab !== "privacy" && (
+ <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 animate-in fade-in duration-200">
+ <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl space-y-4 animate-in zoom-in-95 duration-200">
+ <div className="space-y-2">
+ <h3 className="text-lg font-bold text-red-600">Confirm Account Deletion</h3>
+ <p className="text-sm text-slate-600 leading-relaxed">
+ Are you sure? This will permanently delete your account and all associated data (including profiles, tours, bookings, messages, posts, and journals).
+ </p>
+ <p className="text-xs text-amber-600 font-medium">
+ This action is irreversible and conforms to the GDPR &ldquo;Right to be Forgotten&rdquo;.
+ </p>
+ </div>
+ <div className="flex justify-end gap-3 pt-2">
+ <Button
+ type="button"
+ variant="outline"
+ onClick={() => setDeleteConfirmOpen(false)}
+ disabled={deleting}
+ className="min-h-[48px] rounded-full text-xs active:scale-95 transition-transform"
+ >
+ Cancel
+ </Button>
+ <Button
+ type="button"
+ variant="destructive"
+ onClick={handleDeleteAccount}
+ disabled={deleting}
+ className="min-h-[48px] rounded-full text-xs bg-red-600 hover:bg-red-700 text-white active:scale-95 transition-transform"
+ >
+ {deleting ? "Deleting Account..." : "Delete Permanently"}
+ </Button>
+ </div>
+ </div>
+ </div>
+ )}
  </div>
  </div>
  </div>

@@ -180,7 +180,7 @@ export default function FollowRequestsPage() {
                 Connections & Requests
               </h1>
               <p className="text-xs sm:text-sm text-muted-foreground font-body">
-                Manage your followers, follow requests, and people you follow on Ausaguide.
+                Manage your travel buddies, follow requests, and people you follow on Ausaguide.
               </p>
             </div>
           </div>
@@ -216,7 +216,7 @@ export default function FollowRequestsPage() {
                 : "text-muted-foreground hover:text-foreground"
             )}
           >
-            <span>Followers</span>
+            <span>Travel Buddies</span>
             <span className="text-xs text-muted-foreground">({followers.length})</span>
           </button>
 
@@ -353,7 +353,7 @@ export default function FollowRequestsPage() {
                 <div className="size-14 rounded-2xl bg-muted/60 border border-border/60 mx-auto flex items-center justify-center text-muted-foreground">
                   <Users className="size-6" />
                 </div>
-                <h3 className="text-base font-bold text-foreground">No Followers Yet</h3>
+                <h3 className="text-base font-bold text-foreground">No Travel Buddies Yet</h3>
                 <p className="text-xs sm:text-sm text-muted-foreground max-w-sm mx-auto">
                   When travelers or hosts follow your profile, they will appear here.
                 </p>
