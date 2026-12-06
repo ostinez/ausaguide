@@ -4,7 +4,6 @@ import { MapPin, AlertCircle, ArrowLeft, BadgeCheck, Star, Bookmark, MessageSqua
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { SkeletonProfile } from "@/components/ui/Skeleton"
 import ReviewList from "@/components/ui/ReviewList"
 import { supabase } from "@/lib/supabase"
@@ -40,6 +39,7 @@ export default function HostProfilePage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [isBookmarked, setIsBookmarked] = useState(false)
+  const [travelBuddiesCount, setTravelBuddiesCount] = useState(0)
   
   // Host Settings
   const [isBusy, setIsBusy] = useState(false)
@@ -146,6 +146,14 @@ export default function HostProfilePage() {
         // Track host view
         trackView("host", id, userId)
 
+        // Fetch Travel Buddies count from follows table
+        const { count: buddiesCount } = await supabase
+          .from("follows")
+          .select("id", { count: "exact", head: true })
+          .eq("following_id", id)
+          .eq("status", "accepted")
+        setTravelBuddiesCount(buddiesCount ?? 0)
+
       } catch (err: any) {
         setError(err.message || "Failed to load host profile")
       } finally {
@@ -186,135 +194,150 @@ export default function HostProfilePage() {
   const hourlyRate = (profile as any).hourly_rate ? `$${(profile as any).hourly_rate}/hr` : "$50/hr"
 
   return (
-    <div className="min-h-screen bg-background pb-20 pt-20 sm:pt-24 animate-in fade-in duration-300">
-      {/* Background glow effect */}
-      <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -top-40 left-1/2 h-[600px] w-[900px] -translate-x-1/2 rounded-full bg-primary/5 blur-3xl" />
-      </div>
-
+    <div className="min-h-screen bg-[#FAF9F6] dark:bg-slate-950 text-slate-900 dark:text-white pb-20 pt-20 sm:pt-24 animate-in fade-in duration-300">
       <div className="relative z-10 mx-auto max-w-4xl px-4 space-y-8">
         {/* Top Navigation */}
         <div className="flex items-center justify-between">
           <button
             onClick={() => window.history.length > 1 ? navigate(-1) : navigate("/tours")}
             aria-label="Go back"
-            className="inline-flex items-center gap-2 rounded-2xl px-3.5 py-2 text-sm font-medium text-muted-foreground hover:text-foreground bg-card/60 hover:bg-card border border-border/60 shadow-sm transition-all duration-200 active:scale-95"
+            className="inline-flex items-center gap-2 min-h-[48px] rounded-full px-4 text-sm font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm transition-all duration-200 active:scale-95 cursor-pointer"
           >
             <ArrowLeft className="size-4" />
             <span>Back</span>
           </button>
-
-          {id && (
-            <FollowButton
-              targetUserId={id}
-              targetUserName={profile.full_name}
-              targetIsPrivate={(profile as any).is_private}
-              size="default"
-            />
-          )}
         </div>
 
-        {/* ── Option B: Modern Mobile Profile Card ── */}
-        <div className="mx-auto max-w-md w-full bg-card rounded-3xl border border-border/70 p-6 sm:p-8 shadow-modern space-y-6 text-center">
-          {/* Top: Large circular Profile Picture */}
-          <div className="relative mx-auto size-28 sm:size-32">
-            <Avatar className="size-full border-4 border-card shadow-xl ring-2 ring-primary/20">
-              <AvatarImage src={profile.avatar_url ?? ""} alt={profile.full_name} className="object-cover" />
-              <AvatarFallback className="bg-primary/10 text-3xl font-black text-primary">
-                {profile.full_name.split(" ").map(n => n[0]).join("")}
-              </AvatarFallback>
-            </Avatar>
-            <span
-              className={cn(
-                "absolute bottom-1 right-1 size-5 rounded-full border-2 border-card ring-2 ring-background",
-                isBusy ? "bg-amber-500" : "bg-emerald-500"
-              )}
-              title={isBusy ? (busyReason || "Currently busy") : "Available to guide"}
-            />
-          </div>
-
-          {/* Middle: Name with Blue Verified Checkmark & Bio */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-center gap-1.5 flex-wrap">
-              <h1 className="text-2xl font-black text-foreground tracking-tight">{profile.full_name}</h1>
-              {isVerified && (
-                <span title="Verified Host">
-                  <BadgeCheck className="size-6 text-blue-500 fill-blue-500/20 shrink-0" />
-                </span>
-              )}
-            </div>
-
-            <div className="flex items-center justify-center gap-2 flex-wrap">
-              <Badge variant="secondary" className="capitalize text-xs font-semibold px-2.5 py-0.5 rounded-full">
-                {profile.host_type?.replace("_", " ") || "Local Host"}
-              </Badge>
-              {profile.location && (
-                <span className="flex items-center text-xs text-muted-foreground gap-1">
-                  <MapPin className="size-3 text-primary" />
-                  {profile.location}
-                </span>
-              )}
-            </div>
-
-            {profile.bio && (
-              <p className="text-sm text-muted-foreground leading-relaxed pt-1 line-clamp-3">
-                {profile.bio}
-              </p>
+        {/* ── Large Top-Aligned Header Image with Floating Text & Actions ── */}
+        <div className="mx-auto max-w-xl w-full bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-[0_12px_36px_rgb(0,0,0,0.08)] overflow-hidden">
+          <div className="relative h-[400px] sm:h-[430px] w-full overflow-hidden bg-gradient-to-br from-[#0D6F73] to-slate-900">
+            {profile.avatar_url ? (
+              <img
+                src={profile.avatar_url}
+                alt={profile.full_name}
+                className="h-full w-full object-cover object-top"
+              />
+            ) : (
+              <div className="h-full w-full flex items-center justify-center text-6xl font-black text-white/30 select-none">
+                {profile.full_name.split(" ").map((n) => n[0]).join("")}
+              </div>
             )}
-          </div>
 
-          {/* Stats Row: Star rating, Tours Completed, Hourly Rate */}
-          <div className="grid grid-cols-3 divide-x divide-border/60 bg-muted/30 rounded-2xl p-3 border border-border/50">
-            <div className="flex flex-col items-center justify-center px-1">
-              <div className="flex items-center gap-1 text-sm font-bold text-foreground">
-                <Star className="size-4 text-amber-500 fill-amber-500" />
-                <span>{ratingValue}</span>
-              </div>
-              <span className="text-[11px] text-muted-foreground mt-0.5">Rating</span>
+            {/* Gradient Fade into Card Surface */}
+            <div className="absolute inset-0 bg-gradient-to-t from-white via-white/80 to-transparent dark:from-slate-900 dark:via-slate-900/85 dark:to-transparent" />
+
+            {/* Top Badges */}
+            <div className="absolute top-4 inset-x-4 flex items-center justify-between gap-2">
+              <span className="px-3 py-1 rounded-full bg-[#0D6F73] text-white text-xs font-bold shadow-sm capitalize">
+                {profile.host_type?.replace("_", " ") || "Certified Local Host"}
+              </span>
+              <span
+                className={cn(
+                  "px-3 py-1 rounded-full text-xs font-bold backdrop-blur-md text-white",
+                  isBusy ? "bg-amber-600/85" : "bg-emerald-600/85"
+                )}
+                title={isBusy ? (busyReason || "Currently busy") : "Available to guide"}
+              >
+                {isBusy ? "Busy" : "Available"}
+              </span>
             </div>
 
-            <div className="flex flex-col items-center justify-center px-1">
-              <div className="text-sm font-bold text-foreground">
-                {toursCompleted}
-              </div>
-              <span className="text-[11px] text-muted-foreground mt-0.5">Tours</span>
-            </div>
+            {/* Floating Name, Badge, Stats & Actions */}
+            <div className="absolute inset-x-0 bottom-0 p-6 space-y-4">
+              <div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+                    {profile.full_name}
+                  </h1>
+                  {isVerified && (
+                    <span title="Verified Host">
+                      <BadgeCheck className="size-6 text-blue-500 fill-blue-500/20 shrink-0" />
+                    </span>
+                  )}
+                </div>
 
-            <div className="flex flex-col items-center justify-center px-1">
-              <div className="text-sm font-bold text-foreground">
-                {hourlyRate}
+                {profile.location && (
+                  <p className="flex items-center text-xs font-semibold text-slate-600 dark:text-slate-300 gap-1 mt-1">
+                    <MapPin className="size-3.5 text-[#0D6F73] dark:text-teal-400" />
+                    <span>{profile.location}</span>
+                  </p>
+                )}
+
+                {profile.bio && (
+                  <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mt-2 line-clamp-2">
+                    {profile.bio}
+                  </p>
+                )}
               </div>
-              <span className="text-[11px] text-muted-foreground mt-0.5">Rate</span>
+
+              {/* Stats Row: Travel Buddies, Rating, Tours */}
+              <div className="grid grid-cols-3 gap-2 rounded-2xl bg-white/90 dark:bg-slate-800/85 backdrop-blur-md border border-slate-200/80 dark:border-slate-700 p-3 text-center">
+                <div>
+                  <p className="text-base font-extrabold text-slate-900 dark:text-white">
+                    {travelBuddiesCount}
+                  </p>
+                  <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                    Travel Buddies
+                  </p>
+                </div>
+                <div className="border-x border-slate-200 dark:border-slate-700">
+                  <p className="text-base font-extrabold text-slate-900 dark:text-white flex items-center justify-center gap-1">
+                    <Star className="size-3.5 text-amber-500 fill-amber-500" />
+                    {ratingValue}
+                  </p>
+                  <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                    Rating
+                  </p>
+                </div>
+                <div>
+                  <p className="text-base font-extrabold text-slate-900 dark:text-white">
+                    {toursCompleted}
+                  </p>
+                  <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                    Tours · {hourlyRate}
+                  </p>
+                </div>
+              </div>
+
+              {/* Floating Action Buttons */}
+              <div className="flex items-center gap-2.5">
+                {id && (
+                  <div className="flex-1 [&>button]:w-full [&>button]:min-h-[48px] [&>button]:rounded-full">
+                    <FollowButton
+                      targetUserId={id}
+                      targetUserName={profile.full_name}
+                      targetIsPrivate={(profile as any).is_private}
+                      size="default"
+                    />
+                  </div>
+                )}
+
+                <Button
+                  onClick={() => navigate(`/messages?userId=${profile.id}`)}
+                  className="flex-1 min-h-[48px] rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white font-bold text-sm shadow-md transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <MessageSquare className="size-4" />
+                  <span>Message</span>
+                </Button>
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  onClick={handleBookmarkHost}
+                  className={cn(
+                    "size-12 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 shrink-0 transition-all cursor-pointer",
+                    isBookmarked && "border-amber-500/50 bg-amber-500/10 text-amber-500"
+                  )}
+                  title={isBookmarked ? "Saved to bookmarks" : "Save / Bookmark Host"}
+                >
+                  <Bookmark className={cn("size-5", isBookmarked && "fill-amber-500 text-amber-500")} />
+                </Button>
+              </div>
             </div>
           </div>
 
-          {/* Bottom: Black "Get in Touch" button next to square "Save/Bookmark" icon */}
-          <div className="flex items-center gap-3 pt-2">
-            <Button
-              onClick={() => navigate(`/messages?userId=${profile.id}`)}
-              className="flex-1 h-12 rounded-2xl bg-zinc-950 hover:bg-black text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-950 font-bold text-sm shadow-md transition-all active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <MessageSquare className="size-4" />
-              <span>Message Host</span>
-            </Button>
-
-            <Button
-              type="button"
-              variant="outline"
-              size="icon"
-              onClick={handleBookmarkHost}
-              className={cn(
-                "size-12 rounded-2xl border border-border/80 bg-card hover:bg-accent/60 shrink-0 transition-all cursor-pointer",
-                isBookmarked && "border-amber-500/50 bg-amber-500/10 text-amber-500"
-              )}
-              title={isBookmarked ? "Saved to bookmarks" : "Save / Bookmark Host"}
-            >
-              <Bookmark className={cn("size-5", isBookmarked && "fill-amber-500 text-amber-500")} />
-            </Button>
-          </div>
-
-          {/* Payment Protection Banner */}
-          <p className="text-[11px] text-muted-foreground/75 text-center leading-relaxed px-1">
+          <p className="text-[11px] text-slate-500 dark:text-slate-400 text-center leading-relaxed px-6 py-3 border-t border-slate-100 dark:border-slate-800">
             🛡️ To help protect your payment, always use Ausaguide to send money and communicate with hosts.
           </p>
         </div>

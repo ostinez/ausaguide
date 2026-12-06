@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { Plus, Loader2, X } from "lucide-react"
+import { Plus, Loader2, X, ImagePlus } from "lucide-react"
 import { toast } from "sonner"
 import { supabase } from "@/lib/supabase"
 import { uploadImage } from "@/lib/storage"
@@ -8,6 +8,7 @@ interface StoryRecord {
   id: string
   user_id: string
   image_url: string
+  caption?: string | null
   created_at: string
   expires_at: string
   profile?: {
@@ -26,11 +27,21 @@ function getInitials(name?: string | null) {
     .slice(0, 2)
 }
 
+function isVideoUrl(url: string) {
+  return /\.(mp4|webm|mov|m4v)(\?|$)/i.test(url)
+}
+
 export function StoriesRow() {
   const [stories, setStories] = useState<StoryRecord[]>([])
   const [loading, setLoading] = useState(true)
-  const [uploading, setUploading] = useState(false)
   const [activeStory, setActiveStory] = useState<StoryRecord | null>(null)
+
+  // Story Creator Modal state
+  const [creatorOpen, setCreatorOpen] = useState(false)
+  const [selectedFile, setSelectedFile] = useState<File | null>(null)
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null)
+  const [storyText, setStoryText] = useState("")
+  const [uploading, setUploading] = useState(false)
   const fileInputRef = useRef<HTMLInputElement | null>(null)
 
   const loadStories = async () => {
@@ -43,7 +54,19 @@ export function StoriesRow() {
         .order("created_at", { ascending: false })
 
       if (error) throw error
-      setStories((data as unknown as StoryRecord[]) ?? [])
+      const rawStories = (data as unknown as StoryRecord[]) ?? []
+      let savedCaptions: Record<string, string> = {}
+      try {
+        savedCaptions = JSON.parse(localStorage.getItem("ausaguide_story_captions") || "{}")
+      } catch {
+        // ignore
+      }
+      setStories(
+        rawStories.map((s) => ({
+          ...s,
+          caption: s.caption ?? savedCaptions[s.image_url] ?? null,
+        }))
+      )
     } catch (err) {
       console.error("Failed to load stories:", err)
     } finally {
@@ -55,10 +78,29 @@ export function StoriesRow() {
     loadStories()
   }, [])
 
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFilePick = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     e.target.value = ""
     if (!file) return
+
+    setSelectedFile(file)
+    setPreviewUrl(URL.createObjectURL(file))
+  }
+
+  const closeCreator = () => {
+    setCreatorOpen(false)
+    setSelectedFile(null)
+    if (previewUrl) URL.revokeObjectURL(previewUrl)
+    setPreviewUrl(null)
+    setStoryText("")
+  }
+
+  const handleShareStory = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!selectedFile) {
+      toast.error("Please select a photo or video first.")
+      return
+    }
 
     setUploading(true)
     try {
@@ -67,26 +109,37 @@ export function StoriesRow() {
       } = await supabase.auth.getUser()
 
       if (!user) {
-        toast.error("Please sign in to add a story.")
+        toast.error("Please sign in to share a story.")
         return
       }
 
-      const imageUrl = await uploadImage("stories", file, "story")
+      const mediaUrl = await uploadImage("stories", selectedFile, "story")
       const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
 
       const { error } = await supabase.from("stories").insert({
         user_id: user.id,
-        image_url: imageUrl,
+        image_url: mediaUrl,
         expires_at: expiresAt,
       })
 
       if (error) throw error
 
-      toast.success("Story added for 24 hours!")
+      if (storyText.trim()) {
+        try {
+          const prev = JSON.parse(localStorage.getItem("ausaguide_story_captions") || "{}")
+          prev[mediaUrl] = storyText.trim()
+          localStorage.setItem("ausaguide_story_captions", JSON.stringify(prev))
+        } catch {
+          // ignore
+        }
+      }
+
+      toast.success("Shared to Story for 24 hours!")
+      closeCreator()
       await loadStories()
     } catch (err: any) {
-      console.error("Failed to upload story:", err)
-      toast.error(err?.message || "Failed to upload story.")
+      console.error("Failed to share story:", err)
+      toast.error(err?.message || "Failed to share story.")
     } finally {
       setUploading(false)
     }
@@ -95,33 +148,28 @@ export function StoriesRow() {
   return (
     <section
       aria-label="24-Hour Stories"
-      className="bg-white rounded-3xl p-4 sm:p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80"
+      className="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 dark:border-slate-800"
     >
       <input
         ref={fileInputRef}
         type="file"
-        accept="image/*"
+        accept="image/*,video/*"
         className="hidden"
-        onChange={handleFileChange}
+        onChange={handleFilePick}
       />
 
       <div className="flex items-center gap-4 overflow-x-auto pb-1">
-        {/* First item: Your Story */}
+        {/* First item: + Your Story */}
         <button
           type="button"
-          disabled={uploading}
-          onClick={() => fileInputRef.current?.click()}
+          onClick={() => setCreatorOpen(true)}
           className="flex flex-col items-center gap-2 shrink-0 min-h-[48px] min-w-[68px] cursor-pointer group focus:outline-none"
         >
-          <div className="size-16 rounded-full border-2 border-dashed border-[#0D6F73]/50 bg-[#FAF9F6] group-hover:border-[#0D6F73] group-hover:bg-[#0D6F73]/5 flex items-center justify-center transition-colors">
-            {uploading ? (
-              <Loader2 className="size-5 text-[#0D6F73] animate-spin" />
-            ) : (
-              <Plus className="size-5 text-[#0D6F73]" />
-            )}
+          <div className="size-16 rounded-full border-2 border-dashed border-[#0D6F73]/50 dark:border-teal-400/50 bg-[#FAF9F6] dark:bg-slate-800 group-hover:border-[#0D6F73] group-hover:bg-[#0D6F73]/5 flex items-center justify-center transition-colors">
+            <Plus className="size-5 text-[#0D6F73] dark:text-teal-400" />
           </div>
-          <span className="text-xs font-semibold text-slate-700 truncate max-w-[72px]">
-            {uploading ? "Uploading..." : "Your Story"}
+          <span className="text-xs font-semibold text-slate-700 dark:text-slate-200 truncate max-w-[72px]">
+            Your Story
           </span>
         </button>
 
@@ -129,8 +177,8 @@ export function StoriesRow() {
         {loading ? (
           Array.from({ length: 4 }).map((_, idx) => (
             <div key={idx} className="flex flex-col items-center gap-2 shrink-0">
-              <div className="size-16 rounded-full bg-slate-100 animate-pulse" />
-              <div className="h-3 w-12 rounded-full bg-slate-100 animate-pulse" />
+              <div className="size-16 rounded-full bg-slate-100 dark:bg-slate-800 animate-pulse" />
+              <div className="h-3 w-12 rounded-full bg-slate-100 dark:bg-slate-800 animate-pulse" />
             </div>
           ))
         ) : (
@@ -144,7 +192,7 @@ export function StoriesRow() {
                 className="flex flex-col items-center gap-2 shrink-0 min-h-[48px] min-w-[68px] cursor-pointer group focus:outline-none"
               >
                 <div className="size-16 rounded-full p-[2.5px] bg-gradient-to-tr from-[#0D6F73] to-[#F4A261] transition-transform group-hover:scale-105">
-                  <div className="size-full rounded-full bg-white p-[2px] overflow-hidden flex items-center justify-center">
+                  <div className="size-full rounded-full bg-white dark:bg-slate-900 p-[2px] overflow-hidden flex items-center justify-center">
                     {story.profile?.avatar_url ? (
                       <img
                         src={story.profile.avatar_url}
@@ -152,13 +200,13 @@ export function StoriesRow() {
                         className="size-full rounded-full object-cover"
                       />
                     ) : (
-                      <span className="size-full rounded-full bg-[#0D6F73]/10 text-[#0D6F73] text-xs font-bold flex items-center justify-center">
+                      <span className="size-full rounded-full bg-[#0D6F73]/10 dark:bg-teal-500/20 text-[#0D6F73] dark:text-teal-400 text-xs font-bold flex items-center justify-center">
                         {getInitials(story.profile?.full_name)}
                       </span>
                     )}
                   </div>
                 </div>
-                <span className="text-xs font-medium text-slate-600 truncate max-w-[72px]">
+                <span className="text-xs font-medium text-slate-600 dark:text-slate-300 truncate max-w-[72px]">
                   {displayName}
                 </span>
               </button>
@@ -167,34 +215,165 @@ export function StoriesRow() {
         )}
       </div>
 
-      {/* Minimalist Story Viewer Modal */}
+      {/* ── Story Creator Modal ── */}
+      {creatorOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={closeCreator}
+        >
+          <form
+            onSubmit={handleShareStory}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-5"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-extrabold text-slate-900 dark:text-white">
+                Create Story
+              </h3>
+              <button
+                type="button"
+                onClick={closeCreator}
+                aria-label="Close story creator"
+                className="size-10 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center cursor-pointer"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+
+            {/* Photo / Video Upload Dropzone */}
+            {previewUrl ? (
+              <div className="relative aspect-video w-full rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-black">
+                {selectedFile?.type.startsWith("video/") ? (
+                  <video src={previewUrl} controls className="h-full w-full object-cover" />
+                ) : (
+                  <img src={previewUrl} alt="Story preview" className="h-full w-full object-cover" />
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedFile(null)
+                    if (previewUrl) URL.revokeObjectURL(previewUrl)
+                    setPreviewUrl(null)
+                  }}
+                  className="absolute top-2.5 right-2.5 size-9 rounded-full bg-black/60 text-white flex items-center justify-center cursor-pointer"
+                  aria-label="Remove media"
+                >
+                  <X className="size-4" />
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="aspect-video w-full rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-[#FAF9F6] dark:bg-slate-800/60 hover:border-[#0D6F73] flex flex-col items-center justify-center gap-2 text-center p-4 cursor-pointer transition-colors"
+              >
+                <div className="size-11 rounded-2xl bg-[#0D6F73]/10 dark:bg-teal-500/20 text-[#0D6F73] dark:text-teal-400 flex items-center justify-center">
+                  <ImagePlus className="size-5" />
+                </div>
+                <p className="text-sm font-bold text-slate-900 dark:text-white">
+                  Upload a photo or short video
+                </p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Expires automatically after 24 hours
+                </p>
+              </button>
+            )}
+
+            {/* Story Text Overlay Input */}
+            <div className="space-y-1.5">
+              <label
+                htmlFor="story-caption"
+                className="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400"
+              >
+                Add Story Text
+              </label>
+              <textarea
+                id="story-caption"
+                rows={3}
+                value={storyText}
+                onChange={(e) => setStoryText(e.target.value)}
+                placeholder="Golden hour over Nairobi National Park..."
+                className="w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0D6F73]/30"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={uploading || !selectedFile}
+              className="w-full min-h-[48px] rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-sm font-bold inline-flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer active:scale-95 transition-transform"
+            >
+              {uploading ? (
+                <>
+                  <Loader2 className="size-4 animate-spin" />
+                  <span>Sharing...</span>
+                </>
+              ) : (
+                <span>Share to Story</span>
+              )}
+            </button>
+          </form>
+        </div>
+      )}
+
+      {/* ── Full-Screen 9:16 Story Viewer Overlay ── */}
       {activeStory && (
         <div
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4"
           onClick={() => setActiveStory(null)}
         >
           <div
-            className="relative w-full max-w-sm rounded-3xl overflow-hidden bg-slate-950 shadow-2xl border border-white/10"
+            className="relative w-full max-w-[360px] aspect-[9/16] rounded-[2rem] overflow-hidden bg-slate-950 shadow-2xl border border-white/15 flex flex-col justify-between"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="absolute top-3 inset-x-3 z-10 flex items-center justify-between gap-2">
-              <span className="px-3 py-1 rounded-full bg-black/50 text-white text-xs font-semibold backdrop-blur-md">
-                {activeStory.profile?.full_name || "Traveler"}
-              </span>
-              <button
-                type="button"
-                onClick={() => setActiveStory(null)}
-                aria-label="Close story"
-                className="min-h-[48px] min-w-[48px] rounded-full bg-black/50 text-white hover:bg-black/70 flex items-center justify-center transition-colors cursor-pointer"
-              >
-                <X className="size-5" />
-              </button>
+            {/* Background Media */}
+            {isVideoUrl(activeStory.image_url) ? (
+              <video
+                src={activeStory.image_url}
+                autoPlay
+                loop
+                playsInline
+                controls
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+            ) : (
+              <img
+                src={activeStory.image_url}
+                alt={activeStory.profile?.full_name || "Story"}
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+            )}
+
+            {/* Top Progress Bar + Author */}
+            <div className="relative z-10 p-4 space-y-3 bg-gradient-to-b from-black/70 via-black/30 to-transparent">
+              <div className="h-1 w-full rounded-full bg-white/30 overflow-hidden">
+                <div className="h-full w-full bg-white rounded-full animate-pulse" />
+              </div>
+
+              <div className="flex items-center justify-between gap-2">
+                <span className="px-3 py-1 rounded-full bg-black/50 text-white text-xs font-bold backdrop-blur-md">
+                  {activeStory.profile?.full_name || "Traveler"}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setActiveStory(null)}
+                  aria-label="Close story"
+                  className="min-h-[40px] min-w-[40px] rounded-full bg-black/50 text-white hover:bg-black/70 flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <X className="size-5" />
+                </button>
+              </div>
             </div>
-            <img
-              src={activeStory.image_url}
-              alt={activeStory.profile?.full_name || "Story"}
-              className="w-full max-h-[75vh] object-cover"
-            />
+
+            {/* Bottom Text Overlay */}
+            {activeStory.caption && (
+              <div className="relative z-10 p-4 bg-gradient-to-t from-black/80 via-black/40 to-transparent">
+                <div className="rounded-2xl bg-black/45 backdrop-blur-md p-3.5 border border-white/15">
+                  <p className="text-sm font-semibold text-white leading-snug">
+                    {activeStory.caption}
+                  </p>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}

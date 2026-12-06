@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react"
 import { useParams, Link } from "react-router-dom"
 import { MapPin, ShieldCheck, Calendar, ArrowLeft, Globe, User, BookOpen, Quote } from "lucide-react"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { SkeletonProfile } from "@/components/ui/Skeleton"
@@ -66,6 +65,7 @@ export default function TravelerProfilePage() {
  const [reviews, setReviews] = useState<Review[]>([])
  const [loading, setLoading] = useState(true)
  const [error, setError] = useState<string | null>(null)
+ const [travelBuddiesCount, setTravelBuddiesCount] = useState(0)
 
  useEffect(() => {
  if (!id) return
@@ -121,6 +121,14 @@ export default function TravelerProfilePage() {
  if (revErr) throw revErr
  setReviews((revs ?? []) as unknown as Review[])
 
+ // 4. Fetch Travel Buddies count from follows table
+ const { count: buddiesCount } = await supabase
+ .from("follows")
+ .select("id", { count: "exact", head: true })
+ .eq("following_id", id)
+ .eq("status", "accepted")
+ setTravelBuddiesCount(buddiesCount ?? 0)
+
  } catch (err) {
  console.error(err)
  setError("Profile not found")
@@ -152,50 +160,95 @@ export default function TravelerProfilePage() {
  const initials = getHostInitials(profile.full_name)
 
  return (
- <div className="min-h-screen bg-background pt-20 pb-24 animate-in fade-in duration-300">
- <div className="pointer-events-none fixed inset-0 overflow-hidden">
- <div className="absolute -top-40 left-1/2 h-[500px] w-[700px] -translate-x-1/2 rounded-full bg-primary/5 blur-3xl" />
- </div>
-
+ <div className="min-h-screen bg-[#FAF9F6] dark:bg-slate-950 text-slate-900 dark:text-white pt-20 pb-24 animate-in fade-in duration-300">
  <div className="relative z-10 mx-auto max-w-5xl px-4">
  {/* Back Button */}
  <Link to="/dashboard" className="mb-6 inline-flex">
- <Button variant="ghost" className="text-muted-foreground hover:text-foreground">
+ <Button variant="ghost" className="text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white rounded-full">
  <ArrowLeft className="mr-2 size-4" /> Back to Dashboard
  </Button>
  </Link>
 
- <div className="grid grid-cols-1 gap-8 lg:grid-cols-[300px_1fr]">
- {/* Sidebar Info Card */}
+ <div className="grid grid-cols-1 gap-8 lg:grid-cols-[360px_1fr]">
+ {/* Sidebar Info Card (Large Top-Aligned Header Image + Floating Overlay) */}
  <div className="space-y-6">
- <Card className="border-border/60 bg-card shadow-modern text-center p-6">
- <CardContent className="space-y-4 pt-4 flex flex-col items-center">
- <Avatar className="size-20 border-2 border-primary/20">
- <AvatarImage src={profile.avatar_url ?? ""} alt={profile.full_name} className="object-cover" />
- <AvatarFallback className="bg-primary/20 text-2xl font-bold text-primary">
+ <div className="rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_12px_36px_rgb(0,0,0,0.08)] overflow-hidden">
+ <div className="relative h-[340px] w-full overflow-hidden bg-gradient-to-br from-[#F4A261]/30 to-[#0D6F73]/30">
+ {profile.avatar_url ? (
+ <img
+ src={profile.avatar_url}
+ alt={profile.full_name}
+ className="h-full w-full object-cover object-top"
+ />
+ ) : (
+ <div className="h-full w-full flex items-center justify-center text-5xl font-black text-slate-700/40 dark:text-white/30">
  {initials}
- </AvatarFallback>
- </Avatar>
- <div>
- <h2 className="text-xl font-bold text-foreground">{profile.full_name}</h2>
- <span className="mt-1 inline-flex items-center rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary capitalize">
- {profile.role}
+ </div>
+ )}
+ <div className="absolute inset-0 bg-gradient-to-t from-white via-white/80 to-transparent dark:from-slate-900 dark:via-slate-900/85 dark:to-transparent" />
+
+ <div className="absolute top-4 left-4">
+ <span className="px-3 py-1 rounded-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200/80 dark:border-slate-700 text-xs font-bold text-slate-900 dark:text-white capitalize">
+ {profile.role || "Traveler"}
  </span>
  </div>
 
- <div className="w-full space-y-2 border-t border-border/40 pt-4 text-left text-xs text-muted-foreground">
+ <div className="absolute inset-x-0 bottom-0 p-5 space-y-3">
+ <div>
+ <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+ {profile.full_name}
+ </h2>
  {profile.location && (
+ <p className="text-xs font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1 mt-0.5">
+ <MapPin className="size-3.5 text-[#0D6F73] dark:text-teal-400" />
+ {profile.location}
+ </p>
+ )}
+ </div>
+
+ <div className="grid grid-cols-3 gap-2 rounded-2xl bg-white/90 dark:bg-slate-800/85 backdrop-blur-md border border-slate-200/80 dark:border-slate-700 p-2.5 text-center">
+ <div>
+ <p className="text-sm font-extrabold text-slate-900 dark:text-white">{travelBuddiesCount}</p>
+ <p className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">Travel Buddies</p>
+ </div>
+ <div className="border-x border-slate-200 dark:border-slate-700">
+ <p className="text-sm font-extrabold text-slate-900 dark:text-white">{journals.length}</p>
+ <p className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">Journals</p>
+ </div>
+ <div>
+ <p className="text-sm font-extrabold text-slate-900 dark:text-white">{reviews.length}</p>
+ <p className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">Reviews</p>
+ </div>
+ </div>
+
+ {id && (
  <div className="flex items-center gap-2">
- <MapPin className="size-3.5 text-primary shrink-0" />
- <span>{profile.location}</span>
+ <div className="flex-1 [&>button]:w-full [&>button]:min-h-[48px] [&>button]:rounded-full">
+ <FollowButton
+ targetUserId={id}
+ targetUserName={profile.full_name}
+ size="default"
+ />
+ </div>
+ <div className="flex-1 [&>button]:w-full [&>button]:min-h-[48px] [&>button]:rounded-full">
+ <DirectMessageButton
+ hostId={id}
+ hostName={profile.full_name}
+ label="Message"
+ />
+ </div>
  </div>
  )}
+ </div>
+ </div>
+
+ <div className="p-5 space-y-2 border-t border-slate-100 dark:border-slate-800 text-left text-xs text-slate-500 dark:text-slate-400">
  <div className="flex items-center gap-2">
- <Globe className="size-3.5 text-teal shrink-0" />
+ <Globe className="size-3.5 text-[#0D6F73] dark:text-teal-400 shrink-0" />
  <span>Speaks: {profile.languages.join(", ")}</span>
  </div>
  <div className="flex items-center gap-2">
- <Calendar className="size-3.5 text-muted-foreground shrink-0" />
+ <Calendar className="size-3.5 shrink-0" />
  <span>Member since {new Date(profile.created_at).getFullYear()}</span>
  </div>
 
@@ -248,27 +301,9 @@ export default function TravelerProfilePage() {
  )}
  </div>
  )}
-              {id && (
-                <div className="pt-3 w-full space-y-2">
-                  <FollowButton
-                    targetUserId={id}
-                    targetUserName={profile.full_name}
-                    targetIsPrivate={(profile as any).is_private}
-                    className="w-full justify-center"
-                  />
-                  <DirectMessageButton
-                    hostId={id}
-                    hostName={profile.full_name}
-                    variant="outline"
-                    className="w-full justify-center"
-                    label={`Message ${profile.full_name.split(" ")[0]}`}
-                  />
-                </div>
-              )}
             </div>
-          </CardContent>
-        </Card>
- </div>
+          </div>
+        </div>
 
  {/* Main Profile Tabs Content */}
  <div className="space-y-6">

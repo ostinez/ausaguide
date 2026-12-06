@@ -1,130 +1,204 @@
-import { BookOpen, Plus, Bookmark } from "lucide-react"
+import { useState } from "react"
+import { useNavigate } from "react-router-dom"
+import { BookOpen, Plus, Bookmark, Sparkles } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { toast } from "sonner"
+import { JOURNAL_BOOKS } from "@/lib/journal-books"
+import { cn } from "@/lib/utils"
 
-interface JournalChapter {
-  title: string
-  summary: string
+const SAVED_STORAGE_KEY = "ausaguide_saved_journals"
+
+function loadSavedIds(): string[] {
+  try {
+    const raw = localStorage.getItem(SAVED_STORAGE_KEY)
+    return raw ? JSON.parse(raw) : ["book-1"]
+  } catch {
+    return ["book-1"]
+  }
 }
-
-interface JournalBook {
-  id: string
-  title: string
-  cover_image: string
-  chapters: JournalChapter[]
-}
-
-const MOCK_BOOKS: JournalBook[] = [
-  {
-    id: "book-1",
-    title: "The Maasai Mara Chronicles",
-    cover_image:
-      "https://images.unsplash.com/photo-1516426122078-c23e76319801?w=800&q=80",
-    chapters: [
-      { title: "Ch 1: The Journey Begins", summary: "Dawn departure from Nairobi." },
-      { title: "Ch 2: Meeting the Locals", summary: "Stories around the Talek river." },
-      { title: "Ch 3: Sunset on the Plains", summary: "Golden hour with the pride." },
-    ],
-  },
-  {
-    id: "book-2",
-    title: "Diani Coastal Tides",
-    cover_image:
-      "https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?w=800&q=80",
-    chapters: [
-      { title: "Ch 1: Sunrise Over the Reef", summary: "Early boat out to Kisite." },
-      { title: "Ch 2: Swahili Spice Markets", summary: "Exploring local coastal flavors." },
-    ],
-  },
-  {
-    id: "book-3",
-    title: "Nairobi Wild & Urban",
-    cover_image:
-      "https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?w=800&q=80",
-    chapters: [
-      { title: "Ch 1: Lions at Dawn", summary: "Morning game drive with skyline views." },
-      { title: "Ch 2: Karura Forest Trails", summary: "Waterfalls inside the city." },
-      { title: "Ch 3: Rooftop Coffee Notes", summary: "Conversations with local creatives." },
-    ],
-  },
-]
 
 export default function Journal() {
+  const navigate = useNavigate()
   const userName = localStorage.getItem("user_name") || "Amina Mohamed"
+  const [boardTab, setBoardTab] = useState<"all" | "saved">("all")
+  const [savedIds, setSavedIds] = useState<string[]>(loadSavedIds)
+
+  const toggleSaveBook = (id: string) => {
+    setSavedIds((prev) => {
+      const next = prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+      try {
+        localStorage.setItem(SAVED_STORAGE_KEY, JSON.stringify(next))
+      } catch {
+        // ignore storage quota errors
+      }
+      return next
+    })
+  }
+
+  const visibleBooks =
+    boardTab === "saved"
+      ? JOURNAL_BOOKS.filter((b) => savedIds.includes(b.id))
+      : JOURNAL_BOOKS
 
   return (
-    <div className="rounded-3xl bg-[#F3EFE6] border border-amber-900/10 p-6 sm:p-8 space-y-8 pb-16">
+    <div className="space-y-8 pb-16">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
+          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white">
             My Travel Journal
           </h1>
-          <p className="text-sm text-slate-600 mt-1">
-            Your personal library of Kenyan stories, chapters, and travel memories.
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+            Your Kindle-style library of Kenyan stories, chapters, and travel memories.
           </p>
         </div>
 
         <Button
           type="button"
           onClick={() => toast.info("Journal story editor coming soon!")}
-          className="rounded-full bg-[#F4A261] hover:bg-[#e5924f] text-slate-950 font-bold text-xs sm:text-sm px-5 min-h-[48px] shadow-sm self-start sm:self-auto"
+          className="rounded-full bg-[#F4A261] hover:bg-[#e5924f] text-slate-950 font-bold text-xs sm:text-sm px-5 min-h-[48px] shadow-sm self-start sm:self-auto cursor-pointer active:scale-95 transition-transform"
         >
           <Plus className="size-4 mr-1.5" />
           Write a New Story
         </Button>
       </div>
 
-      {/* Library Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        {MOCK_BOOKS.map((book) => {
-          const firstChapter = book.chapters[0]?.title || "Ch 1: The Journey Begins"
-          return (
-            <article
-              key={book.id}
-              className="rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] bg-white border border-slate-200/80 hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between gap-4"
-            >
-              <div className="space-y-4">
-                {/* Tall Vertical Book Cover */}
-                <div className="relative h-72 rounded-2xl overflow-hidden shadow-inner">
-                  <img
-                    src={book.cover_image}
-                    alt={book.title}
-                    className="w-full h-full object-cover"
-                    loading="lazy"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent p-5 flex flex-col justify-end text-white">
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-[#F4A261]">
-                      Travel Book
-                    </span>
-                    <h2 className="font-serif text-xl font-bold leading-snug mt-1">
-                      {book.title}
-                    </h2>
-                    <p className="text-xs text-white/80 mt-1">By {userName}</p>
-                  </div>
-                </div>
-
-                {/* Chapter Preview */}
-                <p className="text-xs font-semibold text-slate-600 flex items-center gap-1.5">
-                  <Bookmark className="size-3.5 text-[#0D6F73] shrink-0" />
-                  <span className="truncate">
-                    {firstChapter} • {book.chapters.length} Chapters
-                  </span>
-                </p>
-              </div>
-
-              {/* Action */}
-              <Button
+      {/* Kindle Library Layout: Sidebar + Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Sidebar: My Kindle Board / Saved */}
+        <aside className="lg:col-span-3 bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 dark:border-slate-800 space-y-5">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              My Kindle Board
+            </p>
+            <div className="mt-3 space-y-2">
+              <button
                 type="button"
-                onClick={() => toast.info(`Opening "${book.title}"...`)}
-                className="w-full rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-xs font-bold min-h-[48px] gap-1.5"
+                onClick={() => setBoardTab("all")}
+                className={cn(
+                  "w-full min-h-[48px] px-4 rounded-2xl text-sm font-bold flex items-center justify-between transition-colors cursor-pointer",
+                  boardTab === "all"
+                    ? "bg-[#0D6F73] text-white"
+                    : "bg-[#FAF9F6] dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700"
+                )}
               >
-                <BookOpen className="size-3.5" />
-                Read Book
-              </Button>
-            </article>
-          )
-        })}
+                <span>All Journals</span>
+                <span className="text-xs opacity-80">{JOURNAL_BOOKS.length}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setBoardTab("saved")}
+                className={cn(
+                  "w-full min-h-[48px] px-4 rounded-2xl text-sm font-bold flex items-center justify-between transition-colors cursor-pointer",
+                  boardTab === "saved"
+                    ? "bg-[#0D6F73] text-white"
+                    : "bg-[#FAF9F6] dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700"
+                )}
+              >
+                <span>Saved</span>
+                <span className="text-xs opacity-80">{savedIds.length}</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="pt-4 border-t border-slate-200/80 dark:border-slate-800 space-y-2">
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+              <Sparkles className="size-3.5 text-[#0D6F73] dark:text-teal-400" />
+              Collections
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {["Maasai Mara", "Coastal Kenya", "Nairobi"].map((tag) => (
+                <span
+                  key={tag}
+                  className="px-3 py-1.5 rounded-full bg-[#FAF9F6] dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-300"
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
+          </div>
+        </aside>
+
+        {/* Main Library Grid */}
+        <div className="lg:col-span-9">
+          {visibleBooks.length === 0 ? (
+            <div className="bg-white dark:bg-slate-900 rounded-3xl p-10 text-center border border-slate-200/80 dark:border-slate-800 space-y-2">
+              <p className="text-base font-bold text-slate-900 dark:text-white">
+                No saved journals yet
+              </p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Bookmark any travel book to keep it on your Saved board.
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+              {visibleBooks.map((book) => {
+                const firstChapter = book.chapters[0]?.title || "Ch 1: The Journey Begins"
+                const isSaved = savedIds.includes(book.id)
+                return (
+                  <article
+                    key={book.id}
+                    className="rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between gap-4"
+                  >
+                    <div className="space-y-4">
+                      {/* Tall Vertical Book Cover */}
+                      <div className="relative h-72 rounded-2xl overflow-hidden shadow-inner">
+                        <img
+                          src={book.cover_image}
+                          alt={book.title}
+                          className="w-full h-full object-cover"
+                          loading="lazy"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => toggleSaveBook(book.id)}
+                          aria-label={isSaved ? "Remove from saved" : "Save book"}
+                          className="absolute top-3 right-3 size-10 rounded-full bg-black/50 backdrop-blur-md text-white flex items-center justify-center hover:bg-black/70 cursor-pointer"
+                        >
+                          <Bookmark
+                            className={cn(
+                              "size-4",
+                              isSaved && "fill-[#F4A261] text-[#F4A261]"
+                            )}
+                          />
+                        </button>
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent p-5 flex flex-col justify-end text-white pointer-events-none">
+                          <span className="text-[10px] font-bold uppercase tracking-widest text-[#F4A261]">
+                            {book.location}
+                          </span>
+                          <h2 className="font-serif text-xl font-bold leading-snug mt-1">
+                            {book.title}
+                          </h2>
+                          <p className="text-xs text-white/80 mt-1">By {userName}</p>
+                        </div>
+                      </div>
+
+                      {/* Chapter Preview */}
+                      <div className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
+                        <span className="truncate flex items-center gap-1.5">
+                          <Bookmark className="size-3.5 text-[#0D6F73] dark:text-teal-400 shrink-0" />
+                          {firstChapter}
+                        </span>
+                        <span className="shrink-0">{book.views} views</span>
+                      </div>
+                    </div>
+
+                    {/* Action */}
+                    <Button
+                      type="button"
+                      onClick={() => navigate(`/journal/${book.id}`)}
+                      className="w-full rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-xs font-bold min-h-[48px] gap-1.5 cursor-pointer active:scale-95 transition-transform"
+                    >
+                      <BookOpen className="size-3.5" />
+                      Read Book
+                    </Button>
+                  </article>
+                )
+              })}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   )

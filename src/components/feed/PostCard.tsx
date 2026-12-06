@@ -480,7 +480,7 @@ export const PostCard = memo(function PostCard({
   }
 
   return (
-    <div className="bg-white rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 p-6 space-y-4">
+    <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 dark:border-slate-800 p-6 space-y-4">
       {/* ─── Header: Author Info & Actions ─── */}
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 flex-wrap">
@@ -493,7 +493,7 @@ export const PostCard = memo(function PostCard({
             </Avatar>
             <div className="text-left">
               <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-sm font-bold leading-tight group-hover:text-[#0D6F73] transition-colors text-slate-900">
+                <span className="text-sm font-bold leading-tight group-hover:text-[#0D6F73] dark:group-hover:text-teal-400 transition-colors text-slate-900 dark:text-white">
                   {post.author?.full_name ?? "Unknown"}
                 </span>
                 {post.author?.host_tier === "certified_guide" && (
@@ -515,7 +515,7 @@ export const PostCard = memo(function PostCard({
                   </span>
                 )}
               </div>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 {formatDistanceToNow(new Date(post.created_at), { addSuffix: true })}
               </p>
             </div>

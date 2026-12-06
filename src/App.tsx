@@ -64,6 +64,7 @@ const WaitlistPage = lazy(() => import("@/pages/Waitlist"))
 const AboutPage = lazy(() => import("@/pages/about"))
 const FounderPage = lazy(() => import("@/pages/Founder"))
 const JournalPage = lazy(() => import("@/pages/Journal"))
+const JournalReaderPage = lazy(() => import("@/pages/JournalReader"))
 const FeedPage = lazy(() => import("@/pages/Feed"))
 const TravelerProfilePage = lazy(() => import("@/pages/traveler-profile"))
 const TermsPage = lazy(() => import("@/pages/legal/terms"))
@@ -82,7 +83,7 @@ const HealthPage = lazy(() => import("@/pages/Health"))
 
 function PageLoader() {
   return (
-    <div className="flex min-h-screen w-full items-center justify-center bg-[#FAF9F6]">
+    <div className="flex min-h-screen w-full items-center justify-center bg-[#FAF9F6] dark:bg-slate-950">
       <div className="size-10 animate-spin rounded-full border-4 border-[#0D6F73]/20 border-t-[#0D6F73]" />
     </div>
   )
@@ -197,6 +198,7 @@ export default function App() {
               <Route path="/bookings" element={<Navigate to="/my-tours" replace />} />
               <Route path="/wishlist" element={<WishlistPage />} />
               <Route path="/journal" element={<JournalPage />} />
+              <Route path="/journal/:id" element={<JournalReaderPage />} />
               <Route path="/help" element={<HelpPage />} />
               <Route path="/follow-requests" element={<FollowRequestsPage />} />
             </Route>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { useNavigate, Link, useSearchParams } from "react-router-dom"
-import { User, Bell, Lock, Tag, CheckCircle2, Settings, Shield, DollarSign, MapPin, ExternalLink, ArrowLeft, BadgeCheck, Upload, Clock, Pencil } from "lucide-react"
+import { User, Bell, Lock, Tag, CheckCircle2, Settings, Shield, DollarSign, MapPin, ExternalLink, ArrowLeft, BadgeCheck, Upload, Clock, Pencil, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
@@ -69,6 +69,8 @@ export default function SettingsPage() {
  const [exporting, setExporting] = useState(false)
  const [deleting, setDeleting] = useState(false)
  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
+ const [deleteStep, setDeleteStep] = useState<1 | 2>(1)
+ const [deleteReason, setDeleteReason] = useState("I'm taking a break from traveling")
 
 
  // Personal Info
@@ -911,37 +913,92 @@ export default function SettingsPage() {
 
  {/* Deletion confirmation modal */}
  {deleteConfirmOpen && (
- <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 animate-in fade-in duration-200">
- <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-2xl space-y-4 animate-in zoom-in-95 duration-200">
- <div className="space-y-2">
- <h3 className="text-lg font-bold text-destructive">Confirm Account Deletion</h3>
- <p className="text-sm text-muted-foreground leading-relaxed">
- Are you sure? This will permanently delete your account and all associated data (including profiles, tours, bookings, messages, posts, and journals).
- </p>
- <p className="text-xs text-amber-500 font-medium">
- This action is irreversible and conforms to the GDPR "Right to be Forgotten".
+ <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
+ <div className="w-full max-w-md rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-2xl space-y-5 animate-in zoom-in-95 duration-200">
+ {deleteStep === 1 ? (
+ <>
+ <div className="space-y-1">
+ <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Step 1 of 2</span>
+ <h3 className="text-xl font-extrabold text-slate-900 dark:text-white">Why are you leaving?</h3>
+ <p className="text-xs text-slate-500 dark:text-slate-400">
+ Help us improve AusaGuide before you permanently delete your account.
  </p>
  </div>
- <div className="flex justify-end gap-3 pt-2">
- <Button 
- type="button" 
- variant="outline" 
- onClick={() => setDeleteConfirmOpen(false)}
- disabled={deleting}
- className="text-xs"
+ <div className="space-y-2">
+ {[
+ "I'm taking a break from traveling",
+ "Privacy or data concerns",
+ "Didn't find the tours I was looking for",
+ "Other reason",
+ ].map((reason) => (
+ <label
+ key={reason}
+ className="flex items-center gap-3 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#FAF9F6] dark:bg-slate-800/60 cursor-pointer"
+ >
+ <input
+ type="radio"
+ name="delete-reason"
+ checked={deleteReason === reason}
+ onChange={() => setDeleteReason(reason)}
+ className="accent-[#0D6F73] size-4"
+ />
+ <span className="text-sm font-medium text-slate-800 dark:text-slate-200">{reason}</span>
+ </label>
+ ))}
+ </div>
+ <div className="flex justify-end gap-3 pt-1">
+ <Button
+ type="button"
+ variant="outline"
+ onClick={() => { setDeleteConfirmOpen(false); setDeleteStep(1) }}
+ className="min-h-[48px] rounded-full text-xs"
  >
  Cancel
  </Button>
- <Button 
- type="button" 
- variant="destructive" 
- onClick={handleDeleteAccount}
- disabled={deleting}
- className="text-xs bg-red-600 hover:bg-red-700"
+ <Button
+ type="button"
+ variant="destructive"
+ onClick={() => setDeleteStep(2)}
+ className="min-h-[48px] rounded-full text-xs bg-red-600 hover:bg-red-700 text-white"
  >
- {deleting ? "Deleting Account..." : "Delete Permanently"}
+ Continue
  </Button>
  </div>
+ </>
+ ) : (
+ <div className="text-center space-y-5">
+ <div className="size-16 rounded-full bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-500/30 text-red-600 dark:text-red-400 mx-auto flex items-center justify-center">
+ <Trash2 className="size-7" />
+ </div>
+ <div className="space-y-2">
+ <span className="text-[11px] font-bold uppercase tracking-wider text-red-500">Step 2 of 2 · Permanent Action</span>
+ <h3 className="text-xl font-extrabold text-slate-900 dark:text-white">Delete Account?</h3>
+ <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+ Are you sure? This will permanently erase your profile, bookings, messages, posts, and travel journals.
+ </p>
+ </div>
+ <div className="flex justify-center gap-3 pt-1">
+ <Button
+ type="button"
+ variant="outline"
+ onClick={() => { setDeleteConfirmOpen(false); setDeleteStep(1) }}
+ disabled={deleting}
+ className="flex-1 min-h-[48px] rounded-full text-xs"
+ >
+ Cancel
+ </Button>
+ <Button
+ type="button"
+ variant="destructive"
+ onClick={handleDeleteAccount}
+ disabled={deleting}
+ className="flex-1 min-h-[48px] rounded-full text-xs bg-red-600 hover:bg-red-700 text-white"
+ >
+ {deleting ? "Deleting..." : "Confirm"}
+ </Button>
+ </div>
+ </div>
+ )}
  </div>
  </div>
  )}
@@ -1338,24 +1395,77 @@ export default function SettingsPage() {
  </form>
 
  {deleteConfirmOpen && activeTab !== "privacy" && (
- <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 animate-in fade-in duration-200">
- <div className="w-full max-w-md rounded-3xl border border-slate-200 dark:border-slate-800 bg-white p-6 shadow-2xl space-y-4 animate-in zoom-in-95 duration-200">
- <div className="space-y-2">
- <h3 className="text-lg font-bold text-red-600">Confirm Account Deletion</h3>
- <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
- Are you sure? This will permanently delete your account and all associated data (including profiles, tours, bookings, messages, posts, and journals).
- </p>
- <p className="text-xs text-amber-600 font-medium">
- This action is irreversible and conforms to the GDPR &ldquo;Right to be Forgotten&rdquo;.
+ <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
+ <div className="w-full max-w-md rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-2xl space-y-5 animate-in zoom-in-95 duration-200">
+ {deleteStep === 1 ? (
+ <>
+ <div className="space-y-1">
+ <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Step 1 of 2</span>
+ <h3 className="text-xl font-extrabold text-slate-900 dark:text-white">Why are you leaving?</h3>
+ <p className="text-xs text-slate-500 dark:text-slate-400">
+ Help us improve AusaGuide before you permanently delete your account.
  </p>
  </div>
- <div className="flex justify-end gap-3 pt-2">
+ <div className="space-y-2">
+ {[
+ "I'm taking a break from traveling",
+ "Privacy or data concerns",
+ "Didn't find the tours I was looking for",
+ "Other reason",
+ ].map((reason) => (
+ <label
+ key={reason}
+ className="flex items-center gap-3 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#FAF9F6] dark:bg-slate-800/60 cursor-pointer"
+ >
+ <input
+ type="radio"
+ name="delete-reason-bottom"
+ checked={deleteReason === reason}
+ onChange={() => setDeleteReason(reason)}
+ className="accent-[#0D6F73] size-4"
+ />
+ <span className="text-sm font-medium text-slate-800 dark:text-slate-200">{reason}</span>
+ </label>
+ ))}
+ </div>
+ <div className="flex justify-end gap-3 pt-1">
  <Button
  type="button"
  variant="outline"
- onClick={() => setDeleteConfirmOpen(false)}
- disabled={deleting}
+ onClick={() => { setDeleteConfirmOpen(false); setDeleteStep(1) }}
  className="min-h-[48px] rounded-full text-xs active:scale-95 transition-transform"
+ >
+ Cancel
+ </Button>
+ <Button
+ type="button"
+ variant="destructive"
+ onClick={() => setDeleteStep(2)}
+ className="min-h-[48px] rounded-full text-xs bg-red-600 hover:bg-red-700 text-white active:scale-95 transition-transform"
+ >
+ Continue
+ </Button>
+ </div>
+ </>
+ ) : (
+ <div className="text-center space-y-5">
+ <div className="size-16 rounded-full bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-500/30 text-red-600 dark:text-red-400 mx-auto flex items-center justify-center">
+ <Trash2 className="size-7" />
+ </div>
+ <div className="space-y-2">
+ <span className="text-[11px] font-bold uppercase tracking-wider text-red-500">Step 2 of 2 · Permanent Action</span>
+ <h3 className="text-xl font-extrabold text-slate-900 dark:text-white">Delete Account?</h3>
+ <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+ Are you sure? This will permanently erase your profile, bookings, messages, posts, and travel journals.
+ </p>
+ </div>
+ <div className="flex justify-center gap-3 pt-1">
+ <Button
+ type="button"
+ variant="outline"
+ onClick={() => { setDeleteConfirmOpen(false); setDeleteStep(1) }}
+ disabled={deleting}
+ className="flex-1 min-h-[48px] rounded-full text-xs active:scale-95 transition-transform"
  >
  Cancel
  </Button>
@@ -1364,11 +1474,13 @@ export default function SettingsPage() {
  variant="destructive"
  onClick={handleDeleteAccount}
  disabled={deleting}
- className="min-h-[48px] rounded-full text-xs bg-red-600 hover:bg-red-700 text-white active:scale-95 transition-transform"
+ className="flex-1 min-h-[48px] rounded-full text-xs bg-red-600 hover:bg-red-700 text-white active:scale-95 transition-transform"
  >
- {deleting ? "Deleting Account..." : "Delete Permanently"}
+ {deleting ? "Deleting..." : "Confirm"}
  </Button>
  </div>
+ </div>
+ )}
  </div>
  </div>
  )}
