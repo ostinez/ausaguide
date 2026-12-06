@@ -22,6 +22,7 @@ import {
  Eye,
  Pencil,
  LayoutDashboard,
+ Star,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { GlareHover } from "@/components/ui/GlareHover"
@@ -465,212 +466,187 @@ export default function TourDetailPage() {
  </div>
  </div>
 
- <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 py-6 sm:py-10">
- <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_360px]">
- <div className="space-y-10">
- <section>
- <h2 className="scroll-m-20 text-2xl font-semibold tracking-tight text-foreground">
- About this experience
- </h2>
- <p className="mt-4 leading-7 text-muted-foreground">{tour.description}</p>
- </section>
+      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 py-6 sm:py-10">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_360px]">
+          <div className="space-y-6">
+            <section className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
+              <h2 className="scroll-m-20 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+                About this experience
+              </h2>
+              <p className="mt-4 leading-7 text-slate-600 dark:text-slate-300">{tour.description}</p>
+            </section>
 
- {/* Things to know Section (Airbnb-style) */}
- {(tour.meeting_point || tour.guest_requirements || tour.what_to_bring) && (
- <>
- <Separator />
- <section className="space-y-4">
- <h2 className="scroll-m-20 text-2xl font-semibold tracking-tight text-foreground">
- Things to know
- </h2>
- <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
- {tour.meeting_point && (
- <div className="space-y-2">
- <div className="flex items-center gap-2 text-foreground font-semibold text-sm">
- <MapPin className="size-5 text-primary shrink-0" />
- <span>Meeting Point</span>
- </div>
- <p className="text-sm text-muted-foreground leading-relaxed pl-7">
- {tour.meeting_point}
- </p>
- </div>
- )}
+            {/* Things to know Section */}
+            {(tour.meeting_point || tour.guest_requirements || tour.what_to_bring) && (
+              <section className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-[0_8px_30px_rgb(0,0,0,0.04)] space-y-4">
+                <h2 className="scroll-m-20 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+                  Things to know
+                </h2>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
+                  {tour.meeting_point && (
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-2 text-slate-900 dark:text-white font-semibold text-sm">
+                        <MapPin className="size-5 text-[#0D6F73] dark:text-teal-400 shrink-0" />
+                        <span>Meeting Point</span>
+                      </div>
+                      <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed pl-7">
+                        {tour.meeting_point}
+                      </p>
+                    </div>
+                  )}
 
- {tour.guest_requirements && (
- <div className="space-y-2">
- <div className="flex items-center gap-2 text-foreground font-semibold text-sm">
- <Users className="size-5 text-primary shrink-0" />
- <span>Guest Requirements</span>
- </div>
- <p className="text-sm text-muted-foreground leading-relaxed pl-7">
- {tour.guest_requirements}
- </p>
- </div>
- )}
+                  {tour.guest_requirements && (
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-2 text-slate-900 dark:text-white font-semibold text-sm">
+                        <Users className="size-5 text-[#0D6F73] dark:text-teal-400 shrink-0" />
+                        <span>Guest Requirements</span>
+                      </div>
+                      <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed pl-7">
+                        {tour.guest_requirements}
+                      </p>
+                    </div>
+                  )}
 
- {tour.what_to_bring && (
- <div className="space-y-2">
- <div className="flex items-center gap-2 text-foreground font-semibold text-sm">
- <Backpack className="size-5 text-primary shrink-0" />
- <span>What to Bring</span>
- </div>
- <p className="text-sm text-muted-foreground leading-relaxed pl-7">
- {tour.what_to_bring}
- </p>
- </div>
- )}
- </div>
+                  {tour.what_to_bring && (
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-2 text-slate-900 dark:text-white font-semibold text-sm">
+                        <Backpack className="size-5 text-[#0D6F73] dark:text-teal-400 shrink-0" />
+                        <span>What to Bring</span>
+                      </div>
+                      <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed pl-7">
+                        {tour.what_to_bring}
+                      </p>
+                    </div>
+                  )}
+                </div>
 
- <div className="mt-4 flex items-start gap-3 rounded-xl border border-border/60 bg-muted/20 p-4">
- <CalendarDays className="mt-0.5 size-5 shrink-0 text-primary" />
- <div>
- <p className="text-sm font-medium text-foreground">Cancellation Policy</p>
- <p className="mt-0.5 text-xs text-muted-foreground">
- Free cancellation up to 24 hours before the experience starts for a full refund.
- </p>
- </div>
- </div>
- </section>
- </>
- )}
+                <div className="mt-4 flex items-start gap-3 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-[#FAF9F6] dark:bg-slate-800/60 p-4">
+                  <CalendarDays className="mt-0.5 size-5 shrink-0 text-[#0D6F73] dark:text-teal-400" />
+                  <div>
+                    <p className="text-sm font-semibold text-slate-900 dark:text-white">Cancellation Policy</p>
+                    <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">
+                      Free cancellation up to 24 hours before the experience starts for a full refund.
+                    </p>
+                  </div>
+                </div>
+              </section>
+            )}
 
- <Separator />
+            {/* Gallery / Checkpoints Section */}
+            {tour.images && tour.images.length > 0 && (
+              <section className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-[0_8px_30px_rgb(0,0,0,0.04)] space-y-4">
+                <h2 className="scroll-m-20 text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
+                  Tour Gallery & Checkpoints
+                </h2>
+                <p className="text-sm text-slate-600 dark:text-slate-300">
+                  Sneak peek of the key stops, landmarks, and experiences included on this tour.
+                </p>
 
- {/* Gallery / Checkpoints Section */}
- {tour.images && tour.images.length > 0 && (
- <>
- <section className="space-y-4">
- <h2 className="scroll-m-20 text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2">
- Tour Gallery & Checkpoints
- </h2>
- <p className="text-sm text-muted-foreground">
- Sneak peek of the key stops, landmarks, and experiences included on this tour.
- </p>
- 
- <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
- {tour.images.map((imgUrl, index) => (
- <div 
- key={imgUrl} 
- onClick={() => setActivePhotoIndex(index)}
- className="relative group aspect-video cursor-pointer overflow-hidden rounded-xl border border-border bg-card transition-all duration-300 hover:border-primary/50"
- >
- <img 
- src={imgUrl} 
- alt={`Checkpoint ${index}`} 
- className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
- loading="lazy"
- />
- <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
- <span className="rounded-full bg-black/60 px-3 py-1 text-xs text-white border border-white/20">
- {index === 0 ? "Cover Photo" : `Checkpoint ${index}`}
- </span>
- </div>
- </div>
- ))}
- </div>
- </section>
- <Separator />
- </>
- )}
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                  {tour.images.map((imgUrl, index) => (
+                    <div
+                      key={imgUrl}
+                      onClick={() => setActivePhotoIndex(index)}
+                      className="relative group aspect-video cursor-pointer overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 transition-all duration-300 hover:border-[#0D6F73]"
+                    >
+                      <img
+                        src={imgUrl}
+                        alt={`Checkpoint ${index}`}
+                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        loading="lazy"
+                      />
+                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <span className="rounded-full bg-black/60 px-3 py-1 text-xs text-white border border-white/20">
+                          {index === 0 ? "Cover Photo" : `Checkpoint ${index}`}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
 
- {tour.highlights.length > 0 && (
- <>
- <section>
- <h2 className="scroll-m-20 text-2xl font-semibold tracking-tight text-foreground">
- What's included
- </h2>
- <ul className="mt-4 space-y-3">
- {tour.highlights.map((item) => (
- <li
- key={item}
- className="flex items-start gap-2.5 text-sm text-muted-foreground"
- >
- <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" />
- {item}
- </li>
- ))}
- </ul>
- </section>
- <Separator />
- </>
- )}
+            {tour.highlights.length > 0 && (
+              <section className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
+                <h2 className="scroll-m-20 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+                  What's included
+                </h2>
+                <ul className="mt-4 space-y-3">
+                  {tour.highlights.map((item) => (
+                    <li
+                      key={item}
+                      className="flex items-start gap-2.5 text-sm text-slate-600 dark:text-slate-300"
+                    >
+                      <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-[#0D6F73] dark:text-teal-400" />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
 
- <section className="space-y-4">
- <h2 className="scroll-m-20 text-2xl font-bold tracking-tight text-slate-900">
- Your host
- </h2>
- <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
- <div className="flex items-start gap-4">
- <Avatar className="size-16 shrink-0">
- <AvatarImage src={tour.host?.avatar_url ?? ""} alt={hostName} className="object-cover" />
- <AvatarFallback className="bg-primary text-lg font-bold text-primary-foreground">
- {hostInitials}
- </AvatarFallback>
- </Avatar>
- <div>
- <div className="flex flex-wrap items-center gap-2">
- <Link to={`/host/${tour.host_id}`} className="text-lg font-semibold text-foreground hover:text-primary hover:underline transition-colors">
- {hostName}
- </Link>
- {tour.host?.is_verified && (
- <span className="flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
- <BadgeCheck className="size-3" />
- Verified Host
- </span>
- )}
- {isHostBusy && (
- <div className="mt-4 flex items-center gap-2 rounded-xl border border-destructive/20 bg-destructive/10 px-4 py-3 text-sm text-destructive">
- <span className="size-2 rounded-full bg-destructive inline-block" />
- <strong>Status:</strong> {hostBusyReason}
- </div>
- )}
- </div>
-        <div className="mt-1 flex items-center gap-1 text-sm text-muted-foreground">
-          <ShieldCheck className="size-3.5 text-[#317978]" />
-          <span className="font-medium text-foreground">{tour.rating.toFixed(1)}</span>
-          <span>· {tour.review_count} reviews</span>
-        </div>
- {tour.host?.bio && (
- <p className="mt-3 leading-7 text-sm text-muted-foreground">
- {tour.host.bio}
- </p>
- )}
- </div>
- </div>
- {tour.host_id && (
- <div className="shrink-0 self-start">
- <DirectMessageButton
- hostId={tour.host_id}
- hostName={hostName}
- tourId={tour.id}
- variant="outline"
- label="Message Host"
- />
- </div>
- )}
- </div>
- </section>
+            <section className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-[0_8px_30px_rgb(0,0,0,0.04)] space-y-4">
+              <h2 className="scroll-m-20 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+                Your host
+              </h2>
+              <div className="flex items-start gap-4">
+                <Avatar className="size-16 shrink-0">
+                  <AvatarImage src={tour.host?.avatar_url ?? ""} alt={hostName} className="object-cover" />
+                  <AvatarFallback className="bg-[#0D6F73] text-lg font-bold text-white">
+                    {hostInitials}
+                  </AvatarFallback>
+                </Avatar>
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Link to={`/host/${tour.host_id}`} className="text-lg font-semibold text-slate-900 dark:text-white hover:text-[#0D6F73] dark:hover:text-teal-400 hover:underline transition-colors">
+                      {hostName}
+                    </Link>
+                    {tour.host?.is_verified && (
+                      <span className="flex items-center gap-1 rounded-full border border-[#0D6F73]/30 bg-[#0D6F73]/10 dark:bg-teal-500/15 px-2.5 py-0.5 text-xs font-medium text-[#0D6F73] dark:text-teal-400">
+                        <BadgeCheck className="size-3" />
+                        Verified Host
+                      </span>
+                    )}
+                    {isHostBusy && (
+                      <div className="mt-2 flex items-center gap-2 rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-2 text-sm text-red-600 dark:text-red-400">
+                        <span className="size-2 rounded-full bg-red-500 inline-block" />
+                        <strong>Status:</strong> {hostBusyReason}
+                      </div>
+                    )}
+                  </div>
+                  <div className="mt-1 flex items-center gap-1 text-sm text-slate-600 dark:text-slate-300">
+                    <ShieldCheck className="size-3.5 text-[#0D6F73] dark:text-teal-400" />
+                    <span className="font-medium text-slate-900 dark:text-white">{tour.rating.toFixed(1)}</span>
+                    <span>· {tour.review_count} reviews</span>
+                  </div>
+                  {tour.host?.bio && (
+                    <p className="mt-3 leading-7 text-sm text-slate-600 dark:text-slate-300">
+                      {tour.host.bio}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </section>
 
- <Separator />
+            <section className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
+              <h2 className="scroll-m-20 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+                Policies
+              </h2>
+              <div className="mt-4 flex items-start gap-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#FAF9F6] dark:bg-slate-800/60 p-4">
+                <Shield className="mt-0.5 size-5 shrink-0 text-[#0D6F73] dark:text-teal-400" />
+                <div>
+                  <p className="text-sm font-semibold text-slate-900 dark:text-white">Free cancellation</p>
+                  <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-300">
+                    Cancel up to 24 hours before the experience starts for a full refund. No
+                    questions asked.
+                  </p>
+                </div>
+              </div>
+            </section>
+          </div>
 
- <section>
- <h2 className="scroll-m-20 text-2xl font-semibold tracking-tight text-foreground">
- Policies
- </h2>
- <div className="mt-4 flex items-start gap-3 rounded-xl border border-border bg-card p-4">
- <Shield className="mt-0.5 size-5 shrink-0 text-primary" />
- <div>
- <p className="text-sm font-medium text-foreground">Free cancellation</p>
- <p className="mt-0.5 text-sm text-muted-foreground">
- Cancel up to 24 hours before the experience starts for a full refund. No
- questions asked.
- </p>
- </div>
- </div>
- </section>
- </div>
-
-          <div id="tour-booking-card" className="lg:sticky lg:top-8 lg:self-start">
+          <div id="booking-section" className="lg:sticky lg:top-8 lg:self-start">
+            <div id="tour-booking-card">
             {/* Auth guard overlay — covers only the booking card, never blocks scroll */}
             <div className="relative">
  {!isAuthenticated && (
@@ -728,17 +704,17 @@ export default function TourDetailPage() {
  </p>
  </div>
  )}
- <div className="bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 text-slate-900">
+ <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 dark:border-slate-800 text-slate-900 dark:text-white">
  {/* Tour Booking Type Toggle Selector */}
- <div className="flex gap-2 mb-5 bg-slate-100 p-1 rounded-2xl">
+ <div className="flex gap-2 mb-5 bg-slate-100 dark:bg-slate-800 p-1 rounded-2xl">
  <button
  type="button"
  onClick={() => setBookingType('physical')}
  className={cn(
  "flex-1 min-h-[48px] text-xs font-semibold rounded-xl transition-all",
  bookingType === 'physical'
- ? "bg-white text-slate-900 shadow-sm font-bold"
- : "text-slate-500 hover:text-slate-900"
+ ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm font-bold"
+ : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
  )}
  >
  In-Person
@@ -777,7 +753,7 @@ export default function TourDetailPage() {
  <CalendarDays className="size-4 text-primary" />
  Select a date
  </p>
- <div className="flex justify-center overflow-hidden rounded-xl border border-border">
+ <div className="flex justify-center overflow-hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-1">
  <Calendar
  mode="single"
  selected={selectedDate}
@@ -798,6 +774,9 @@ export default function TourDetailPage() {
  }}
  modifiersStyles={{
  booked: { textDecoration: "line-through", opacity: 0.5 }
+ }}
+ modifiersClassNames={{
+ selected: "bg-[#0D6F73] text-white hover:bg-[#0D6F73] hover:text-white focus:bg-[#0D6F73] focus:text-white rounded-xl"
  }}
  className="[--cell-size:--spacing(9)]"
  />
@@ -1005,25 +984,113 @@ export default function TourDetailPage() {
  )}
 
  {tour.host_id && (
- <div className="mt-3.5 pt-3.5 border-t border-border/50">
+ <div className="mt-3.5 pt-3.5 border-t border-slate-200 dark:border-slate-800">
+ {(() => {
+ const hasBooked = Boolean(userBooking)
+ return hasBooked ? (
  <DirectMessageButton
  hostId={tour.host_id}
  hostName={hostName}
  tourId={tour.id}
- variant="outline"
- className="w-full rounded-full py-5 text-sm font-bold border-primary/50 text-primary hover:bg-primary/10 flex items-center justify-center gap-2 shadow-xs"
+ className="w-full min-h-[48px] rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-sm font-bold flex items-center justify-center gap-2 shadow-xs"
  label={`Message Host (${hostName.split(" ")[0]})`}
  />
- <p className="text-[11px] text-muted-foreground text-center mt-1.5">
- Ask questions, check custom availability, or request details
- </p>
+ ) : (
+ <button
+ type="button"
+ onClick={() => document.getElementById("booking-section")?.scrollIntoView({ behavior: "smooth", block: "center" })}
+ className="w-full min-h-[48px] rounded-full bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700 text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors"
+ >
+ Book Tour to Message Host
+ </button>
+ )
+ })()}
  </div>
  )}
  </div>
  </div>{/* end relative wrapper for auth guard */}
  </div>
  </div>
+ </div>
+
+ {/* Redesigned Guest Reviews Section */}
+ <section
+ id="reviews-section"
+ className="mt-10 bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200/80 dark:border-slate-800 shadow-[0_8px_30px_rgb(0,0,0,0.04)] space-y-6"
+ >
+ <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+ <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+ Guest Reviews
+ </h2>
+ <button
+ type="button"
+ onClick={() => {
+ const el = document.getElementById("review-form-anchor")
+ if (el) el.scrollIntoView({ behavior: "smooth", block: "center" })
+ }}
+ className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-semibold text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer self-start sm:self-auto"
+ >
+ <Pencil className="size-4" />
+ <span>Write a Review</span>
+ </button>
+ </div>
+
+ {/* Rating Breakdown Widget */}
+ <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center rounded-2xl bg-[#FAF9F6] dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 p-6">
+ {/* Left: Overall Score & 5 Gold Stars */}
+ <div className="md:col-span-4 text-center md:text-left space-y-2">
+ <p className="text-5xl font-black text-slate-900 dark:text-white tracking-tight">
+ {tour.rating.toFixed(1)}
+ </p>
+ <div className="flex items-center justify-center md:justify-start gap-1">
+ {[1, 2, 3, 4, 5].map((star) => (
+ <Star
+ key={star}
+ className={cn(
+ "size-5",
+ star <= Math.round(tour.rating)
+ ? "text-amber-500 fill-amber-500"
+ : "text-slate-300 dark:text-slate-600"
+ )}
+ />
+ ))}
+ </div>
+ <p className="text-xs font-medium text-slate-600 dark:text-slate-300">
+ Based on {tour.review_count} {tour.review_count === 1 ? "review" : "reviews"}
+ </p>
+ </div>
+
+ {/* Right: 5 Horizontal Progress Bars */}
+ <div className="md:col-span-8 space-y-2.5">
+ {[
+ { stars: 5, pct: tour.review_count > 0 ? 80 : 0 },
+ { stars: 4, pct: tour.review_count > 0 ? 15 : 0 },
+ { stars: 3, pct: tour.review_count > 0 ? 5 : 0 },
+ { stars: 2, pct: 0 },
+ { stars: 1, pct: 0 },
+ ].map((row) => (
+ <div key={row.stars} className="flex items-center gap-3 text-xs font-semibold">
+ <span className="w-12 text-slate-600 dark:text-slate-300 shrink-0">
+ {row.stars} stars
+ </span>
+ <div className="flex-1 h-2.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+ <div
+ className="h-full rounded-full bg-amber-500 transition-all duration-300"
+ style={{ width: `${row.pct}%` }}
+ />
+ </div>
+ <span className="w-9 text-right text-slate-600 dark:text-slate-300 shrink-0">
+ {row.pct}%
+ </span>
+ </div>
+ ))}
+ </div>
+ </div>
+
+ <div id="review-form-anchor">
  <ReviewList tourId={tour.id} bookingId={userBooking?.id} bookingStatus={userBooking?.status} />
+ </div>
+ </section>
  </div>
 
  {/* ── Mobile Sticky Bottom Booking Bar ── */}
@@ -1043,13 +1110,13 @@ export default function TourDetailPage() {
  </div>
 
  <div className="flex items-center gap-2 shrink-0">
- {tour.host_id && (
+ {tour.host_id && Boolean(userBooking) && (
  <DirectMessageButton
  hostId={tour.host_id}
  hostName={hostName}
  tourId={tour.id}
  variant="outline"
- className="h-10 px-3.5 rounded-full border-primary/50 text-primary hover:bg-primary/10 text-xs font-bold shrink-0 gap-1.5"
+ className="h-10 px-3.5 rounded-full border-[#0D6F73]/50 text-[#0D6F73] dark:text-teal-400 hover:bg-[#0D6F73]/10 text-xs font-bold shrink-0 gap-1.5"
  label="Message Host"
  />
  )}
