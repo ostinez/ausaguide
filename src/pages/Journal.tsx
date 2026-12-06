@@ -2,7 +2,6 @@ import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { BookOpen, Plus, Bookmark, Sparkles } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { toast } from "sonner"
 import { JOURNAL_BOOKS } from "@/lib/journal-books"
 import { cn } from "@/lib/utils"
 
@@ -55,7 +54,7 @@ export default function Journal() {
 
         <Button
           type="button"
-          onClick={() => toast.info("Journal story editor coming soon!")}
+          onClick={() => navigate("/journal/create")}
           className="rounded-full bg-[#F4A261] hover:bg-[#e5924f] text-slate-950 font-bold text-xs sm:text-sm px-5 min-h-[48px] shadow-sm self-start sm:self-auto cursor-pointer active:scale-95 transition-transform"
         >
           <Plus className="size-4 mr-1.5" />

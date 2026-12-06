@@ -1,6 +1,7 @@
 import type React from "react"
 import {
   LayoutDashboard,
+  Search,
   Briefcase,
   MessageSquare,
   Compass,
@@ -12,6 +13,7 @@ import { DashboardShell, type DashboardNavItem } from "./DashboardShell"
 
 const TRAVELER_NAV_ITEMS: DashboardNavItem[] = [
   { label: "Dashboard", to: "/dashboard", icon: LayoutDashboard, exact: true },
+  { label: "Explore", to: "/tours", icon: Search },
   { label: "My Tours", to: "/my-tours", icon: Briefcase },
   { label: "Chats", to: "/messages", icon: MessageSquare },
   { label: "Feed", to: "/feed", icon: Compass },

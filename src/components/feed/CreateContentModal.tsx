@@ -1,0 +1,133 @@
+import { useState } from "react"
+import { useLocation, useNavigate } from "react-router-dom"
+import { BookOpen, CirclePlus, PenSquare, X } from "lucide-react"
+import { CreatePostModal } from "@/components/feed/CreatePostModal"
+
+interface CreateContentModalProps {
+  open: boolean
+  onClose: () => void
+}
+
+export function CreateContentModal({ open, onClose }: CreateContentModalProps) {
+  const navigate = useNavigate()
+  const location = useLocation()
+  const [postModalOpen, setPostModalOpen] = useState(false)
+
+  const handleAddToStory = () => {
+    onClose()
+    if (location.pathname === "/feed") {
+      window.dispatchEvent(new CustomEvent("ausaguide:open-story-creator"))
+    } else {
+      navigate("/feed?create=story")
+    }
+  }
+
+  const handleWriteJournal = () => {
+    onClose()
+    navigate("/journal/create")
+  }
+
+  const handleCreatePost = () => {
+    onClose()
+    setPostModalOpen(true)
+  }
+
+  return (
+    <>
+      {open && (
+        <div
+          className="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-150"
+          onClick={onClose}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full sm:max-w-md bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-4 animate-in slide-in-from-bottom-4 duration-200"
+          >
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-lg font-extrabold text-slate-900 dark:text-white">
+                  Create &amp; Share
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Choose what you want to share with the AusaGuide community.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close create menu"
+                className="size-10 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center cursor-pointer"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              {/* 1. Add to Story */}
+              <button
+                type="button"
+                onClick={handleAddToStory}
+                className="w-full min-h-[72px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#FAF9F6] dark:bg-slate-800/60 hover:border-[#0D6F73] p-4 flex items-center gap-4 text-left transition-all cursor-pointer active:scale-[0.98]"
+              >
+                <div className="size-12 rounded-2xl bg-[#F4A261]/20 text-[#d97d34] dark:text-[#F4A261] flex items-center justify-center shrink-0">
+                  <CirclePlus className="size-6" />
+                </div>
+                <div>
+                  <p className="text-sm font-extrabold text-slate-900 dark:text-white">
+                    Add to Story
+                  </p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Share a 24-hour photo or video moment
+                  </p>
+                </div>
+              </button>
+
+              {/* 2. Write Journal Entry */}
+              <button
+                type="button"
+                onClick={handleWriteJournal}
+                className="w-full min-h-[72px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#FAF9F6] dark:bg-slate-800/60 hover:border-[#0D6F73] p-4 flex items-center gap-4 text-left transition-all cursor-pointer active:scale-[0.98]"
+              >
+                <div className="size-12 rounded-2xl bg-[#0D6F73]/10 dark:bg-teal-500/20 text-[#0D6F73] dark:text-teal-400 flex items-center justify-center shrink-0">
+                  <BookOpen className="size-6" />
+                </div>
+                <div>
+                  <p className="text-sm font-extrabold text-slate-900 dark:text-white">
+                    Write Journal Entry
+                  </p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Publish a multi-chapter travel story
+                  </p>
+                </div>
+              </button>
+
+              {/* 3. Create Feed Post */}
+              <button
+                type="button"
+                onClick={handleCreatePost}
+                className="w-full min-h-[72px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#FAF9F6] dark:bg-slate-800/60 hover:border-[#0D6F73] p-4 flex items-center gap-4 text-left transition-all cursor-pointer active:scale-[0.98]"
+              >
+                <div className="size-12 rounded-2xl bg-[#0D6F73] text-white flex items-center justify-center shrink-0">
+                  <PenSquare className="size-6" />
+                </div>
+                <div>
+                  <p className="text-sm font-extrabold text-slate-900 dark:text-white">
+                    Create Feed Post
+                  </p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Post photos, tips &amp; trip budgets to the feed
+                  </p>
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <CreatePostModal
+        open={postModalOpen}
+        onClose={() => setPostModalOpen(false)}
+      />
+    </>
+  )
+}

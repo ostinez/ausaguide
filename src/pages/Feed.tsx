@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react"
-import { Link } from "react-router-dom"
 import {
   MessageSquarePlus,
   Compass,
@@ -24,6 +23,7 @@ import {
 } from "@/lib/api/content"
 import { StoriesRow } from "@/components/feed/StoriesRow"
 import { PostCard } from "@/components/feed/PostCard"
+import { CreatePostModal } from "@/components/feed/CreatePostModal"
 import { Skeleton } from "@/components/ui/Skeleton"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import {
@@ -48,6 +48,7 @@ export default function Feed() {
   const [posts, setPosts] = useState<Post[]>([])
   const [loading, setLoading] = useState(true)
   const [currentUserId, setCurrentUserId] = useState<string | null>(null)
+  const [postModalOpen, setPostModalOpen] = useState(false)
 
   // Bottom sheet comments state
   const [activeCommentPost, setActiveCommentPost] = useState<Post | null>(null)
@@ -81,6 +82,19 @@ export default function Feed() {
     return () => {
       active = false
     }
+  }, [])
+
+  useEffect(() => {
+    const handlePostCreated = (e: Event) => {
+      const created = (e as CustomEvent<Post>).detail
+      if (created) {
+        setPosts((prev) =>
+          prev.some((p) => p.id === created.id) ? prev : [created, ...prev]
+        )
+      }
+    }
+    window.addEventListener("ausaguide:post-created", handlePostCreated)
+    return () => window.removeEventListener("ausaguide:post-created", handlePostCreated)
   }, [])
 
   const handleDeletePost = async (id: string) => {
@@ -202,13 +216,14 @@ export default function Feed() {
           </p>
         </div>
 
-        <Link
-          to="/content"
-          className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-sm font-bold shadow-sm transition-colors shrink-0"
+        <button
+          type="button"
+          onClick={() => setPostModalOpen(true)}
+          className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-sm font-bold shadow-sm transition-colors shrink-0 cursor-pointer active:scale-95"
         >
           <MessageSquarePlus className="size-4" />
           <span>Share Experience</span>
-        </Link>
+        </button>
       </div>
 
       {/* 24-Hour Stories Row */}
@@ -230,13 +245,14 @@ export default function Feed() {
           <p className="text-sm text-slate-500 dark:text-slate-400 max-w-sm">
             Share your latest Kenyan experience, travel tips, or trip budget breakdown with the community.
           </p>
-          <Link
-            to="/content"
-            className="mt-2 inline-flex items-center justify-center gap-2 min-h-[48px] px-6 rounded-full bg-[#F4A261] hover:bg-[#e78f48] text-slate-950 text-sm font-bold transition-colors"
+          <button
+            type="button"
+            onClick={() => setPostModalOpen(true)}
+            className="mt-2 inline-flex items-center justify-center gap-2 min-h-[48px] px-6 rounded-full bg-[#F4A261] hover:bg-[#e78f48] text-slate-950 text-sm font-bold transition-colors cursor-pointer"
           >
             <MessageSquarePlus className="size-4" />
             <span>Create First Post</span>
-          </Link>
+          </button>
         </div>
       ) : (
         <div className="space-y-6">
@@ -251,6 +267,12 @@ export default function Feed() {
           ))}
         </div>
       )}
+
+      {/* Create Feed Post Modal */}
+      <CreatePostModal
+        open={postModalOpen}
+        onClose={() => setPostModalOpen(false)}
+      />
 
       {/* Comments Bottom Sheet */}
       <Sheet

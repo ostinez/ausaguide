@@ -15,9 +15,11 @@ import {
   Settings,
   LogIn,
   UserPlus,
+  Plus,
 } from "lucide-react"
 import { useUser } from "@/hooks/useUser"
 import { supabase } from "@/lib/supabase"
+import { CreateContentModal } from "@/components/feed/CreateContentModal"
 import { cn } from "@/lib/utils"
 
 export function MobileNav() {
@@ -25,6 +27,7 @@ export function MobileNav() {
   const path = location.pathname
   const { role, user } = useUser()
   const [unreadCount, setUnreadCount] = useState(0)
+  const [createOpen, setCreateOpen] = useState(false)
 
   useEffect(() => {
     if (!user?.id) {
@@ -114,50 +117,72 @@ export function MobileNav() {
     ? adminNavItems
     : travelerNavItems
 
+  const leftItems = user ? navItems.slice(0, 2) : navItems
+  const rightItems = user ? navItems.slice(2, 4) : []
+
+  const renderNavItem = (item: (typeof navItems)[number]) => {
+    const isActive =
+      item.path === "/"
+        ? path === "/"
+        : item.path.includes("?")
+        ? `${location.pathname}${location.search}` === item.path
+        : path === item.path || (item.path !== "/" && path.startsWith(item.path))
+
+    const Icon = item.icon
+
+    return (
+      <Link
+        key={item.label}
+        to={item.path}
+        className={cn(
+          "relative flex flex-col items-center justify-center flex-1 h-full min-w-[52px] min-h-[44px] px-1 transition-all duration-200 rounded-xl touch-manipulation",
+          isActive
+            ? "text-[#0D6F73] dark:text-teal-400 font-bold"
+            : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white active:scale-95"
+        )}
+      >
+        {isActive && (
+          <span className="absolute top-1.5 size-1 rounded-full bg-[#0D6F73] dark:bg-teal-400 animate-in fade-in zoom-in" />
+        )}
+        <div className={cn("p-1 rounded-full transition-transform relative", isActive && "scale-110")}>
+          <Icon className={cn("size-5 stroke-[2.2]", isActive ? "text-[#0D6F73] dark:text-teal-400" : "text-slate-500 dark:text-slate-400")} />
+          {item.label === "Messages" && unreadCount > 0 && (
+            <span className="absolute -top-0.5 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-black text-white shadow-xs animate-pulse">
+              {unreadCount > 9 ? "9+" : unreadCount}
+            </span>
+          )}
+        </div>
+        <span className="text-[10px] tracking-tight leading-tight mt-0.5">{item.label}</span>
+      </Link>
+    )
+  }
+
   return (
-    <nav
-      aria-label="Mobile navigation"
-      className="fixed bottom-0 left-0 right-0 w-full z-50 bg-card/95 backdrop-blur-lg border-t border-border/80 lg:hidden shadow-[0_-4px_20px_rgba(0,0,0,0.06)] pb-[env(safe-area-inset-bottom,0px)]"
-    >
-      <div className="flex items-center justify-around h-16 px-1 max-w-lg mx-auto">
-        {navItems.map((item) => {
-          const isActive =
-            item.path === "/"
-              ? path === "/"
-              : item.path.includes("?")
-              ? `${location.pathname}${location.search}` === item.path
-              : path === item.path || (item.path !== "/" && path.startsWith(item.path))
+    <>
+      <nav
+        aria-label="Mobile navigation"
+        className="fixed bottom-0 left-0 right-0 w-full z-40 bg-white/95 dark:bg-slate-950/95 backdrop-blur-lg border-t border-slate-200/80 dark:border-slate-800 lg:hidden shadow-[0_-4px_20px_rgba(0,0,0,0.06)] pb-[env(safe-area-inset-bottom,0px)]"
+      >
+        <div className="flex items-center justify-around h-16 px-1 max-w-lg mx-auto">
+          {leftItems.map(renderNavItem)}
 
-          const Icon = item.icon
-
-          return (
-            <Link
-              key={item.label}
-              to={item.path}
-              className={cn(
-                "relative flex flex-col items-center justify-center flex-1 h-full min-w-[56px] min-h-[44px] px-1 transition-all duration-200 rounded-xl touch-manipulation",
-                isActive
-                  ? "text-primary font-bold"
-                  : "text-muted-foreground hover:text-foreground active:scale-95"
-              )}
+          {user && (
+            <button
+              type="button"
+              onClick={() => setCreateOpen(true)}
+              aria-label="Create content"
+              className="size-14 -mt-5 rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-2xl font-bold shadow-lg border-4 border-[#FAF9F6] dark:border-slate-950 flex items-center justify-center shrink-0 cursor-pointer active:scale-95 transition-transform"
             >
-              {isActive && (
-                <span className="absolute top-1.5 size-1 rounded-full bg-primary animate-in fade-in zoom-in" />
-              )}
-              <div className={cn("p-1 rounded-full transition-transform relative", isActive && "scale-110")}>
-                <Icon className={cn("size-5 stroke-[2.2]", isActive ? "text-primary" : "text-muted-foreground")} />
-                {item.label === "Messages" && unreadCount > 0 && (
-                  <span className="absolute -top-0.5 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-black text-white shadow-xs animate-pulse">
-                    {unreadCount > 9 ? "9+" : unreadCount}
-                  </span>
-                )}
-              </div>
-              <span className="text-[10px] tracking-tight leading-tight mt-0.5">{item.label}</span>
-            </Link>
-          )
-        })}
-      </div>
-    </nav>
+              <Plus className="size-6 stroke-[2.5]" />
+            </button>
+          )}
+
+          {rightItems.map(renderNavItem)}
+        </div>
+      </nav>
+
+      <CreateContentModal open={createOpen} onClose={() => setCreateOpen(false)} />
+    </>
   )
 }
 

@@ -1,9 +1,10 @@
-import type React from "react"
+import { useState } from "react"
 import { Link, Outlet, useLocation } from "react-router-dom"
-import { LogOut, Moon, Sun, User, UserPlus } from "lucide-react"
+import { LogOut, Moon, Plus, Sun, User, UserPlus } from "lucide-react"
 import NotificationBell from "@/components/ui/NotificationBell"
 import { MobileNav } from "@/components/layout/MobileNav"
 import { GlobalUrgentHostNotifier } from "@/components/common/GlobalUrgentHostNotifier"
+import { CreateContentModal } from "@/components/feed/CreateContentModal"
 import { useTheme } from "@/contexts/ThemeContext"
 import { cn } from "@/lib/utils"
 
@@ -50,6 +51,7 @@ export function DashboardShell({
 }: DashboardShellProps) {
   const location = useLocation()
   const { theme, toggleTheme } = useTheme()
+  const [createOpen, setCreateOpen] = useState(false)
   const isRail = variant === "rail"
 
   return (
@@ -195,6 +197,15 @@ export function DashboardShell({
             <header className="hidden lg:flex justify-end items-center h-16 mb-4 gap-3">
               <button
                 type="button"
+                onClick={() => setCreateOpen(true)}
+                aria-label="Create content"
+                title="Create Story, Journal or Post"
+                className="flex min-h-[48px] min-w-[48px] items-center justify-center rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white shadow-[0_8px_30px_rgb(0,0,0,0.08)] transition-transform cursor-pointer active:scale-95"
+              >
+                <Plus className="size-5" />
+              </button>
+              <button
+                type="button"
                 onClick={toggleTheme}
                 aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
                 title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
@@ -224,6 +235,7 @@ export function DashboardShell({
 
       <GlobalUrgentHostNotifier />
       <MobileNav />
+      <CreateContentModal open={createOpen} onClose={() => setCreateOpen(false)} />
     </div>
   )
 }
