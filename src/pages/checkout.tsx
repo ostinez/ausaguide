@@ -261,13 +261,13 @@ export default function CheckoutPage() {
         const currentGuestId = userAuth.data.user?.id || localStorage.getItem("user_id") || undefined
         const currentGuestEmail = email.trim().toLowerCase()
 
-        // Check if user already has an active booking for this tour on the same date/time
+        // Only block if user has a pending or confirmed booking for the same tour, date, and time
         let dupQuery = supabase
           .from("bookings")
           .select("id, status")
           .eq("tour_id", tour!.id)
           .eq("booking_date", dateParam!)
-          .not("status", "in", '("cancelled","completed","declined")')
+          .in("status", ["pending", "confirmed"])
 
         if (timeParam) {
           dupQuery = dupQuery.eq("booking_time", timeParam)

@@ -212,17 +212,21 @@ export default function TourDetailPage() {
   }
   if (!selectedDate || !tour || !selectedTime) return
 
+  const dateStr = format(selectedDate, "yyyy-MM-dd")
+
   setCheckingDuplicate(true)
   try {
     const currentUserId = localStorage.getItem("user_id")
     const currentUserEmail = user?.email || localStorage.getItem("user_email") || ""
 
-    // Check if user already has an active booking for this tour
+    // Only block if user has a pending or confirmed booking for the exact same tour, date, and time
     let query = supabase
       .from("bookings")
       .select("id, status")
       .eq("tour_id", tour.id)
-      .not("status", "in", '("cancelled","completed")')
+      .eq("booking_date", dateStr)
+      .eq("booking_time", selectedTime)
+      .in("status", ["pending", "confirmed"])
 
     if (currentUserId && currentUserEmail) {
       query = query.or(`guest_id.eq.${currentUserId},guest_email.eq.${currentUserEmail}`)
@@ -248,7 +252,6 @@ export default function TourDetailPage() {
     setCheckingDuplicate(false)
   }
 
-  const dateStr = format(selectedDate, "yyyy-MM-dd")
   navigate(`/checkout/${tour.id}?date=${dateStr}&time=${selectedTime}&guests=${guests}&type=${bookingType}`)
  }
 
