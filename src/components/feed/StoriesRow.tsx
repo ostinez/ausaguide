@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react"
 import { useSearchParams } from "react-router-dom"
-import { Plus, X, ImagePlus } from "lucide-react"
+import { Plus, X, ImagePlus, Loader2 } from "lucide-react"
 import { toast } from "sonner"
 import { supabase } from "@/lib/supabase"
+import { uploadImage } from "@/lib/storage"
 
 interface StoryRecord {
   id: string
@@ -41,6 +42,7 @@ export function StoriesRow() {
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
   const [storyText, setStoryText] = useState("")
+  const [uploading, setUploading] = useState(false)
   const fileInputRef = useRef<HTMLInputElement | null>(null)
   const [searchParams, setSearchParams] = useSearchParams()
 
@@ -109,15 +111,62 @@ export function StoriesRow() {
     setStoryText("")
   }
 
-  const handleShareStory = (e: React.FormEvent) => {
+  const handleShareStory = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!selectedFile) {
-      toast.error("Please select a photo or video first.")
+    if (!selectedFile || uploading) {
+      if (!selectedFile) toast.error("Please select a photo or video first.")
       return
     }
 
-    toast.success("Story uploaded!")
-    closeCreator()
+    setUploading(true)
+    try {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser()
+      if (!user) {
+        toast.error("Please sign in to post a story.")
+        return
+      }
+
+      const mediaUrl = await uploadImage("stories", selectedFile, "story")
+      const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
+
+      const { data, error } = await supabase
+        .from("stories")
+        .insert({
+          user_id: user.id,
+          image_url: mediaUrl,
+          expires_at: expiresAt,
+        })
+        .select("id, user_id, image_url, created_at, expires_at, profile:profiles(full_name, avatar_url)")
+        .single()
+
+      if (error) throw error
+
+      const trimmedCaption = storyText.trim()
+      if (trimmedCaption) {
+        try {
+          const savedCaptions = JSON.parse(localStorage.getItem("ausaguide_story_captions") || "{}")
+          savedCaptions[mediaUrl] = trimmedCaption
+          localStorage.setItem("ausaguide_story_captions", JSON.stringify(savedCaptions))
+        } catch {
+          // ignore localStorage errors
+        }
+      }
+
+      const newStory: StoryRecord = {
+        ...(data as unknown as StoryRecord),
+        caption: trimmedCaption || null,
+      }
+      setStories((prev) => [newStory, ...prev])
+      toast.success("Story added!")
+      closeCreator()
+    } catch (err: any) {
+      console.error("Story upload failed:", err)
+      toast.error(err?.message || "Failed to upload story.")
+    } finally {
+      setUploading(false)
+    }
   }
 
   return (
@@ -274,10 +323,17 @@ export function StoriesRow() {
 
             <button
               type="submit"
-              disabled={!selectedFile}
-              className="w-full min-h-[48px] rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-sm font-bold inline-flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer active:scale-95 transition-transform"
+              disabled={!selectedFile || uploading}
+              className="w-full min-h-[48px] rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-sm font-bold inline-flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer active:scale-95 transition-transform duration-200"
             >
-              <span>Share to Story</span>
+              {uploading ? (
+                <>
+                  <Loader2 className="size-4 animate-spin" />
+                  <span>Uploading story...</span>
+                </>
+              ) : (
+                <span>Share to Story</span>
+              )}
             </button>
           </form>
         </div>

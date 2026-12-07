@@ -1,6 +1,18 @@
 import { useEffect, useState, useCallback } from "react"
 import { Link, useSearchParams, useNavigate } from "react-router-dom"
-import { Send, MessageSquare, ShieldAlert, CheckCircle2, Clock, Loader2 } from "lucide-react"
+import {
+  Send,
+  MessageSquare,
+  ShieldAlert,
+  CheckCircle2,
+  Clock,
+  Loader2,
+  ArrowLeft,
+  MoreHorizontal,
+  ChevronDown,
+  ChevronUp,
+  X,
+} from "lucide-react"
 import { supabase } from "@/lib/supabase"
 import { findOrCreateDirectConversation } from "@/lib/api/follows"
 import { createNotification } from "@/lib/api/notifications"
@@ -47,6 +59,11 @@ export default function MessagesPage() {
   const [loading, setLoading] = useState(true)
   const [sending, setSending] = useState(false)
   const [processingAction, setProcessingAction] = useState(false)
+  const [tourMgmtOpen, setTourMgmtOpen] = useState(false)
+  const [reportSheetOpen, setReportSheetOpen] = useState(false)
+  const [mobileThreadOpen, setMobileThreadOpen] = useState(
+    () => Boolean(paramUserId || paramBookingId)
+  )
 
   // Strict rule: load only hosts with an existing booking record
   const loadConfirmedHosts = useCallback(async () => {
@@ -461,7 +478,10 @@ export default function MessagesPage() {
                   <button
                     key={h.hostId}
                     type="button"
-                    onClick={() => setSelectedHost(h)}
+                    onClick={() => {
+                      setSelectedHost(h)
+                      setMobileThreadOpen(true)
+                    }}
                     title={h.isCompleted ? `Tour Completed on ${h.completedDateLabel}` : undefined}
                     className={cn(
                       "w-full text-left flex items-center gap-3 p-3 rounded-2xl border transition-all active:scale-95 min-h-12 cursor-pointer",
@@ -508,42 +528,149 @@ export default function MessagesPage() {
           )}
         </div>
 
-        {/* Right Column: Chat Thread + Tour Management */}
-        <div className="rounded-3xl p-4 sm:p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-4 sm:space-y-5 min-w-0">
-          {/* Chat Header + SOS / Report Button */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
-            <div>
-              <h2 className="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5">
-                <span>{selectedHost ? selectedHost.hostName : "Select a conversation"}</span>
-                {selectedHost && <VerificationBadge status={selectedHost.hostStatus} size="md" />}
-              </h2>
-              <p className="text-xs font-semibold text-[#0D6F73] dark:text-teal-400">
-                {selectedHost
-                  ? selectedHost.tourTitle
-                  : "Choose a booking thread from the left to start chatting"}
-              </p>
+        {/* Right Column: Full-Screen Mobile Chat + Collapsible Tour Management */}
+        <div
+          className={cn(
+            "flex-col bg-white dark:bg-slate-900 lg:rounded-3xl lg:shadow-[0_8px_30px_rgb(0,0,0,0.04)] lg:border lg:border-slate-200/80 lg:dark:border-slate-800 lg:h-[680px] lg:overflow-hidden min-w-0",
+            mobileThreadOpen && selectedHost
+              ? "fixed inset-x-0 top-0 bottom-16 z-40 flex lg:static lg:inset-auto lg:z-auto"
+              : "hidden lg:flex"
+          )}
+        >
+          {/* Sticky Chat Header */}
+          <div className="sticky top-0 z-10 flex items-center justify-between gap-2 px-4 py-3 sm:px-6 sm:py-4 border-b border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <button
+                type="button"
+                onClick={() => setMobileThreadOpen(false)}
+                aria-label="Back to conversations"
+                className="lg:hidden size-10 -ml-2 rounded-full flex items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer shrink-0"
+              >
+                <ArrowLeft className="size-5" />
+              </button>
+              <div className="min-w-0">
+                <h2 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5 truncate">
+                  <span className="truncate">{selectedHost ? selectedHost.hostName : "Select a conversation"}</span>
+                  {selectedHost && <VerificationBadge status={selectedHost.hostStatus} size="md" />}
+                </h2>
+                <p className="text-xs font-semibold text-[#0D6F73] dark:text-teal-400 truncate">
+                  {selectedHost
+                    ? selectedHost.tourTitle
+                    : "Choose a booking thread from the left to start chatting"}
+                </p>
+              </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() =>
-                toast.warning(
-                  "Report escalated to Trust & Safety (welcome@ausaguide.com). Please attach a screenshot if needed."
-                )
-              }
-              className="rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-5 min-h-[48px] inline-flex items-center justify-center gap-1.5 shadow-sm transition-all active:scale-95 shrink-0 w-full sm:w-auto cursor-pointer"
-            >
-              <ShieldAlert className="size-4" />
-              <span>Report User</span>
-            </button>
+            <div className="flex items-center gap-1.5 shrink-0">
+              {selectedHost && (
+                <button
+                  type="button"
+                  onClick={() => setTourMgmtOpen((prev) => !prev)}
+                  className="rounded-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold px-3 h-9 inline-flex items-center gap-1 cursor-pointer transition-transform duration-200 active:scale-95"
+                >
+                  <span>Tour</span>
+                  {tourMgmtOpen ? <ChevronUp className="size-3.5" /> : <ChevronDown className="size-3.5" />}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setReportSheetOpen(true)}
+                aria-label="More chat options"
+                className="size-10 rounded-full flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition-transform duration-200 active:scale-95"
+              >
+                <MoreHorizontal className="size-5" />
+              </button>
+            </div>
           </div>
 
-          <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300 bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200/70 dark:border-rose-500/20 rounded-xl px-3.5 py-2">
-            🛡️ Tip: If you ever feel unsafe, tap the SOS button. Please screenshot or record the call for our safety team.
-          </p>
+          {/* Collapsible Tour Management Banner (under header) */}
+          {selectedHost && tourMgmtOpen && (
+            <div className="px-4 py-3 sm:px-6 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200/70 dark:border-slate-800 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-xs font-extrabold text-slate-900 dark:text-white">Tour Management</h3>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    Two-sided confirmation releases M-Pesa payout safely after the tour.
+                  </p>
+                </div>
+              </div>
 
-          {/* Message Thread */}
-          <div className="space-y-3 bg-[#FAF9F6] dark:bg-slate-950 rounded-2xl p-4 border border-slate-200/60 dark:border-slate-800 min-h-[160px] max-h-[40dvh] sm:max-h-72 overflow-y-auto momentum-scroll">
+              {selectedHost.isHost ? (
+                selectedHost.travelerConfirmedCompletion || selectedHost.isCompleted ? (
+                  <div className="inline-flex items-center gap-2 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-4 min-h-[40px]">
+                    <CheckCircle2 className="size-4" />
+                    <span>Tour completed &amp; payout released</span>
+                  </div>
+                ) : selectedHost.hostConfirmedCompletion ? (
+                  <button
+                    type="button"
+                    disabled
+                    className="min-h-[44px] rounded-full w-full md:w-auto px-5 bg-slate-100 text-slate-500 text-xs font-semibold inline-flex items-center justify-center gap-2 cursor-not-allowed"
+                  >
+                    <Clock className="size-4" />
+                    <span>Waiting for Traveler to confirm...</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={processingAction}
+                    onClick={handleHostRequestCompletion}
+                    className="min-h-[44px] rounded-full w-full md:w-auto px-5 bg-[#0D6F73] hover:bg-[#095457] disabled:opacity-60 text-white text-xs font-bold inline-flex items-center justify-center gap-2 cursor-pointer transition-transform duration-200 active:scale-95"
+                  >
+                    {processingAction ? (
+                      <Loader2 className="size-4 animate-spin" />
+                    ) : (
+                      <CheckCircle2 className="size-4" />
+                    )}
+                    <span>Complete Tour &amp; Request Payout</span>
+                  </button>
+                )
+              ) : selectedHost.travelerConfirmedCompletion || selectedHost.isCompleted ? (
+                <div className="inline-flex items-center gap-2 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-4 min-h-[40px]">
+                  <CheckCircle2 className="size-4" />
+                  <span>Tour confirmed &amp; payment released</span>
+                </div>
+              ) : selectedHost.hostConfirmedCompletion ? (
+                <button
+                  type="button"
+                  disabled={processingAction}
+                  onClick={handleTravelerConfirmPayout}
+                  className="min-h-[44px] rounded-full w-full md:w-auto px-5 bg-[#F4A261] hover:bg-[#e78f48] disabled:opacity-60 text-slate-950 text-xs font-bold inline-flex items-center justify-center gap-2 cursor-pointer transition-transform duration-200 active:scale-95"
+                >
+                  {processingAction ? (
+                    <Loader2 className="size-4 animate-spin" />
+                  ) : (
+                    <CheckCircle2 className="size-4" />
+                  )}
+                  <span>Confirm Tour Happened &amp; Release Payment</span>
+                </button>
+              ) : (
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Once your host marks the tour complete, you can confirm here to release their M-Pesa payout.
+                </p>
+              )}
+
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                Payout issue? Contact{" "}
+                <a
+                  href="mailto:welcome@ausaguide.com,ausaguides@gmail.com"
+                  className="font-semibold text-[#0D6F73] hover:underline"
+                >
+                  welcome@ausaguide.com
+                </a>
+              </p>
+            </div>
+          )}
+
+          {/* Safety Tip */}
+          <div className="px-4 pt-2.5 pb-1 sm:px-6 bg-[#FAF9F6] dark:bg-slate-950">
+            <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300 bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200/70 dark:border-rose-500/20 rounded-xl px-3 py-1.5">
+              🛡️ Tip: If you ever feel unsafe, tap the menu icon to report. Screenshot or record calls for our safety team.
+            </p>
+          </div>
+
+          {/* Message Thread (Scrollable) */}
+          <div className="flex-1 overflow-y-auto pb-20 px-4 py-3 sm:px-6 space-y-3 bg-[#FAF9F6] dark:bg-slate-950 momentum-scroll">
             {messages.length === 0 ? (
               <p className="text-xs text-slate-500 dark:text-slate-400 text-center py-8">
                 No messages yet. Say hello to {selectedHost?.hostName || "your host"}!
@@ -561,7 +688,7 @@ export default function MessagesPage() {
                         "rounded-2xl px-4 py-2.5 text-xs max-w-prose",
                         isMe
                           ? "bg-[#0D6F73] text-white"
-                          : "bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-slate-900 dark:text-white"
+                          : "bg-white dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-slate-900 dark:text-white"
                       )}
                     >
                       {m.message}
@@ -572,17 +699,14 @@ export default function MessagesPage() {
             )}
           </div>
 
-          {/* Chat Input Box */}
-          {selectedHost?.isCompleted ? (
-            <div className="bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 rounded-full px-4 py-2 text-xs font-semibold text-center w-full max-w-sm mx-auto">
-              This tour has ended. Chat is read-only.
-            </div>
-          ) : (
-            <form onSubmit={handleSend} className="space-y-1.5">
-              <label htmlFor="chat-message-input" className="block text-xs font-bold text-slate-600 dark:text-slate-300">
-                Message {selectedHost?.hostName || "Host"}
-              </label>
-              <div className="flex items-center gap-2 sm:gap-3">
+          {/* Sticky Bottom Chat Input Box */}
+          <div className="sticky bottom-0 w-full bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800 px-3 py-2.5 sm:px-6 sm:py-3.5">
+            {selectedHost?.isCompleted ? (
+              <div className="bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 rounded-full px-4 py-2 text-xs font-semibold text-center w-full max-w-sm mx-auto">
+                This tour has ended. Chat is read-only.
+              </div>
+            ) : (
+              <form onSubmit={handleSend} className="flex items-center gap-2 sm:gap-3">
                 <input
                   id="chat-message-input"
                   type="text"
@@ -590,7 +714,7 @@ export default function MessagesPage() {
                   onChange={(e) => setDraft(e.target.value)}
                   placeholder={
                     selectedHost
-                      ? `Write a message to ${selectedHost.hostName}...`
+                      ? `Message ${selectedHost.hostName}...`
                       : "Select a confirmed host..."
                   }
                   disabled={!selectedHost}
@@ -599,95 +723,54 @@ export default function MessagesPage() {
                 <button
                   type="submit"
                   disabled={!selectedHost || !draft.trim() || sending}
-                  className="rounded-full bg-[#0D6F73] hover:bg-[#095457] disabled:opacity-50 text-white text-xs font-bold px-4 sm:px-6 h-12 min-h-[48px] inline-flex items-center gap-1.5 transition-all active:scale-95 shrink-0 cursor-pointer"
+                  className="rounded-full bg-[#0D6F73] hover:bg-[#095457] disabled:opacity-50 text-white text-xs font-bold px-4 sm:px-6 h-12 min-h-[48px] inline-flex items-center gap-1.5 transition-transform duration-200 active:scale-95 shrink-0 cursor-pointer"
                 >
                   <Send className="size-3.5" />
                   Send
                 </button>
-              </div>
-            </form>
-          )}
-
-          {/* Tour Management Card (Two-Sided Completion & Payout) */}
-          {selectedHost && (
-            <div className="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 dark:border-slate-800 space-y-4">
-              <div className="flex items-center justify-between gap-2">
-                <div>
-                  <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">Tour Management</h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                    Two-sided confirmation releases M-Pesa payout safely after the tour.
-                  </p>
-                </div>
-              </div>
-
-              {selectedHost.isHost ? (
-                selectedHost.travelerConfirmedCompletion || selectedHost.isCompleted ? (
-                  <div className="inline-flex items-center gap-2 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-4 min-h-[48px]">
-                    <CheckCircle2 className="size-4" />
-                    <span>Tour completed &amp; payout released</span>
-                  </div>
-                ) : selectedHost.hostConfirmedCompletion ? (
-                  <button
-                    type="button"
-                    disabled
-                    className="min-h-[48px] rounded-full w-full md:w-auto px-6 bg-slate-100 text-slate-500 text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-not-allowed"
-                  >
-                    <Clock className="size-4" />
-                    <span>Waiting for Traveler to confirm...</span>
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    disabled={processingAction}
-                    onClick={handleHostRequestCompletion}
-                    className="min-h-[48px] rounded-full w-full md:w-auto px-6 bg-[#0D6F73] hover:bg-[#095457] disabled:opacity-60 text-white text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer transition-transform active:scale-95"
-                  >
-                    {processingAction ? (
-                      <Loader2 className="size-4 animate-spin" />
-                    ) : (
-                      <CheckCircle2 className="size-4" />
-                    )}
-                    <span>Complete Tour &amp; Request Payout</span>
-                  </button>
-                )
-              ) : selectedHost.travelerConfirmedCompletion || selectedHost.isCompleted ? (
-                <div className="inline-flex items-center gap-2 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-4 min-h-[48px]">
-                  <CheckCircle2 className="size-4" />
-                  <span>Tour confirmed &amp; payment released</span>
-                </div>
-              ) : selectedHost.hostConfirmedCompletion ? (
-                <button
-                  type="button"
-                  disabled={processingAction}
-                  onClick={handleTravelerConfirmPayout}
-                  className="min-h-[48px] rounded-full w-full md:w-auto px-6 bg-[#F4A261] hover:bg-[#e78f48] disabled:opacity-60 text-slate-950 text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer transition-transform active:scale-95"
-                >
-                  {processingAction ? (
-                    <Loader2 className="size-4 animate-spin" />
-                  ) : (
-                    <CheckCircle2 className="size-4" />
-                  )}
-                  <span>Confirm Tour Happened &amp; Release Payment</span>
-                </button>
-              ) : (
-                <p className="text-xs text-slate-500">
-                  Once your host marks the tour complete, you can confirm here to release their M-Pesa payout.
-                </p>
-              )}
-
-              <p className="text-[11px] text-slate-500 pt-1">
-                Payout issue? Contact support at{" "}
-                <a
-                  href="mailto:welcome@ausaguide.com,ausaguides@gmail.com"
-                  className="font-semibold text-[#0D6F73] hover:underline"
-                >
-                  welcome@ausaguide.com / ausaguides@gmail.com
-                </a>
-              </p>
-            </div>
-          )}
+              </form>
+            )}
+          </div>
         </div>
       </div>
+
+      {/* Report User Action Sheet */}
+      {reportSheetOpen && (
+        <div
+          className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
+          onClick={() => setReportSheetOpen(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full sm:max-w-sm bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl border border-black/5 dark:border-white/10 shadow-[0_24px_48px_rgba(0,0,0,0.2)] p-6 space-y-4 origin-bottom transition-transform duration-300 ease-spring"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-extrabold text-slate-900 dark:text-white">Chat Safety Options</h3>
+              <button
+                type="button"
+                onClick={() => setReportSheetOpen(false)}
+                aria-label="Close options"
+                className="size-9 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 cursor-pointer"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setReportSheetOpen(false)
+                toast.warning(
+                  "Report escalated to Trust & Safety (welcome@ausaguide.com). Please attach a screenshot if needed."
+                )
+              }}
+              className="w-full rounded-full bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold px-5 min-h-[48px] inline-flex items-center justify-center gap-2 shadow-sm transition-transform duration-200 active:scale-95 cursor-pointer"
+            >
+              <ShieldAlert className="size-4" />
+              <span>Report User</span>
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

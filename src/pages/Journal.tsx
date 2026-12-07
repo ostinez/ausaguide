@@ -1,8 +1,9 @@
-import { useState } from "react"
-import { Link, useNavigate } from "react-router-dom"
+import { useCallback, useEffect, useState } from "react"
+import { Link, useLocation, useNavigate } from "react-router-dom"
 import { BookOpen, Plus, Bookmark, Sparkles } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { JOURNAL_BOOKS } from "@/lib/journal-books"
+import { JOURNAL_BOOKS, type JournalBook } from "@/lib/journal-books"
+import { supabase } from "@/lib/supabase"
 import { cn } from "@/lib/utils"
 
 const SAVED_STORAGE_KEY = "ausaguide_saved_journals"
@@ -18,9 +19,60 @@ function loadSavedIds(): string[] {
 
 export default function Journal() {
   const navigate = useNavigate()
+  const location = useLocation()
   const userName = localStorage.getItem("user_name") || "Amina Mohamed"
   const [boardTab, setBoardTab] = useState<"all" | "saved">("all")
   const [savedIds, setSavedIds] = useState<string[]>(loadSavedIds)
+  const [publishedBooks, setPublishedBooks] = useState<JournalBook[]>([])
+
+  const loadJournals = useCallback(async () => {
+    try {
+      const { data, error } = await supabase
+        .from("journals")
+        .select("id, title, content, image_url, view_count, created_at")
+        .order("created_at", { ascending: false })
+        .limit(30)
+
+      if (error) throw error
+
+      const mapped: JournalBook[] = (data ?? []).map((row: any) => {
+        let parsedSummary = ""
+        let parsedChapters: { title: string; body: string }[] = []
+        try {
+          const parsed = typeof row.content === "string" ? JSON.parse(row.content) : row.content
+          parsedSummary = parsed?.summary || ""
+          if (Array.isArray(parsed?.chapters)) parsedChapters = parsed.chapters
+        } catch {
+          parsedSummary = typeof row.content === "string" ? row.content : ""
+        }
+        return {
+          id: row.id,
+          title: row.title || "Untitled Story",
+          location: "Kenya",
+          views: String(row.view_count ?? 1),
+          readTime: `${Math.max(2, parsedChapters.length * 2)} min read`,
+          cover_image:
+            row.image_url ||
+            "https://images.unsplash.com/photo-1516426122078-c23e76319801?w=800&q=80",
+          chapters: parsedChapters.map((ch, idx) => ({
+            title: ch.title || `Chapter ${idx + 1}`,
+            summary: parsedSummary,
+            body: ch.body ? [ch.body] : [],
+          })),
+        }
+      })
+      setPublishedBooks(mapped)
+    } catch (err) {
+      console.error("Failed to fetch journals:", err)
+    }
+  }, [])
+
+  useEffect(() => {
+    loadJournals()
+    const onPublished = () => loadJournals()
+    window.addEventListener("ausaguide:journal-published", onPublished)
+    return () => window.removeEventListener("ausaguide:journal-published", onPublished)
+  }, [loadJournals, location.key])
 
   const toggleSaveBook = (id: string) => {
     setSavedIds((prev) => {
@@ -34,10 +86,11 @@ export default function Journal() {
     })
   }
 
+  const allBooks = [...publishedBooks, ...JOURNAL_BOOKS]
   const visibleBooks =
     boardTab === "saved"
-      ? JOURNAL_BOOKS.filter((b) => savedIds.includes(b.id))
-      : JOURNAL_BOOKS
+      ? allBooks.filter((b) => savedIds.includes(b.id))
+      : allBooks
 
   return (
     <div className="space-y-8 pb-16">
@@ -82,7 +135,7 @@ export default function Journal() {
                 )}
               >
                 <span>All Journals</span>
-                <span className="text-xs opacity-80">{JOURNAL_BOOKS.length}</span>
+                <span className="text-xs opacity-80">{allBooks.length}</span>
               </button>
 
               <button

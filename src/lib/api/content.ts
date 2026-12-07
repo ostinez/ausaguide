@@ -21,6 +21,7 @@ export interface TripBudgetBreakdown {
 export interface Post {
  id: string
  user_id: string
+ journal_id?: string | null
  content: string
  image_url: string | null
  image_urls?: string[] | null

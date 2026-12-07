@@ -127,6 +127,7 @@ export default function JournalCreate() {
         // ignore
       }
 
+      window.dispatchEvent(new CustomEvent("ausaguide:journal-published"))
       toast.success("Story published to your Travel Journal!", { id: toastId })
       navigate("/journal")
     } catch (err: any) {

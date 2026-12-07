@@ -160,21 +160,48 @@ export default function Feed() {
     const text = commentInput.trim()
     if (!text || submittingComment) return
 
+    const tempId = `temp-${Date.now()}`
+    const optimisticComment: Comment = {
+      id: tempId,
+      post_id: activeCommentPost.id,
+      user_id: currentUserId,
+      content: text,
+      created_at: new Date().toISOString(),
+      author: {
+        id: currentUserId,
+        full_name: localStorage.getItem("user_name") || "You",
+        avatar_url: null,
+      },
+      likes_count: 0,
+      liked_by_me: false,
+    }
+
+    setComments((prev) => [...prev, optimisticComment])
+    setCommentInput("")
+    setPosts((prev) =>
+      prev.map((p) =>
+        p.id === activeCommentPost.id
+          ? { ...p, comments_count: (p.comments_count ?? 0) + 1 }
+          : p
+      )
+    )
     setSubmittingComment(true)
+
     try {
       const created = await addComment(activeCommentPost.id, currentUserId, text)
-      setComments((prev) => [...prev, created])
-      setCommentInput("")
-      setPosts((prev) =>
-        prev.map((p) =>
-          p.id === activeCommentPost.id
-            ? { ...p, comments_count: (p.comments_count ?? 0) + 1 }
-            : p
-        )
-      )
+      setComments((prev) => prev.map((c) => (c.id === tempId ? created : c)))
       toast.success("Comment added!")
     } catch (err) {
       console.error("Failed to add comment:", err)
+      setComments((prev) => prev.filter((c) => c.id !== tempId))
+      setPosts((prev) =>
+        prev.map((p) =>
+          p.id === activeCommentPost.id
+            ? { ...p, comments_count: Math.max(0, (p.comments_count ?? 1) - 1) }
+            : p
+        )
+      )
+      setCommentInput(text)
       toast.error("Could not post comment.")
     } finally {
       setSubmittingComment(false)

@@ -12,7 +12,6 @@ import {
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from "recharts"
 import { supabase } from "@/lib/supabase"
 import { SkeletonDashboard } from "@/components/ui/Skeleton"
-import { toast } from "sonner"
 
 interface BudgetReviewRow {
   id: string
@@ -183,13 +182,6 @@ export default function Financials() {
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
               3 completed payments
             </span>
-            <button
-              type="button"
-              onClick={() => toast.info("Transfer / Refund requests are handled via My Tours.")}
-              className="rounded-2xl bg-[#F4A261] hover:bg-[#e5924f] text-slate-950 text-xs font-bold px-5 min-h-[48px] shadow-sm transition-all ease-strong-out active:scale-[0.97] cursor-pointer"
-            >
-              Transfer / Refund
-            </button>
           </div>
         </div>
 

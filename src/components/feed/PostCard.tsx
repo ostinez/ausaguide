@@ -42,7 +42,6 @@ import {
 import { cn, formatSocialLink } from "@/lib/utils"
 import { toast } from "sonner"
 import { formatDistanceToNow } from "date-fns"
-import { DirectMessageButton } from "@/components/common/DirectMessageButton"
 
 const InstagramIcon = (props: React.SVGProps<SVGSVGElement>) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
@@ -251,7 +250,17 @@ export const PostCard = memo(function PostCard({
   const [linkCopied, setLinkCopied] = useState(false)
   const [showLikeModal, setShowLikeModal] = useState(false)
   const [likingInProgress, setLikingInProgress] = useState(false)
+  const [localLikes, setLocalLikes] = useState<PostLiker[]>(post.likes || [])
+  const [localSaves, setLocalSaves] = useState<{ user_id: string }[]>(post.saves || [])
   const [viewCount, setViewCount] = useState(post.view_count ?? 0)
+
+  useEffect(() => {
+    setLocalLikes(post.likes || [])
+  }, [post.likes])
+
+  useEffect(() => {
+    setLocalSaves(post.saves || [])
+  }, [post.saves])
 
   // Socials edit state
   const [editInstagram, setEditInstagram] = useState(post.instagram || "")
@@ -309,7 +318,7 @@ export const PostCard = memo(function PostCard({
     }
   }
 
-  // Submit comment
+  // Submit comment (optimistic UI)
   const handleCommentSubmit = async (e?: React.FormEvent) => {
     if (e) e.preventDefault()
     if (!commentInput.trim() || submittingComment) return
@@ -320,20 +329,40 @@ export const PostCard = memo(function PostCard({
     }
 
     const text = commentInput.trim()
+    const tempId = `temp-${Date.now()}`
+    const optimisticComment: Comment = {
+      id: tempId,
+      post_id: post.id,
+      user_id: currentUserId,
+      content: text,
+      created_at: new Date().toISOString(),
+      author: {
+        id: currentUserId,
+        full_name: localStorage.getItem("user_name") || "You",
+        avatar_url: null,
+      },
+      likes_count: 0,
+      liked_by_me: false,
+    }
+
+    setComments((prev) => [...prev, optimisticComment])
+    setCommentCount((prev) => prev + 1)
+    setCommentInput("")
     setSubmittingComment(true)
 
     try {
       const newComment = await addComment(post.id, currentUserId, text)
-      setComments((prev) => [...prev, newComment])
-      setCommentCount((prev) => prev + 1)
-      setCommentInput("")
+      setComments((prev) => prev.map((c) => (c.id === tempId ? newComment : c)))
       toast.success("Comment added!")
       setTimeout(() => {
         commentsEndRef.current?.scrollIntoView({ behavior: "smooth" })
       }, 100)
     } catch (err: any) {
       console.error("Failed to add comment:", err)
-      toast.error(err.message || "Failed to post comment.")
+      setComments((prev) => prev.filter((c) => c.id !== tempId))
+      setCommentCount((prev) => Math.max(0, prev - 1))
+      setCommentInput(text)
+      toast.error(err?.message || "Could not post comment.")
     } finally {
       setSubmittingComment(false)
     }
@@ -391,8 +420,8 @@ export const PostCard = memo(function PostCard({
   const authorRole = post.author?.role ?? "traveler"
   const profileHref = authorRole === "host" ? `/host/${post.user_id}` : `/traveler/${post.user_id}`
 
-  const likesList = post.likes || []
-  const savesList = post.saves || []
+  const likesList = localLikes
+  const savesList = localSaves
   const liked = currentUserId ? likesList.some((l) => l.user_id === currentUserId) : false
   const saved = currentUserId ? savesList.some((s) => s.user_id === currentUserId) : false
 
@@ -404,14 +433,18 @@ export const PostCard = memo(function PostCard({
     if (likingInProgress) return
     setLikingInProgress(true)
     const wasLiked = liked
+    const prevLikes = likesList
     const newLikes = wasLiked
       ? likesList.filter((l) => l.user_id !== currentUserId)
       : [...likesList, { user_id: currentUserId, created_at: new Date().toISOString() }]
+    setLocalLikes(newLikes)
     onLikesChange(post.id, newLikes)
     try {
       await toggleLike(post.id, currentUserId, !wasLiked)
     } catch (err: any) {
-      onLikesChange(post.id, likesList)
+      console.error("Failed to toggle like:", err)
+      setLocalLikes(prevLikes)
+      onLikesChange(post.id, prevLikes)
       toast.error(err.message || "Failed to update like.")
     } finally {
       setLikingInProgress(false)
@@ -423,10 +456,18 @@ export const PostCard = memo(function PostCard({
       toast.error("Please sign in to save posts.")
       return
     }
+    const wasSaved = saved
+    const prevSaves = savesList
+    const nextSaves = wasSaved
+      ? savesList.filter((s) => s.user_id !== currentUserId)
+      : [...savesList, { user_id: currentUserId }]
+    setLocalSaves(nextSaves)
     try {
-      await toggleSave(post.id, currentUserId, !saved)
-      toast.success(!saved ? "Saved to favorites!" : "Removed from favorites.")
+      await toggleSave(post.id, currentUserId, !wasSaved)
+      toast.success(!wasSaved ? "Saved to favorites!" : "Removed from favorites.")
     } catch (err: any) {
+      console.error("Failed to toggle save:", err)
+      setLocalSaves(prevSaves)
       toast.error(err.message || "Failed to save post.")
     }
   }
@@ -524,15 +565,6 @@ export const PostCard = memo(function PostCard({
           <span className="text-xs text-slate-500 font-medium">
             • 142 Travel Buddies
           </span>
-
-          {!isOwn && (
-            <DirectMessageButton
-              hostId={post.user_id}
-              hostName={post.author?.full_name}
-              variant="icon"
-              className="size-8 min-h-[32px] min-w-[32px]"
-            />
-          )}
         </div>
 
         {isOwn && (
@@ -606,15 +638,17 @@ export const PostCard = memo(function PostCard({
       ) : (
         <div className="space-y-3">
           <p className="text-sm text-slate-600 leading-relaxed whitespace-pre-wrap">{post.content}</p>
-          <div>
-            <Link
-              to="/journal"
-              className="inline-flex items-center gap-2 min-h-[48px] px-5 rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-xs font-bold transition-colors"
-            >
-              <BookOpen className="size-4" />
-              <span>Read the full story in my Journal</span>
-            </Link>
-          </div>
+          {post.journal_id && (
+            <div>
+              <Link
+                to={`/journal/${post.journal_id}`}
+                className="inline-flex items-center gap-2 min-h-[48px] px-5 rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-xs font-bold transition-colors"
+              >
+                <BookOpen className="size-4" />
+                <span>Read the full story in my Journal</span>
+              </Link>
+            </div>
+          )}
         </div>
       )}
 

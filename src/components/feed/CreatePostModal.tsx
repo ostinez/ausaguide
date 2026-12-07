@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react"
+import { createPortal } from "react-dom"
 import { ImagePlus, Loader2, Wallet, X } from "lucide-react"
 import { toast } from "sonner"
 import { supabase } from "@/lib/supabase"
@@ -173,15 +174,15 @@ export function CreatePostModal({ open, onClose, onPostCreated }: CreatePostModa
     }
   }
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 transition-opacity duration-300 ease-out"
+      className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 transition-opacity duration-300 ease-out"
       onClick={() => resetAndClose(false)}
     >
       <form
         onSubmit={handleSubmit}
         onClick={(e) => e.stopPropagation()}
-        className="w-full sm:max-w-lg bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl border border-black/5 dark:border-white/10 shadow-[0_24px_48px_rgba(0,0,0,0.2)] p-6 space-y-5 max-h-[90vh] overflow-y-auto origin-bottom transition-transform duration-300 ease-spring translate-y-0"
+        className="relative z-10 w-full sm:max-w-lg bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl border border-black/5 dark:border-white/10 shadow-[0_24px_48px_rgba(0,0,0,0.2)] p-6 space-y-5 max-h-[90vh] overflow-y-auto origin-bottom transition-transform duration-300 ease-spring translate-y-0"
       >
         <div className="flex items-center justify-between">
           <h3 className="text-lg font-extrabold text-slate-900 dark:text-white">
@@ -340,6 +341,7 @@ export function CreatePostModal({ open, onClose, onPostCreated }: CreatePostModa
           )}
         </button>
       </form>
-    </div>
+    </div>,
+    document.body
   )
 }
