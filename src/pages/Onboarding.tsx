@@ -189,20 +189,13 @@ export default function Onboarding() {
           .eq("id", user.id)
           .maybeSingle()
 
-        const hasExistingRole = Boolean(existingProfile?.role)
-        effectiveRole = existingProfile?.role || role
+        effectiveRole = existingProfile?.role || "traveler"
 
         const updates: Record<string, unknown> = {
           travel_interests: interests,
           best_travel_days: pace,
           onboarding_completed: true,
           traveler_onboarding_completed: true,
-        }
-
-        // Only set role for brand-new users without an assigned role;
-        // DB trigger forbids updating role once set.
-        if (!hasExistingRole) {
-          updates.role = role
         }
 
         const resolvedPhone = phone.trim() || existingProfile?.phone || ""

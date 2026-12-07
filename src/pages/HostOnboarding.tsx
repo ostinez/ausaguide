@@ -87,7 +87,6 @@ export default function HostOnboarding() {
           mpesa_phone: formattedPhone,
           phone: formattedPhone,
           business_name: businessName.trim() || null,
-          role: "host",
           onboarding_completed: true,
         } as any)
         .eq("id", session.user.id)
