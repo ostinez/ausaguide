@@ -122,6 +122,48 @@ export default function MessagesPage() {
         })
       }
 
+      // Also include any direct conversations where current user is a participant
+      const { data: convRows } = await supabase
+        .from("conversations")
+        .select("id, participant_a, participant_b")
+        .or(`participant_a.eq.${userId},participant_b.eq.${userId}`)
+
+      const missingPartnerIds = (convRows ?? [])
+        .map((c: any) => (c.participant_a === userId ? c.participant_b : c.participant_a))
+        .filter((pid: string) => pid && !seen.has(pid))
+
+      if (missingPartnerIds.length > 0) {
+        const { data: partnerProfiles } = await supabase
+          .from("profiles")
+          .select("id, full_name, host_status, verified_guide")
+          .in("id", missingPartnerIds)
+
+        for (const prof of partnerProfiles ?? []) {
+          if (seen.has(prof.id)) continue
+          seen.add(prof.id)
+          const convMatch = (convRows ?? []).find(
+            (c: any) => c.participant_a === prof.id || c.participant_b === prof.id
+          )
+          list.push({
+            hostId: prof.id,
+            hostName: prof.full_name || "AusaGuide Member",
+            tourTitle: "Direct Conversation",
+            bookingId: "",
+            actualHostId: prof.id,
+            totalPrice: 0,
+            isHost: userRole === "host",
+            hostConfirmedCompletion: false,
+            travelerConfirmedCompletion: false,
+            conversationId: convMatch?.id ?? null,
+            isCompleted: false,
+            completedDateLabel: "",
+            hostStatus:
+              (prof as any).host_status ??
+              ((prof as any).verified_guide ? "certified_guide" : "none"),
+          })
+        }
+      }
+
       setHosts(list)
 
       if (paramUserId && paramUserId !== userId && userRole !== "host" && userRole !== "admin") {

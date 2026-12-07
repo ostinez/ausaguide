@@ -522,6 +522,14 @@ export async function updateBookingStatus(
     }
 
 
+    if (status === "confirmed" && booking.host_id && travelerId) {
+      import("@/lib/api/follows")
+        .then(({ findOrCreateDirectConversation }) =>
+          findOrCreateDirectConversation(booking.host_id, travelerId)
+        )
+        .catch((chatErr) => console.error("Failed to create chat:", chatErr))
+    }
+
     if (status === "confirmed" && booking.guest_email) {
       sendBookingConfirmationEmail(
         booking.guest_email,

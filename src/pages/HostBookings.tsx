@@ -5,6 +5,7 @@ import { Calendar, Check, Inbox, MessageSquare, Users, X } from "lucide-react"
 import { toast } from "sonner"
 import { supabase } from "@/lib/supabase"
 import { updateBookingStatus } from "@/lib/api/bookings"
+import { findOrCreateDirectConversation } from "@/lib/api/follows"
 import type { Booking } from "@/lib/types"
 import { SkeletonDashboard } from "@/components/ui/Skeleton"
 import { cn } from "@/lib/utils"
@@ -70,6 +71,14 @@ export default function HostBookings() {
     setUpdatingId(bookingId)
     try {
       await updateBookingStatus(bookingId, nextStatus)
+      if (nextStatus === "confirmed") {
+        const target = bookings.find((b) => b.id === bookingId)
+        if (target?.host_id && target?.guest_id) {
+          findOrCreateDirectConversation(target.host_id, target.guest_id).catch((chatErr) =>
+            console.error("Failed to create chat:", chatErr)
+          )
+        }
+      }
       setBookings((prev) =>
         prev.map((b) => (b.id === bookingId ? { ...b, status: nextStatus } : b))
       )

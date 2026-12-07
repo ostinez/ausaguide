@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import type { BookingStatus, Booking } from "@/lib/types"
+import { findOrCreateDirectConversation } from "@/lib/api/follows"
 import { BookingExpandedDetails } from "./BookingRow"
 
 export function PendingBookingRow({
@@ -33,7 +34,12 @@ export function PendingBookingRow({
         action === "accept" ? "confirmed" : "declined",
         action === "decline" ? declineReason : undefined
       )
-      if (action === "decline" && declineReason) {
+      if (action === "accept" && booking.host_id && booking.guest_id) {
+        try {
+          await findOrCreateDirectConversation(booking.host_id, booking.guest_id)
+        } catch (chatErr) {
+          console.error("Failed to create chat:", chatErr)
+        }
       }
     } catch (err) {
       alert(err instanceof Error ? err.message : "Failed to update booking status")

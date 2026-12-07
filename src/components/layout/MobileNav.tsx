@@ -7,12 +7,10 @@ import {
   MessageSquare,
   User,
   LayoutDashboard,
-  CalendarCheck,
   Palmtree,
   Wallet,
   ShieldCheck,
   Users,
-  Settings,
   LogIn,
   UserPlus,
   Plus,
@@ -76,32 +74,31 @@ export function MobileNav() {
     path.startsWith("/video-call")
   if (isExcluded) return null
 
-  // ===== ROLE-BASED NAVIGATION ITEMS =====
+  // ===== ROLE-BASED NAVIGATION ITEMS (4 core shortcuts) =====
+  const isLoggedIn = Boolean(user || localStorage.getItem("user_id"))
+  const effectiveRole = role || localStorage.getItem("user_role") || "traveler"
 
-  // 1. Host Navigation: Dashboard, Tours, Bookings, Messages, Earnings
+  // 1. Host Navigation (4 shortcuts): Dashboard, Tours, Chats, Earnings
   const hostNavItems = [
     { icon: LayoutDashboard, label: "Dashboard", path: "/host/dashboard" },
     { icon: Palmtree, label: "Tours", path: "/host/tours" },
-    { icon: CalendarCheck, label: "Bookings", path: "/host/bookings" },
-    { icon: MessageSquare, label: "Messages", path: "/messages" },
+    { icon: MessageSquare, label: "Chats", path: "/messages" },
     { icon: Wallet, label: "Earnings", path: "/host/earnings" },
   ]
 
-  // 2. Admin Navigation: Overview, Users, Tours, Bookings, Settings
+  // 2. Admin Navigation (4 shortcuts): Overview, Users, Tours, Bookings
   const adminNavItems = [
     { icon: ShieldCheck, label: "Overview", path: "/admin2" },
     { icon: Users, label: "Users", path: "/admin2/users" },
     { icon: Compass, label: "Tours", path: "/admin2/tours" },
     { icon: Calendar, label: "Bookings", path: "/admin2/bookings" },
-    { icon: Settings, label: "Settings", path: "/admin2/settings" },
   ]
 
-  // 3. Traveler Navigation: Home, Explore, Bookings, Messages, Profile
+  // 3. Traveler Navigation (4 shortcuts): Dashboard, Explore, Chats, Profile
   const travelerNavItems = [
-    { icon: Home, label: "Home", path: "/" },
+    { icon: LayoutDashboard, label: "Dashboard", path: "/dashboard" },
     { icon: Compass, label: "Explore", path: "/tours" },
-    { icon: Calendar, label: "Bookings", path: "/dashboard" },
-    { icon: MessageSquare, label: "Messages", path: "/messages" },
+    { icon: MessageSquare, label: "Chats", path: "/messages" },
     { icon: User, label: "Profile", path: "/settings" },
   ]
 
@@ -113,16 +110,16 @@ export function MobileNav() {
     { icon: UserPlus, label: "Sign Up", path: "/auth?tab=signup" },
   ]
 
-  const navItems = !user
+  const navItems = !isLoggedIn
     ? visitorNavItems
-    : role === "host"
+    : effectiveRole === "host"
     ? hostNavItems
-    : role === "admin"
+    : effectiveRole === "admin"
     ? adminNavItems
     : travelerNavItems
 
-  const leftItems = user ? navItems.slice(0, 2) : navItems
-  const rightItems = user ? navItems.slice(2, 4) : []
+  const leftItems = isLoggedIn ? navItems.slice(0, 2) : navItems
+  const rightItems = isLoggedIn ? navItems.slice(2, 4) : []
 
   const renderNavItem = (item: (typeof navItems)[number]) => {
     const isActive =
@@ -150,7 +147,7 @@ export function MobileNav() {
         )}
         <div className={cn("p-1 rounded-full transition-transform relative", isActive && "scale-110")}>
           <Icon className={cn("size-5 stroke-[2.2]", isActive ? "text-[#0D6F73] dark:text-teal-400" : "text-slate-500 dark:text-slate-400")} />
-          {item.label === "Messages" && unreadCount > 0 && (
+          {(item.label === "Messages" || item.label === "Chats") && unreadCount > 0 && (
             <span className="absolute -top-0.5 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-black text-white shadow-xs animate-pulse">
               {unreadCount > 9 ? "9+" : unreadCount}
             </span>
@@ -170,7 +167,7 @@ export function MobileNav() {
         <div className="flex items-center justify-around h-16 px-1 max-w-lg mx-auto">
           {leftItems.map(renderNavItem)}
 
-          {user && (
+          {isLoggedIn && (
             <button
               type="button"
               onClick={() => setCreateOpen(true)}

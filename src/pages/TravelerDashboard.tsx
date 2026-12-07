@@ -142,27 +142,42 @@ export default function TravelerDashboard() {
         </div>
       </div>
 
-      {/* ── Stats Row (3 Cards) ── */}
+      {/* ── Stats Row (3 Clickable Cards) ── */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <StatCard
-          icon={Wallet}
-          label="Total Spent (KES)"
-          value={`KSh ${totalSpent.toLocaleString()}`}
-          subtitle="Verified bookings"
-        />
-        <StatCard
-          icon={Calendar}
-          label="Upcoming Trips"
-          value={upcomingTrips.toString()}
-          subtitle="Pending & confirmed"
-        />
-        <StatCard
-          icon={CheckCircle2}
-          label="Completed"
-          value={completedTours.toString()}
-          accent
-          subtitle="Experiences finished"
-        />
+        <Link
+          to="/financials"
+          className="block rounded-3xl cursor-pointer hover:-translate-y-0.5 transition-transform focus:outline-none focus:ring-2 focus:ring-[#0D6F73]/40"
+        >
+          <StatCard
+            icon={Wallet}
+            label="Total Spent (KES)"
+            value={`KSh ${totalSpent.toLocaleString()}`}
+            subtitle="Verified bookings"
+          />
+        </Link>
+        <Link
+          to="/my-tours"
+          className="block rounded-3xl cursor-pointer hover:-translate-y-0.5 transition-transform focus:outline-none focus:ring-2 focus:ring-[#0D6F73]/40"
+        >
+          <StatCard
+            icon={Calendar}
+            label="Upcoming Trips"
+            value={upcomingTrips.toString()}
+            subtitle="Pending & confirmed"
+          />
+        </Link>
+        <Link
+          to="/my-tours"
+          className="block rounded-3xl cursor-pointer hover:-translate-y-0.5 transition-transform focus:outline-none focus:ring-2 focus:ring-[#0D6F73]/40"
+        >
+          <StatCard
+            icon={CheckCircle2}
+            label="Completed"
+            value={completedTours.toString()}
+            accent
+            subtitle="Experiences finished"
+          />
+        </Link>
       </div>
 
       {/* ── Middle Row (2 Columns) ── */}

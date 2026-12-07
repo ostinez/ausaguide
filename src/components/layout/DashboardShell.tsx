@@ -1,12 +1,18 @@
-import { useState } from "react"
-import { Link, Outlet, useLocation } from "react-router-dom"
-import { LogOut, Moon, Plus, Sun, User } from "lucide-react"
+import { useState, lazy, Suspense } from "react"
+import { Link, Outlet, useLocation, useNavigate } from "react-router-dom"
+import { LogOut, Menu, Moon, Plus, Sun, User, X } from "lucide-react"
 import NotificationBell from "@/components/ui/NotificationBell"
 import { MobileNav } from "@/components/layout/MobileNav"
 import { GlobalUrgentHostNotifier } from "@/components/common/GlobalUrgentHostNotifier"
-import { CreateContentModal } from "@/components/feed/CreateContentModal"
+import { supabase } from "@/lib/supabase"
 import { useTheme } from "@/contexts/ThemeContext"
 import { cn } from "@/lib/utils"
+
+const CreateContentModal = lazy(() =>
+  import("@/components/feed/CreateContentModal").then((m) => ({
+    default: m.CreateContentModal,
+  }))
+)
 
 export interface DashboardNavItem {
   label: string
@@ -50,9 +56,23 @@ export function DashboardShell({
   children,
 }: DashboardShellProps) {
   const location = useLocation()
+  const navigate = useNavigate()
   const { theme, toggleTheme } = useTheme()
   const [createOpen, setCreateOpen] = useState(false)
+  const [drawerOpen, setDrawerOpen] = useState(false)
   const isRail = variant === "rail"
+
+  const handleLogout = async () => {
+    try {
+      await supabase.auth.signOut()
+    } catch (err) {
+      console.error("Logout failed:", err)
+    } finally {
+      localStorage.clear()
+      setDrawerOpen(false)
+      navigate("/")
+    }
+  }
 
   return (
     <div className="min-h-svh overflow-x-hidden bg-[#FAF9F6] dark:bg-slate-950 text-slate-900 dark:text-white">
@@ -129,34 +149,45 @@ export function DashboardShell({
 
         {/* Sidebar Footer */}
         <div className="border-t border-slate-100 dark:border-slate-800 p-4 flex flex-col gap-3">
-          <Link
-            to="/logout"
+          <button
+            type="button"
+            onClick={handleLogout}
             className={cn(
-              "inline-flex items-center justify-center gap-1.5 min-h-[48px] px-3 py-2 rounded-xl text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-red-400 hover:bg-rose-50 dark:hover:bg-red-950/40 transition-colors",
+              "inline-flex items-center justify-center gap-1.5 min-h-[48px] px-3 py-2 rounded-xl text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-red-400 hover:bg-rose-50 dark:hover:bg-red-950/40 transition-colors cursor-pointer",
               isRail && "opacity-0 group-hover/rail:opacity-100 transition-opacity duration-150 whitespace-nowrap"
             )}
           >
             <LogOut className="size-3.5 shrink-0" />
             <span>Log out</span>
-          </Link>
+          </button>
         </div>
       </aside>
 
       {/* ── Mobile & Tablet Top Header & Secondary Drawer (< lg) ──────── */}
       <header className="sticky top-0 z-40 flex lg:hidden items-center justify-between px-4 pt-[env(safe-area-inset-top,0px)] min-h-14 h-auto py-2 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
-        <Link to="/" className="flex items-center gap-2 min-w-0">
-          <img
-            src="/logo-primary.png"
-            alt="Ausaguide Logo"
-            className="h-8 w-auto rounded-lg object-contain shrink-0"
-          />
-          <div className="flex items-center gap-1.5 min-w-0">
-            <span className="font-extrabold text-sm text-slate-900 dark:text-white">Ausaguide</span>
-            <span className="text-[10px] font-bold text-[#0D6F73] dark:text-teal-400 bg-[#0D6F73]/10 dark:bg-teal-500/15 px-2 py-0.5 rounded-full truncate">
-              {roleName}
-            </span>
-          </div>
-        </Link>
+        <div className="flex items-center gap-2 min-w-0">
+          <button
+            type="button"
+            onClick={() => setDrawerOpen(true)}
+            aria-label="Open navigation menu"
+            className="flex min-h-[48px] min-w-[48px] -ml-2 items-center justify-center rounded-full text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
+          >
+            <Menu className="size-5" />
+          </button>
+          <Link to="/" className="flex items-center gap-2 min-w-0">
+            <img
+              src="/logo-primary.png"
+              alt="Ausaguide Logo"
+              className="h-8 w-auto rounded-lg object-contain shrink-0"
+            />
+            <div className="flex items-center gap-1.5 min-w-0">
+              <span className="font-extrabold text-sm text-slate-900 dark:text-white">Ausaguide</span>
+              <span className="text-[10px] font-bold text-[#0D6F73] dark:text-teal-400 bg-[#0D6F73]/10 dark:bg-teal-500/15 px-2 py-0.5 rounded-full truncate">
+                {roleName}
+              </span>
+            </div>
+          </Link>
+        </div>
 
         <div className="flex items-center gap-2">
           <button
@@ -222,9 +253,99 @@ export function DashboardShell({
         </main>
       </div>
 
+      {/* ── Mobile Slide-over Navigation Drawer (< lg) ──────────────── */}
+      {drawerOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden flex">
+          <div
+            className="fixed inset-0 bg-black/50 backdrop-blur-xs"
+            onClick={() => setDrawerOpen(false)}
+          />
+          <aside className="relative z-10 w-72 max-w-[85vw] h-full bg-white dark:bg-slate-950 border-r border-slate-200 dark:border-slate-800 flex flex-col shadow-2xl animate-in slide-in-from-left duration-200">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-800">
+              <Link
+                to="/"
+                onClick={() => setDrawerOpen(false)}
+                className="flex items-center gap-2.5 min-w-0"
+              >
+                <img
+                  src="/logo-primary.png"
+                  alt="Ausaguide Logo"
+                  className="h-8 w-auto rounded-lg object-contain shrink-0"
+                />
+                <div className="min-w-0">
+                  <span className="block text-sm font-extrabold text-slate-900 dark:text-white truncate">
+                    Ausaguide
+                  </span>
+                  <span className="inline-block text-[10px] font-bold text-[#0D6F73] dark:text-teal-400 bg-[#0D6F73]/10 dark:bg-teal-500/15 px-2 py-0.5 rounded-full truncate">
+                    {roleName}
+                  </span>
+                </div>
+              </Link>
+              <button
+                type="button"
+                onClick={() => setDrawerOpen(false)}
+                aria-label="Close navigation menu"
+                className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              >
+                <X className="size-5" />
+              </button>
+            </div>
+
+            {sidebarAction && (
+              <div className="px-4 pt-4" onClick={() => setDrawerOpen(false)}>
+                {sidebarAction}
+              </div>
+            )}
+
+            <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1.5" aria-label={`${roleName} mobile drawer`}>
+              {navItems.map((item) => {
+                const Icon = item.icon
+                const active = isNavItemActive(item, location.pathname, location.search)
+                return (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    onClick={() => setDrawerOpen(false)}
+                    className={cn(
+                      "flex items-center gap-3.5 px-3.5 min-h-[48px] rounded-2xl text-sm font-semibold transition-all",
+                      active
+                        ? "bg-[#0D6F73] text-white shadow-sm"
+                        : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
+                    )}
+                  >
+                    <Icon
+                      className={cn(
+                        "size-4 shrink-0",
+                        active ? "text-white" : "text-[#0D6F73] dark:text-teal-400"
+                      )}
+                    />
+                    <span className="truncate">{item.label}</span>
+                  </Link>
+                )
+              })}
+            </nav>
+
+            <div className="border-t border-slate-100 dark:border-slate-800 p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="w-full inline-flex items-center justify-center gap-2 min-h-[48px] px-4 rounded-2xl text-sm font-bold text-rose-600 dark:text-red-400 bg-rose-50 dark:bg-red-950/30 hover:bg-rose-100 dark:hover:bg-red-950/50 transition-colors cursor-pointer"
+              >
+                <LogOut className="size-4 shrink-0" />
+                <span>Log out</span>
+              </button>
+            </div>
+          </aside>
+        </div>
+      )}
+
       <GlobalUrgentHostNotifier />
       <MobileNav />
-      <CreateContentModal open={createOpen} onClose={() => setCreateOpen(false)} />
+      {createOpen && (
+        <Suspense fallback={null}>
+          <CreateContentModal open={createOpen} onClose={() => setCreateOpen(false)} />
+        </Suspense>
+      )}
     </div>
   )
 }
