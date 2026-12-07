@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react"
-import { Search, Loader2, X, MessageSquare, MapPin, BadgeCheck } from "lucide-react"
+import { Search, Loader2, X, MessageSquare, MapPin } from "lucide-react"
+import { VerificationBadge } from "@/components/common/VerificationBadge"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
@@ -33,66 +34,42 @@ export function NewConversationModal({
   const [loading, setLoading] = useState(false)
   const [startingChatId, setStartingChatId] = useState<string | null>(null)
 
-  useEffect(() => {
-    if (!isOpen) return
-
-    async function loadInitialHosts() {
-      setLoading(true)
-      try {
-        let query = supabase
-          .from("profiles")
-          .select("*")
-          .limit(15)
-
-        if (currentUserId) {
-          query = query.neq("id", currentUserId)
-        }
-
-        const { data, error } = await query
-
-        if (!error && data) {
-          setHosts(data as Profile[])
-        }
-      } catch (err) {
-        console.error("Failed to load hosts for conversation modal:", err)
-      } finally {
-        setLoading(false)
-      }
-    }
-
-    loadInitialHosts()
-  }, [isOpen, currentUserId])
-
-  const handleSearch = async (val: string) => {
-    setSearchTerm(val)
-    if (!val.trim()) {
-      // Reload top hosts
-      setLoading(true)
-      const { data } = await supabase
-        .from("profiles")
-        .select("*")
-        .neq("id", currentUserId || "")
-        .limit(15)
-      setHosts((data as Profile[]) || [])
-      setLoading(false)
-      return
-    }
-
+  const fetchHosts = async (search?: string) => {
     setLoading(true)
     try {
-      const { data } = await supabase
+      const trimmed = search?.trim()
+      let query = supabase
         .from("profiles")
-        .select("*")
-        .neq("id", currentUserId || "")
-        .ilike("full_name", `%${val.trim()}%`)
-        .limit(10)
+        .select("id, full_name, avatar_url, verified_guide, location, role")
 
-      setHosts((data as Profile[]) || [])
+      if (currentUserId) {
+        query = query.neq("id", currentUserId)
+      }
+      if (trimmed) {
+        query = query.ilike("full_name", `%${trimmed}%`).limit(10)
+      } else {
+        query = query.limit(15)
+      }
+
+      const { data, error } = await query
+      if (!error) {
+        setHosts((data as Profile[]) || [])
+      }
     } catch (err) {
-      console.error("Error searching hosts:", err)
+      console.error("Failed to load hosts for conversation modal:", err)
     } finally {
       setLoading(false)
     }
+  }
+
+  useEffect(() => {
+    if (!isOpen) return
+    fetchHosts()
+  }, [isOpen, currentUserId])
+
+  const handleSearch = (val: string) => {
+    setSearchTerm(val)
+    fetchHosts(val)
   }
 
   const handleSelect = async (hostId: string) => {
@@ -176,7 +153,7 @@ export function NewConversationModal({
                           {host.full_name}
                         </span>
                         {host.verified_guide && (
-                          <BadgeCheck className="size-3.5 text-blue-400 shrink-0" />
+                          <VerificationBadge status="certified_guide" size="sm" />
                         )}
                       </div>
                       <div className="flex items-center gap-2 text-[11px] text-muted-foreground mt-0.5">

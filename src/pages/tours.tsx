@@ -73,8 +73,18 @@ export default function ToursPage() {
   const [, setBgImages] = useState<string[]>(FALLBACK_BG_IMAGES)
  const [recommendedTours, setRecommendedTours] = useState<Tour[]>([])
  const [loading, setLoading] = useState(true)
+ const [loadingMore, setLoadingMore] = useState(false)
+ const [hasMore, setHasMore] = useState(false)
  const [error, setError] = useState<string | null>(null)
  const [query, setQuery] = useState(searchParams.get("search") ?? "")
+ const [debouncedQuery, setDebouncedQuery] = useState(query)
+
+ useEffect(() => {
+   const timer = setTimeout(() => {
+     setDebouncedQuery(query)
+   }, 150)
+   return () => clearTimeout(timer)
+ }, [query])
  const [typeFilter, setTypeFilter] = useState<TypeFilter>("all")
  const [priceFilter, setPriceFilter] = useState<PriceFilter>("all")
   const [selectedCategory, setSelectedCategory] = useState<string>("all")
@@ -92,7 +102,7 @@ export default function ToursPage() {
 
  useEffect(() => {
  setCurrentPage(1)
- }, [typeFilter, priceFilter, query])
+ }, [typeFilter, priceFilter, debouncedQuery])
 
  const userId = localStorage.getItem("user_id")
  const role = localStorage.getItem("user_role")
@@ -112,10 +122,11 @@ export default function ToursPage() {
     setError(null)
     try {
       const [allData, recData] = await Promise.all([
-        fetchTours(),
+        fetchTours({ offset: 0, limit: 20 }),
         getRecommendedTours(userId || undefined),
       ])
       setTours(allData)
+      setHasMore(allData.length === 20)
       setRecommendedTours(recData)
     } catch (err: any) {
       logErrorToDatabase("tours_page_fetch", err, {
@@ -130,6 +141,24 @@ export default function ToursPage() {
       setLoading(false)
     }
   }, [userId, selectedCategory, selectedLocation, priceFilter, query])
+
+  const handleLoadMoreTours = async () => {
+    if (loadingMore || !hasMore) return
+    setLoadingMore(true)
+    try {
+      const nextTours = await fetchTours({ offset: tours.length, limit: 20 })
+      setTours((prev) => {
+        const existingIds = new Set(prev.map((t) => t.id))
+        return [...prev, ...nextTours.filter((t) => !existingIds.has(t.id))]
+      })
+      setHasMore(nextTours.length === 20)
+    } catch (err) {
+      console.error("Failed to load more tours:", err)
+      toast.error("Failed to load more tours.")
+    } finally {
+      setLoadingMore(false)
+    }
+  }
 
   useEffect(() => {
     loadTours()
@@ -204,9 +233,9 @@ export default function ToursPage() {
       tags.includes(typeFilter as FilterTag)
     const matchesPriceFilter = matchesPrice(tour.price, priceFilter)
     const matchesQuery =
-      query.trim() === "" ||
-      tour.title.toLowerCase().includes(query.toLowerCase()) ||
-      tour.location_name.toLowerCase().includes(query.toLowerCase())
+      debouncedQuery.trim() === "" ||
+      tour.title.toLowerCase().includes(debouncedQuery.toLowerCase()) ||
+      tour.location_name.toLowerCase().includes(debouncedQuery.toLowerCase())
     const matchesCat = selectedCategory === "all" || tour.category === selectedCategory
     const matchesLoc = selectedLocation === "all" || tour.location_name.toLowerCase().includes(selectedLocation.toLowerCase())
     return matchesType && matchesPriceFilter && matchesQuery && matchesCat && matchesLoc
@@ -236,7 +265,7 @@ export default function ToursPage() {
           }))
         }}
       />
-      <div className="relative z-10 px-6 py-10">
+      <div className="relative z-10 px-4 sm:px-6 py-8 sm:py-10">
         <div className="mx-auto max-w-7xl">
           <h1 className="scroll-m-20 text-4xl font-black tracking-tight text-slate-900 dark:text-white">
             Explore Tours
@@ -406,16 +435,20 @@ export default function ToursPage() {
  {displayedTours.length > 0 ? (
  <>
  <div className={cn(
- "mt-4 animate-in fade-in duration-300",
+ "mt-4 animate-in fade-in duration-300 momentum-scroll",
  viewMode === "grid"
  ? "grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
  : "flex flex-col gap-6"
  )}>
- {displayedTours.map((tour) => {
+ {displayedTours.map((tour, index) => {
  const isWishlisted = wishlist.has(tour.id)
  return (
- <TourCard
+ <div
  key={tour.id}
+ className={index < 8 ? "stagger-item" : undefined}
+ style={index < 8 ? { animationDelay: `${index * 60}ms` } : undefined}
+ >
+ <TourCard
  tour={tour}
  viewMode={viewMode}
  isWishlisted={isWishlisted}
@@ -425,6 +458,7 @@ export default function ToursPage() {
  navigate(`/tours/${tour.id}`)
  }}
  />
+ </div>
  )
  })}
  </div>
@@ -485,22 +519,37 @@ export default function ToursPage() {
  </Pagination>
  </div>
  )}
+
+ {hasMore && typeFilter !== "recommended" && (
+ <div className="mt-8 flex justify-center">
+ <button
+ type="button"
+ disabled={loadingMore}
+ onClick={handleLoadMoreTours}
+ className="min-h-[48px] px-8 rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-sm font-bold text-slate-900 dark:text-white shadow-sm transition-all ease-strong-out active:scale-[0.97] disabled:opacity-60 cursor-pointer"
+ >
+ {loadingMore ? "Loading..." : "Load More Tours"}
+ </button>
+ </div>
+ )}
  </>
  ) : (
- <div className="mt-16 flex flex-col items-center gap-3 text-center">
- <p className="text-lg font-semibold text-foreground">No tours found</p>
- <p className="text-sm text-muted-foreground">
- Try adjusting your filters or search query.
+ <div className="mt-10 bg-white dark:bg-slate-900 rounded-3xl py-12 px-6 border border-black/5 dark:border-white/10 shadow-[0_1px_3px_rgba(0,0,0,0.02),0_4px_12px_rgba(0,0,0,0.04),0_12px_24px_rgba(0,0,0,0.04)] flex flex-col items-center gap-3 text-center">
+ <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md">
+ No tours match your search. Try adjusting your filters or explore other categories.
  </p>
  <Button
  variant="outline"
+ className="min-h-[48px] px-6 rounded-full"
  onClick={() => {
  setTypeFilter("all")
  setPriceFilter("all")
+ setSelectedCategory("all")
+ setSelectedLocation("all")
  setQuery("")
  }}
  >
- Clear filters
+ Clear Filters
  </Button>
  </div>
  )}

@@ -69,6 +69,7 @@ export default function NewTourPage() {
   )
   const [description, setDescription] = useState<string>(initialDraft?.description ?? "")
   const [copiedPrompt, setCopiedPrompt] = useState(false)
+  const [showAdvanced, setShowAdvanced] = useState(false)
 
   // Step 3: The Money
   const [price, setPrice] = useState<string>(initialDraft?.price ?? "")
@@ -110,30 +111,43 @@ export default function NewTourPage() {
     }
   }, [hostId, initialDraft])
 
-  // Auto-save draft to localStorage as the host types
+  // Show restored draft notice once on mount if a non-empty draft was loaded
   useEffect(() => {
-    try {
-      localStorage.setItem(
-        DRAFT_STORAGE_KEY,
-        JSON.stringify({
-          step,
-          coverImage,
-          isVirtual,
-          title,
-          locationName,
-          startDate,
-          endDate,
-          meetingPoint,
-          whatToBring,
-          guestRequirements,
-          description,
-          price,
-          duration,
-        })
-      )
-    } catch {
-      // ignore storage quota errors
+    if (
+      initialDraft &&
+      (initialDraft.title || initialDraft.description || initialDraft.price || initialDraft.coverImage)
+    ) {
+      toast.info("Draft restored.")
     }
+  }, [initialDraft])
+
+  // Auto-save draft to localStorage (debounced 500ms) as the host types
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      try {
+        localStorage.setItem(
+          DRAFT_STORAGE_KEY,
+          JSON.stringify({
+            step,
+            coverImage,
+            isVirtual,
+            title,
+            locationName,
+            startDate,
+            endDate,
+            meetingPoint,
+            whatToBring,
+            guestRequirements,
+            description,
+            price,
+            duration,
+          })
+        )
+      } catch {
+        // ignore storage quota errors
+      }
+    }, 500)
+    return () => clearTimeout(timer)
   }, [
     step,
     coverImage,
@@ -154,6 +168,10 @@ export default function NewTourPage() {
     const file = e.target.files?.[0]
     e.target.value = ""
     if (!file) return
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Image must be less than 5MB.")
+      return
+    }
 
     setUploadingImage(true)
     try {
@@ -575,57 +593,6 @@ export default function NewTourPage() {
               <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-5">
                 <div className="space-y-1.5">
                   <label
-                    htmlFor="tour-meeting-point"
-                    className="block text-xs font-semibold text-slate-500 uppercase tracking-wide"
-                  >
-                    Meeting Point
-                  </label>
-                  <input
-                    id="tour-meeting-point"
-                    type="text"
-                    value={meetingPoint}
-                    onChange={(e) => setMeetingPoint(e.target.value)}
-                    placeholder="e.g. Outside Nairobi National Museum main gate"
-                    className="w-full h-12 rounded-2xl border border-slate-200 bg-white px-4 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0D6F73]/30"
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor="tour-what-to-bring"
-                    className="block text-xs font-semibold text-slate-500 uppercase tracking-wide"
-                  >
-                    What to Bring
-                  </label>
-                  <textarea
-                    id="tour-what-to-bring"
-                    rows={3}
-                    value={whatToBring}
-                    onChange={(e) => setWhatToBring(e.target.value)}
-                    placeholder="e.g. Comfortable walking shoes, water bottle, camera..."
-                    className="w-full rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0D6F73]/30"
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor="tour-guest-requirements"
-                    className="block text-xs font-semibold text-slate-500 uppercase tracking-wide"
-                  >
-                    Guest Requirements
-                  </label>
-                  <textarea
-                    id="tour-guest-requirements"
-                    rows={3}
-                    value={guestRequirements}
-                    onChange={(e) => setGuestRequirements(e.target.value)}
-                    placeholder="e.g. Moderate walking pace, suitable for ages 12+..."
-                    className="w-full rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0D6F73]/30"
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <label
                     htmlFor="tour-description"
                     className="block text-xs font-semibold text-slate-500 uppercase tracking-wide"
                   >
@@ -639,6 +606,72 @@ export default function NewTourPage() {
                     placeholder="Share what makes this experience special..."
                     className="w-full rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0D6F73]/30"
                   />
+                </div>
+
+                {/* Progressive Disclosure: Advanced Details */}
+                <div className="pt-2 border-t border-slate-100">
+                  <button
+                    type="button"
+                    onClick={() => setShowAdvanced((prev) => !prev)}
+                    className="min-h-[48px] text-xs font-bold text-[#0D6F73] hover:underline inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    {showAdvanced ? "− Hide advanced details" : "+ Add advanced details (Optional)"}
+                  </button>
+
+                  {showAdvanced && (
+                    <div className="space-y-5 pt-4">
+                      <div className="space-y-1.5">
+                        <label
+                          htmlFor="tour-meeting-point"
+                          className="block text-xs font-semibold text-slate-500 uppercase tracking-wide"
+                        >
+                          Meeting Point
+                        </label>
+                        <input
+                          id="tour-meeting-point"
+                          type="text"
+                          value={meetingPoint}
+                          onChange={(e) => setMeetingPoint(e.target.value)}
+                          placeholder="e.g. Outside Nairobi National Museum main gate"
+                          className="w-full h-12 rounded-2xl border border-slate-200 bg-white px-4 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0D6F73]/30"
+                        />
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <label
+                          htmlFor="tour-what-to-bring"
+                          className="block text-xs font-semibold text-slate-500 uppercase tracking-wide"
+                        >
+                          What to Bring
+                        </label>
+                        <textarea
+                          id="tour-what-to-bring"
+                          rows={3}
+                          value={whatToBring}
+                          onChange={(e) => setWhatToBring(e.target.value)}
+                          placeholder="e.g. Comfortable walking shoes, water bottle, camera..."
+                          className="w-full rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0D6F73]/30"
+                        />
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <label
+                          htmlFor="tour-guest-requirements"
+                          className="block text-xs font-semibold text-slate-500 uppercase tracking-wide"
+                        >
+                          Guest Requirements
+                        </label>
+                        <textarea
+                          id="tour-guest-requirements"
+                          rows={3}
+                          value={guestRequirements}
+                          onChange={(e) => setGuestRequirements(e.target.value)}
+                          placeholder="e.g. Moderate walking pace, suitable for ages 12+..."
+                          className="w-full rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0D6F73]/30"
+                        />
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>

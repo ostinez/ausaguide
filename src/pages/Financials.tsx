@@ -161,13 +161,13 @@ export default function Financials() {
       {/* Top Row: 2 Columns (White Total Spent + Deep Teal Value Saved) */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Left Card */}
-        <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 dark:border-slate-800 hover:-translate-y-1 transition-transform duration-200 flex flex-col justify-between gap-6">
+        <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-[0_1px_3px_rgba(0,0,0,0.02),0_4px_12px_rgba(0,0,0,0.04),0_12px_24px_rgba(0,0,0,0.04)] border border-black/5 dark:border-white/10 hover:-translate-y-1 transition-transform duration-200 ease-strong-out flex flex-col justify-between gap-6">
           <div className="flex items-start justify-between gap-4">
             <div>
               <p className="text-slate-500 dark:text-slate-400 text-xs font-semibold tracking-wide uppercase">
                 Total Spent
               </p>
-              <p className="text-2xl font-black text-slate-900 dark:text-white mt-2">
+              <p className="text-2xl font-black tabular-nums text-slate-900 dark:text-white mt-2">
                 KSh {(totalSpent || 24500).toLocaleString()}
               </p>
               <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">
@@ -186,7 +186,7 @@ export default function Financials() {
             <button
               type="button"
               onClick={() => toast.info("Transfer / Refund requests are handled via My Tours.")}
-              className="rounded-full bg-[#F4A261] hover:bg-[#e5924f] text-slate-950 text-xs font-bold px-5 min-h-[48px] shadow-sm transition-all active:scale-95 cursor-pointer"
+              className="rounded-2xl bg-[#F4A261] hover:bg-[#e5924f] text-slate-950 text-xs font-bold px-5 min-h-[48px] shadow-sm transition-all ease-strong-out active:scale-[0.97] cursor-pointer"
             >
               Transfer / Refund
             </button>
@@ -194,13 +194,13 @@ export default function Financials() {
         </div>
 
         {/* Right Card (Deep Teal #0D6F73) */}
-        <div className="bg-[#0D6F73] text-white rounded-3xl p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-[#0D6F73] hover:-translate-y-1 transition-transform duration-200 flex flex-col justify-between gap-6">
+        <div className="bg-[#0D6F73] text-white rounded-3xl p-8 shadow-[0_1px_3px_rgba(0,0,0,0.02),0_4px_12px_rgba(0,0,0,0.04),0_12px_24px_rgba(0,0,0,0.04)] border border-[#0D6F73] hover:-translate-y-1 transition-transform duration-200 ease-strong-out flex flex-col justify-between gap-6">
           <div className="flex items-start justify-between gap-4">
             <div>
               <p className="text-white/80 text-xs font-semibold tracking-wide uppercase">
                 Value Saved with AusaGuide
               </p>
-              <p className="text-2xl font-black text-white mt-2">
+              <p className="text-2xl font-black tabular-nums text-white mt-2">
                 KSh {totalSaved.toLocaleString()}
               </p>
               <span className="inline-flex items-center gap-1 mt-2 px-3 py-1 rounded-full bg-white/15 text-white text-[11px] font-bold">
@@ -301,7 +301,7 @@ export default function Financials() {
 
           <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs">
             <span className="text-slate-500 dark:text-slate-400 font-semibold">Total Tracked</span>
-            <span className="font-black text-slate-900 dark:text-white">KES 24,500</span>
+            <span className="font-black tabular-nums text-slate-900 dark:text-white">KES 24,500</span>
           </div>
         </div>
 

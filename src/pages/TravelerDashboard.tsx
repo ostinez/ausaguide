@@ -12,6 +12,7 @@ import { supabase } from "@/lib/supabase"
 import type { Booking } from "@/lib/types"
 import { Button } from "@/components/ui/button"
 import { Skeleton, SkeletonDashboard } from "@/components/ui/Skeleton"
+import { toast } from "sonner"
 
 const TravelerCharts = lazy(() => import("@/components/dashboard/TravelerCharts"))
 
@@ -36,6 +37,42 @@ export default function TravelerDashboard() {
   const [bookings, setBookings] = useState<Booking[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [pendingBookingId, setPendingBookingId] = useState<string | null>(() =>
+    localStorage.getItem("pending_booking_id")
+  )
+  const [checkingPayment, setCheckingPayment] = useState(false)
+
+  const handleCheckPendingPayment = async () => {
+    if (!pendingBookingId || checkingPayment) return
+    setCheckingPayment(true)
+    try {
+      const { data, error: queryErr } = await supabase
+        .from("bookings")
+        .select("status, payment_status")
+        .eq("id", pendingBookingId)
+        .maybeSingle()
+
+      if (queryErr) throw queryErr
+
+      if (data?.payment_status === "paid" || data?.status === "confirmed") {
+        localStorage.removeItem("pending_booking_id")
+        setPendingBookingId(null)
+        toast.success("Payment confirmed! Redirecting to your tours.")
+        navigate("/my-tours")
+      } else if (!data || data.status === "failed" || data.status === "cancelled") {
+        localStorage.removeItem("pending_booking_id")
+        setPendingBookingId(null)
+        toast.error("This M-Pesa payment did not complete. Please try booking again.")
+      } else {
+        toast.info("Payment still pending. Please enter your M-Pesa PIN.")
+      }
+    } catch (err: any) {
+      console.error("[TravelerDashboard] Pending payment check error:", err)
+      toast.error(err?.message || "Could not check payment status.")
+    } finally {
+      setCheckingPayment(false)
+    }
+  }
 
   const loadData = useCallback(async () => {
     if (!userId) {
@@ -117,6 +154,23 @@ export default function TravelerDashboard() {
 
   return (
     <div className="space-y-6 pb-16">
+      {/* ── Pending M-Pesa Payment Recovery Banner ── */}
+      {pendingBookingId && (
+        <button
+          type="button"
+          onClick={handleCheckPendingPayment}
+          disabled={checkingPayment}
+          className="w-full text-left rounded-2xl border border-amber-300 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-950/40 px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer hover:bg-amber-100/80 dark:hover:bg-amber-950/60 transition-colors min-h-[48px]"
+        >
+          <span className="text-xs sm:text-sm font-bold text-amber-900 dark:text-amber-200">
+            You have a pending M-Pesa payment. Click here to check status.
+          </span>
+          <span className="text-xs font-extrabold text-[#0D6F73] dark:text-teal-400 shrink-0">
+            {checkingPayment ? "Checking..." : "Check Status →"}
+          </span>
+        </button>
+      )}
+
       {/* ── Top Header: Profile Card ── */}
       <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-center gap-4 min-w-0">
@@ -194,16 +248,16 @@ export default function TravelerDashboard() {
       </Suspense>
 
       {/* ── Bottom Banner: VALUE SAVED WITH AUSAGUIDE ── */}
-      <div className="bg-[#0D6F73] text-white rounded-3xl p-6 sm:p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
+      <div className="bg-[#0D6F73] text-white rounded-3xl p-6 sm:p-8 shadow-[0_1px_3px_rgba(0,0,0,0.02),0_4px_12px_rgba(0,0,0,0.04),0_12px_24px_rgba(0,0,0,0.04)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
         <div className="flex items-start sm:items-center gap-4">
-          <div className="size-12 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
+          <div className="size-12 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
             <ShieldCheck className="size-6 text-[#F4A261]" />
           </div>
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-white/80">
               VALUE SAVED WITH AUSAGUIDE
             </p>
-            <p className="text-2xl sm:text-3xl font-black text-white mt-1">
+            <p className="text-2xl sm:text-3xl font-black tabular-nums text-white mt-1">
               KSh 37,000
             </p>
             <p className="text-xs text-white/80 mt-0.5">
@@ -213,7 +267,7 @@ export default function TravelerDashboard() {
         </div>
 
         <Link to="/financials" className="w-full sm:w-auto shrink-0">
-          <Button className="w-full sm:w-auto min-h-[48px] px-6 rounded-full bg-white text-[#0D6F73] hover:bg-slate-100 font-bold active:scale-95 transition-transform">
+          <Button className="w-full sm:w-auto min-h-[48px] px-6 rounded-2xl bg-white text-[#0D6F73] hover:bg-slate-100 font-bold active:scale-[0.97] transition-transform ease-strong-out">
             <span>See Breakdown</span>
             <ArrowRight className="size-4 ml-1.5" />
           </Button>

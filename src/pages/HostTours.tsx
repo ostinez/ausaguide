@@ -245,22 +245,19 @@ export default function HostTours() {
             ))}
           </div>
         ) : tours.length === 0 ? (
-          <div className="bg-white dark:bg-slate-900 rounded-3xl p-10 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200 dark:border-slate-800 text-center flex flex-col items-center gap-3">
+          <div className="bg-white dark:bg-slate-900 rounded-3xl py-12 px-6 shadow-[0_1px_3px_rgba(0,0,0,0.02),0_4px_12px_rgba(0,0,0,0.04),0_12px_24px_rgba(0,0,0,0.04)] border border-black/5 dark:border-white/10 text-center flex flex-col items-center gap-3">
             <div className="size-14 rounded-2xl bg-[#0D6F73]/10 dark:bg-teal-500/15 text-[#0D6F73] dark:text-teal-400 flex items-center justify-center">
               <Compass className="size-7" />
             </div>
-            <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-              No tours created yet
-            </h3>
             <p className="text-sm text-slate-500 dark:text-slate-400 max-w-sm">
-              Publish your first virtual or in-person experience to start receiving bookings.
+              You haven&apos;t created any tours yet. Share your local knowledge and start earning.
             </p>
             <Link
               to="/host/tours/new"
-              className="mt-2 inline-flex items-center justify-center gap-2 min-h-[48px] px-6 rounded-full bg-[#F4A261] hover:bg-[#e78f48] text-slate-950 font-bold text-sm transition-colors"
+              className="mt-2 inline-flex items-center justify-center gap-2 min-h-[48px] px-6 rounded-full bg-[#F4A261] hover:bg-[#e78f48] text-slate-950 font-bold text-sm transition-transform duration-150 ease-out active:scale-[0.97]"
             >
               <Plus className="size-4" />
-              <span>Create Your First Tour</span>
+              <span>+ Create Tour</span>
             </Link>
           </div>
         ) : (

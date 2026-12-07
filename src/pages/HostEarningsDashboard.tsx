@@ -352,7 +352,7 @@ export default function HostEarningsDashboard() {
                 <p className="text-xs font-semibold uppercase tracking-wider text-white/80">
                   Total Earned
                 </p>
-                <p className="text-3xl sm:text-4xl font-black tracking-tight mt-2">
+                <p className="text-3xl sm:text-4xl font-black tabular-nums tracking-tight mt-2">
                   {fmtKES(totalEarnings)}
                 </p>
                 <p className="text-xs text-white/75 mt-1">
@@ -374,13 +374,13 @@ export default function HostEarningsDashboard() {
           </div>
 
           {/* Pending Payouts - White / Dark Card */}
-          <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200 dark:border-slate-800 flex flex-col justify-between gap-6">
+          <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-[0_1px_3px_rgba(0,0,0,0.02),0_4px_12px_rgba(0,0,0,0.04),0_12px_24px_rgba(0,0,0,0.04)] border border-black/5 dark:border-white/10 flex flex-col justify-between gap-6">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                   Pending Payouts
                 </p>
-                <p className="text-3xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white mt-2">
+                <p className="text-3xl sm:text-4xl font-black tabular-nums tracking-tight text-slate-900 dark:text-white mt-2">
                   {fmtKES(availableForPayout)}
                 </p>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
@@ -432,7 +432,7 @@ export default function HostEarningsDashboard() {
 
           <div className="space-y-3">
             <div className="flex items-baseline justify-between">
-              <span className="text-2xl font-black text-slate-900 dark:text-white">
+              <span className="text-2xl font-black tabular-nums text-slate-900 dark:text-white">
                 {fmtKES(monthlyEarned)}
               </span>
               <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">

@@ -5,7 +5,7 @@ import type { Profile } from '../types';
 export async function fetchProfileById(userId: string): Promise<Profile | null> {
  const { data, error } = await supabase
  .from('profiles')
- .select('*')
+ .select('id, email, full_name, avatar_url, role, bio, location, phone, languages, host_type, is_verified, host_status, verified_guide, created_at, updated_at')
  .eq('id', userId)
  .single();
 
@@ -43,7 +43,7 @@ export async function updateProfile(
 export async function fetchHostProfiles(limit = 6): Promise<Profile[]> {
  const { data, error } = await supabase
  .from('profiles')
- .select('*')
+ .select('id, email, full_name, avatar_url, role, bio, location, phone, languages, host_type, is_verified, host_status, verified_guide, created_at, updated_at')
  .eq('role', 'host')
  .order('full_name')
  .limit(limit);

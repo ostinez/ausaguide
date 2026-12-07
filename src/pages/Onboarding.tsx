@@ -151,7 +151,8 @@ export default function Onboarding() {
         }
         const metaName = profile?.full_name || user.user_metadata?.full_name || ""
         if (metaName) setFullName(metaName)
-        if (profile?.phone) setPhone(profile.phone)
+        const metaPhone = profile?.phone || user.phone || user.user_metadata?.phone || ""
+        if (metaPhone) setPhone(metaPhone)
         if (Array.isArray((profile as any)?.travel_interests) && (profile as any).travel_interests.length > 0) {
           setInterests((profile as any).travel_interests)
         }
@@ -206,7 +207,14 @@ export default function Onboarding() {
         }
 
         if (fullName.trim()) {
-          updates.full_name = fullName.trim()
+          const nfkcName = fullName.normalize("NFKC").trim()
+          const normalizedName = nfkcName.replace(/[^\x00-\x7F]/g, "").trim()
+          if (!normalizedName || normalizedName !== nfkcName) {
+            toast.error("Please use standard English letters for your name.")
+            setSaving(false)
+            return
+          }
+          updates.full_name = normalizedName
         }
 
         const { error } = await supabase

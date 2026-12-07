@@ -1,4 +1,4 @@
-import { useState, lazy, Suspense } from "react"
+import { useEffect, useState, lazy, Suspense } from "react"
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom"
 import { LogOut, Menu, Moon, Plus, Sun, User, X } from "lucide-react"
 import NotificationBell from "@/components/ui/NotificationBell"
@@ -62,6 +62,17 @@ export function DashboardShell({
   const [drawerOpen, setDrawerOpen] = useState(false)
   const isRail = variant === "rail"
 
+  useEffect(() => {
+    if (drawerOpen) {
+      document.body.classList.add("modal-open")
+    } else {
+      document.body.classList.remove("modal-open")
+    }
+    return () => {
+      document.body.classList.remove("modal-open")
+    }
+  }, [drawerOpen])
+
   const handleLogout = async () => {
     try {
       await supabase.auth.signOut()
@@ -113,7 +124,7 @@ export function DashboardShell({
         {sidebarAction && <div className="px-4 pt-4">{sidebarAction}</div>}
 
         {/* Primary Navigation Links */}
-        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1.5" aria-label={`${roleName} navigation`}>
+        <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label={`${roleName} navigation`}>
           {navItems.map((item) => {
             const Icon = item.icon
             const active = isNavItemActive(item, location.pathname, location.search)
@@ -122,7 +133,7 @@ export function DashboardShell({
                 key={item.to}
                 to={item.to}
                 className={cn(
-                  "flex items-center gap-3.5 px-3.5 min-h-[48px] rounded-2xl text-sm font-semibold transition-all",
+                  "w-full flex items-center gap-3.5 px-3.5 py-3 my-0.5 min-h-[48px] rounded-2xl text-sm font-semibold transition-all",
                   active
                     ? "bg-[#0D6F73] text-white shadow-sm"
                     : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
@@ -257,10 +268,10 @@ export function DashboardShell({
       {drawerOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-black/50 backdrop-blur-xs"
+            className="fixed inset-0 bg-black/40 backdrop-blur-sm transition-opacity duration-300 ease-out"
             onClick={() => setDrawerOpen(false)}
           />
-          <aside className="relative z-10 w-72 max-w-[85vw] h-full bg-white dark:bg-slate-950 border-r border-slate-200 dark:border-slate-800 flex flex-col shadow-2xl animate-in slide-in-from-left duration-200">
+          <aside className="relative z-10 w-72 max-w-[85vw] h-full bg-white dark:bg-slate-950 border-r border-black/5 dark:border-white/10 flex flex-col shadow-[0_24px_48px_rgba(0,0,0,0.2)] origin-bottom transition-transform duration-300 ease-spring translate-x-0">
             <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-800">
               <Link
                 to="/"
@@ -297,7 +308,7 @@ export function DashboardShell({
               </div>
             )}
 
-            <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1.5" aria-label={`${roleName} mobile drawer`}>
+            <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label={`${roleName} mobile drawer`}>
               {navItems.map((item) => {
                 const Icon = item.icon
                 const active = isNavItemActive(item, location.pathname, location.search)
@@ -307,7 +318,7 @@ export function DashboardShell({
                     to={item.to}
                     onClick={() => setDrawerOpen(false)}
                     className={cn(
-                      "flex items-center gap-3.5 px-3.5 min-h-[48px] rounded-2xl text-sm font-semibold transition-all",
+                      "w-full flex items-center gap-3.5 px-3.5 py-3 my-0.5 min-h-[48px] rounded-2xl text-sm font-semibold transition-all",
                       active
                         ? "bg-[#0D6F73] text-white shadow-sm"
                         : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"

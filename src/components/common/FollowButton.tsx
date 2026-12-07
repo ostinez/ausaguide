@@ -113,7 +113,12 @@ export function FollowButton({
       return
     }
 
+    const prevStatus = status
+    // Optimistically update UI immediately
+    setStatus("accepted")
+    if (onStatusChange) onStatusChange("accepted")
     setLoading(true)
+
     try {
       const res = await followUser(currentUserId, targetUserId)
       setStatus(res.status)
@@ -125,6 +130,9 @@ export function FollowButton({
         toast.success(`You are now following ${targetUserName}!`)
       }
     } catch (err: any) {
+      // Revert optimistic state on failure
+      setStatus(prevStatus)
+      if (onStatusChange) onStatusChange(prevStatus)
       console.error("[FollowButton] Follow failed:", err)
       toast.error(err.message || "Failed to send follow request.")
     } finally {
@@ -139,13 +147,19 @@ export function FollowButton({
 
     if (!currentUserId) return
 
+    const prevStatus = status
+    // Optimistically update UI immediately
+    setStatus("none")
+    if (onStatusChange) onStatusChange("none")
     setLoading(true)
+
     try {
       await unfollowUser(currentUserId, targetUserId)
-      setStatus("none")
-      if (onStatusChange) onStatusChange("none")
       toast.success(`Unfollowed ${targetUserName}.`)
     } catch (err: any) {
+      // Revert optimistic state on failure
+      setStatus(prevStatus)
+      if (onStatusChange) onStatusChange(prevStatus)
       console.error("[FollowButton] Unfollow failed:", err)
       toast.error(err.message || "Failed to unfollow user.")
     } finally {

@@ -353,10 +353,9 @@ export function ChatWindow({
 
     const text = inputVal.trim()
 
-    // ── Disintermediation / Phone number filter ──
-    const digitsOnly = text.replace(/\D/g, "")
-    const hasPhoneNumber = digitsOnly.length >= 10 || /(?:(?:\+?254|0)[17]\d{8})/.test(text.replace(/[\s\-_.]/g, ""))
-    if (hasPhoneNumber) {
+    // ── Disintermediation / Phone number filter (linear-time O(n)) ──
+    const strippedText = text.replace(/[\s\-()_.]/g, "")
+    if (/\d{9,}/.test(strippedText) || /^\+?[0-9\s\-()]{9,15}$/.test(text)) {
       toast.error("For your security, phone numbers cannot be shared in chat.")
       return
     }

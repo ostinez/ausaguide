@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react"
 import { useParams, Link, useNavigate, useLocation } from "react-router-dom"
+import { VerificationBadge } from "@/components/common/VerificationBadge"
 import {
  ArrowLeft,
  MapPin,
  ShieldCheck,
  Clock,
  Users,
- BadgeCheck,
  CheckCircle2,
  Globe,
  Wifi,
@@ -606,7 +606,11 @@ export default function TourDetailPage() {
                     </Link>
                     {tour.host?.is_verified && (
                       <span className="flex items-center gap-1 rounded-full border border-[#0D6F73]/30 bg-[#0D6F73]/10 dark:bg-teal-500/15 px-2.5 py-0.5 text-xs font-medium text-[#0D6F73] dark:text-teal-400">
-                        <BadgeCheck className="size-3" />
+                        <VerificationBadge
+                          status={tour.host?.host_tier || "local_host"}
+                          size="sm"
+                          className="text-[#0D6F73] dark:text-teal-400"
+                        />
                         Verified Host
                       </span>
                     )}

@@ -1,9 +1,11 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { ArrowLeft, BookOpen, Loader2, Plus, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 import CoverImageUploader from "@/components/ui/CoverImageUploader"
 import { supabase } from "@/lib/supabase"
+
+const JOURNAL_DRAFT_KEY = "ausaguide_journal_draft"
 
 interface ChapterDraft {
   id: string
@@ -20,6 +22,39 @@ export default function JournalCreate() {
     { id: "ch-1", title: "Chapter 1", body: "" },
   ])
   const [publishing, setPublishing] = useState(false)
+
+  // Restore draft on mount
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(JOURNAL_DRAFT_KEY)
+      if (!raw) return
+      const parsed = JSON.parse(raw)
+      if (parsed.title || parsed.summary || parsed.coverImage || parsed.chapters?.some((c: any) => c.body)) {
+        if (parsed.coverImage) setCoverImage(parsed.coverImage)
+        if (parsed.title) setTitle(parsed.title)
+        if (parsed.summary) setSummary(parsed.summary)
+        if (Array.isArray(parsed.chapters) && parsed.chapters.length > 0) setChapters(parsed.chapters)
+        toast.info("Draft restored.")
+      }
+    } catch {
+      // ignore corrupt draft
+    }
+  }, [])
+
+  // Debounced autosave (500ms)
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      try {
+        localStorage.setItem(
+          JOURNAL_DRAFT_KEY,
+          JSON.stringify({ coverImage, title, summary, chapters })
+        )
+      } catch {
+        // ignore quota errors
+      }
+    }, 500)
+    return () => clearTimeout(timer)
+  }, [coverImage, title, summary, chapters])
 
   const handleAddChapter = () => {
     setChapters((prev) => [
@@ -86,6 +121,12 @@ export default function JournalCreate() {
 
       if (error) throw error
 
+      try {
+        localStorage.removeItem(JOURNAL_DRAFT_KEY)
+      } catch {
+        // ignore
+      }
+
       toast.success("Story published to your Travel Journal!", { id: toastId })
       navigate("/journal")
     } catch (err: any) {
@@ -130,7 +171,7 @@ export default function JournalCreate() {
               Cover Image
             </h2>
           </div>
-          <CoverImageUploader value={coverImage} onChange={setCoverImage} />
+          <CoverImageUploader value={coverImage} onChange={setCoverImage} maxSizeMB={5} />
         </section>
 
         {/* Step 2: Title & Short Summary */}

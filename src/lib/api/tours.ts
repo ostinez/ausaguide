@@ -433,7 +433,7 @@ export async function createTour(tourData: Partial<Tour>): Promise<Tour> {
   const { data: fallbackData, error: fallbackErr } = await supabase
     .from("tours")
     .insert(insertPayload)
-    .select("*")
+    .select("id, host_id, title, description, short_description, price, currency, duration_hours, max_guests, location_name, latitude, longitude, category, tour_type, images, highlights, status, is_published, created_at, updated_at")
     .single()
 
   if (fallbackErr) throw fallbackErr

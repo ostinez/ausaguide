@@ -150,14 +150,16 @@ export default function MyTours() {
           </div>
         )
       ) : filteredBookings.length === 0 ? (
-        <div className="bg-white dark:bg-slate-900 rounded-3xl p-12 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 dark:border-slate-800 flex flex-col items-center text-center gap-3">
+        <div className="bg-white dark:bg-slate-900 rounded-3xl py-12 px-6 shadow-[0_1px_3px_rgba(0,0,0,0.02),0_4px_12px_rgba(0,0,0,0.04),0_12px_24px_rgba(0,0,0,0.04)] border border-black/5 dark:border-white/10 flex flex-col items-center text-center gap-3">
           <div className="size-12 rounded-2xl bg-[#0D6F73]/10 text-[#0D6F73] flex items-center justify-center">
             <Calendar className="size-5" />
           </div>
-          <p className="font-bold text-slate-800 dark:text-slate-100">No {activeTab} tours</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400 max-w-sm">
+            No trips booked yet. Your next adventure is waiting!
+          </p>
           <Link to="/tours">
-            <Button className="rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-xs font-bold">
-              Explore Tours <ArrowRight className="size-3.5 ml-1.5" />
+            <Button className="min-h-[48px] px-6 rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-sm font-bold">
+              Explore Tours <ArrowRight className="size-4 ml-1.5" />
             </Button>
           </Link>
         </div>

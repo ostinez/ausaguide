@@ -72,13 +72,17 @@ export interface Journal {
 }
 
 // ─── Posts ────────────────────────────────────────────────────────────────────
-export async function fetchPosts(): Promise<Post[]> {
+export async function fetchPosts(offset = 0, limit = 20): Promise<Post[]> {
+  const from = offset
+  const to = offset + limit - 1
+
   // Layer 1: Try rich query with related tables
   try {
     const { data, error } = await supabase
       .from("posts")
       .select("*, author:profiles(full_name, avatar_url, role, host_tier), likes(user_id, created_at, profile:profiles(full_name, avatar_url)), saves(user_id), comments(id)")
       .order("created_at", { ascending: false })
+      .range(from, to)
 
     if (!error && data) {
       return data.map((row: any) => ({
@@ -107,6 +111,7 @@ export async function fetchPosts(): Promise<Post[]> {
       .from("posts")
       .select("*, author:profiles(full_name, avatar_url, role, host_tier)")
       .order("created_at", { ascending: false })
+      .range(from, to)
 
     if (!error && data) {
       return data.map((row: any) => ({
@@ -129,8 +134,9 @@ export async function fetchPosts(): Promise<Post[]> {
   try {
     const { data, error } = await supabase
       .from("posts")
-      .select("*")
+      .select("id, user_id, content, image_url, image_urls, view_count, instagram, tiktok, facebook, reddit, created_at, updated_at")
       .order("created_at", { ascending: false })
+      .range(from, to)
 
     if (!error && data) {
       return data.map((row: any) => ({

@@ -133,7 +133,7 @@ export function StoriesRow() {
         onChange={handleFilePick}
       />
 
-      <div className="flex items-center gap-4 overflow-x-auto pb-1">
+      <div className="flex items-center gap-4 overflow-x-auto pb-1 pr-4 mask-fade-right">
         {/* First item: + Your Story */}
         <button
           type="button"

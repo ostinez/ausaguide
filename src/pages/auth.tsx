@@ -641,11 +641,24 @@ export function SignUpForm() {
  return
  }
 
- const nameErr = validateName(name)
+ // Normalize & strip non-ASCII characters to prevent Unicode clone spoofing
+ const nfkcName = name.normalize("NFKC").trim()
+ const normalizedName = nfkcName.replace(/[^\x00-\x7F]/g, "").trim()
+ const nfkcUser = username.normalize("NFKC").trim().toLowerCase()
+ const normalizedUsername = nfkcUser.replace(/[^\x00-\x7F]/g, "").trim()
+
+ if (!normalizedName || normalizedName !== nfkcName || !normalizedUsername || normalizedUsername !== nfkcUser) {
+   const msg = "Please use standard English letters for your name."
+   setError(msg)
+   toast.error(msg)
+   return
+ }
+
+ const nameErr = validateName(normalizedName)
  if (nameErr) { setError(nameErr); return }
  const emailErr = validateEmail(email)
  if (emailErr) { setError(emailErr); return }
- const userErr = validateUsername(username)
+ const userErr = validateUsername(normalizedUsername)
  if (userErr) { setError(userErr); return }
  const passErr = validatePassword(password)
  if (passErr) { setError(passErr); return }
@@ -683,7 +696,7 @@ export function SignUpForm() {
  const { data: existingUser } = await supabase
  .from("profiles")
  .select("id")
- .eq("username", username.trim().toLowerCase())
+ .eq("username", normalizedUsername)
  .maybeSingle()
 
  if (existingUser) {
@@ -699,8 +712,8 @@ export function SignUpForm() {
  options: {
  emailRedirectTo: window.location.origin + "/auth/callback",
  data: {
- full_name: name.trim(),
- username: username.trim().toLowerCase(),
+ full_name: normalizedName,
+ username: normalizedUsername,
  role: null,
  newsletter_opt_in: subscribeNewsletter,
  terms_agreed: true,

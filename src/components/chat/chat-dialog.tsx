@@ -361,9 +361,8 @@ export function ChatDialog({
  const activeThread = threads.find((t) => t.id === selectedThreadId)
  if (!content || !activeThread || sending) return
 
- const digitsOnly = inputValue.replace(/\D/g, "")
- const hasPhoneNumber = digitsOnly.length >= 10 || /(?:(?:\+?254|0)[17]\d{8})/.test(inputValue.replace(/[\s\-_.]/g, ""))
- if (hasPhoneNumber) {
+ const strippedValue = inputValue.replace(/[\s\-()_.]/g, "")
+ if (/\d{9,}/.test(strippedValue) || /^\+?[0-9\s\-()]{9,15}$/.test(inputValue.trim())) {
  toast.error("For your security, phone numbers cannot be shared in chat.")
  return
  }

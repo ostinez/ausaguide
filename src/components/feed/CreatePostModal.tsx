@@ -1,4 +1,4 @@
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { ImagePlus, Loader2, Wallet, X } from "lucide-react"
 import { toast } from "sonner"
 import { supabase } from "@/lib/supabase"
@@ -12,6 +12,8 @@ interface CreatePostModalProps {
   onPostCreated?: (post: Post) => void
 }
 
+const POST_DRAFT_KEY = "ausaguide_feed_post_draft"
+
 export function CreatePostModal({ open, onClose, onPostCreated }: CreatePostModalProps) {
   const [content, setContent] = useState("")
   const [photoUrls, setPhotoUrls] = useState<string[]>([])
@@ -23,12 +25,73 @@ export function CreatePostModal({ open, onClose, onPostCreated }: CreatePostModa
   const [submitting, setSubmitting] = useState(false)
   const fileInputRef = useRef<HTMLInputElement | null>(null)
 
+  useEffect(() => {
+    if (open) {
+      document.body.classList.add("modal-open")
+    } else {
+      document.body.classList.remove("modal-open")
+    }
+    return () => {
+      document.body.classList.remove("modal-open")
+    }
+  }, [open])
+
+  useEffect(() => {
+    if (!open) return
+    try {
+      const raw = localStorage.getItem(POST_DRAFT_KEY)
+      if (!raw) return
+      const parsed = JSON.parse(raw)
+      if (parsed.content || parsed.transportBudget || parsed.foodBudget || parsed.activitiesBudget) {
+        if (parsed.content) setContent(parsed.content)
+        if (typeof parsed.showBudget === "boolean") setShowBudget(parsed.showBudget)
+        if (parsed.transportBudget) setTransportBudget(parsed.transportBudget)
+        if (parsed.foodBudget) setFoodBudget(parsed.foodBudget)
+        if (parsed.activitiesBudget) setActivitiesBudget(parsed.activitiesBudget)
+        toast.info("Draft restored.")
+      }
+    } catch {
+      // ignore
+    }
+  }, [open])
+
+  useEffect(() => {
+    if (open) {
+      document.body.classList.add("modal-open")
+    } else {
+      document.body.classList.remove("modal-open")
+    }
+    return () => {
+      document.body.classList.remove("modal-open")
+    }
+  }, [open])
+
+  useEffect(() => {
+    if (!open) return
+    const timer = setTimeout(() => {
+      try {
+        localStorage.setItem(
+          POST_DRAFT_KEY,
+          JSON.stringify({ content, showBudget, transportBudget, foodBudget, activitiesBudget })
+        )
+      } catch {
+        // ignore
+      }
+    }, 500)
+    return () => clearTimeout(timer)
+  }, [open, content, showBudget, transportBudget, foodBudget, activitiesBudget])
+
   if (!open) return null
 
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files ?? [])
     e.target.value = ""
     if (files.length === 0) return
+
+    if (files.some((file) => file.size > 5 * 1024 * 1024)) {
+      toast.error("Image must be less than 5MB.")
+      return
+    }
 
     setUploadingPhotos(true)
     try {
@@ -49,13 +112,20 @@ export function CreatePostModal({ open, onClose, onPostCreated }: CreatePostModa
     setPhotoUrls((prev) => prev.filter((_, i) => i !== index))
   }
 
-  const resetAndClose = () => {
+  const resetAndClose = (clearDraft = false) => {
     setContent("")
     setPhotoUrls([])
     setShowBudget(false)
     setTransportBudget("")
     setFoodBudget("")
     setActivitiesBudget("")
+    if (clearDraft) {
+      try {
+        localStorage.removeItem(POST_DRAFT_KEY)
+      } catch {
+        // ignore
+      }
+    }
     onClose()
   }
 
@@ -94,7 +164,7 @@ export function CreatePostModal({ open, onClose, onPostCreated }: CreatePostModa
       onPostCreated?.(created)
       window.dispatchEvent(new CustomEvent("ausaguide:post-created", { detail: created }))
       toast.success("Posted to Community Feed!")
-      resetAndClose()
+      resetAndClose(true)
     } catch (err: any) {
       console.error("Failed to create post:", err)
       toast.error(err?.message || "Failed to create post.")
@@ -105,13 +175,13 @@ export function CreatePostModal({ open, onClose, onPostCreated }: CreatePostModa
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
-      onClick={resetAndClose}
+      className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 transition-opacity duration-300 ease-out"
+      onClick={() => resetAndClose(false)}
     >
       <form
         onSubmit={handleSubmit}
         onClick={(e) => e.stopPropagation()}
-        className="w-full sm:max-w-lg bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-5 max-h-[90vh] overflow-y-auto"
+        className="w-full sm:max-w-lg bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl border border-black/5 dark:border-white/10 shadow-[0_24px_48px_rgba(0,0,0,0.2)] p-6 space-y-5 max-h-[90vh] overflow-y-auto origin-bottom transition-transform duration-300 ease-spring translate-y-0"
       >
         <div className="flex items-center justify-between">
           <h3 className="text-lg font-extrabold text-slate-900 dark:text-white">
@@ -119,7 +189,7 @@ export function CreatePostModal({ open, onClose, onPostCreated }: CreatePostModa
           </h3>
           <button
             type="button"
-            onClick={resetAndClose}
+            onClick={() => resetAndClose(false)}
             aria-label="Close post creator"
             className="size-10 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center cursor-pointer"
           >

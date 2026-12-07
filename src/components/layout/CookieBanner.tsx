@@ -35,7 +35,7 @@ export function CookieBanner() {
       role="dialog"
       aria-live="polite"
       aria-label="Cookie consent banner"
-      className="fixed bottom-0 left-0 right-0 z-[9999] animate-in slide-in-from-bottom-4 duration-500"
+      className="fixed bottom-0 left-0 right-0 z-[9999] animate-in slide-in-from-bottom-4 duration-300 ease-out"
     >
       {/* Backdrop blur strip */}
       <div className="w-full bg-[#0c1a19]/95 backdrop-blur-xl border-t border-[#235E5D]/50 shadow-2xl shadow-black/60">

@@ -16,21 +16,13 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { supabase } from "@/lib/supabase"
 import type { Booking } from "@/lib/types"
 import { toast } from "sonner"
-import { cn } from "@/lib/utils"
+import { cn, formatMpesaPhone } from "@/lib/utils"
 
 interface EditBookingModalProps {
   isOpen: boolean
   onClose: () => void
   booking: Booking
   onSuccess: () => void
-}
-
-function normalizePhone(raw: string): string {
-  const digits = raw.replace(/\D/g, "")
-  if (digits.startsWith("254") && digits.length === 12) return digits
-  if (digits.startsWith("0") && digits.length === 10) return "254" + digits.slice(1)
-  if (digits.length === 9) return "254" + digits
-  return digits
 }
 
 export function EditBookingModal({
@@ -94,7 +86,7 @@ export function EditBookingModal({
     try {
       // CASE 1: Price difference > 0 (Upgrade or extra guests -> Trigger M-Pesa STK Push)
       if (priceDifference > 0) {
-        const formattedPhone = normalizePhone(phone)
+        const formattedPhone = formatMpesaPhone(phone)
         if (!/^254[17]\d{8}$/.test(formattedPhone)) {
           setErrorMessage("Please enter a valid Kenyan Safaricom phone number (e.g. 0712345678 or 254712345678).")
           setLoading(false)

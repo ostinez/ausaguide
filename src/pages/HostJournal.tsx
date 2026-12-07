@@ -41,7 +41,7 @@ export default function HostJournal() {
 
         const { data, error } = await supabase
           .from("journals")
-          .select("*")
+          .select("id, title, content, image_url, created_at")
           .eq("user_id", uid)
           .order("created_at", { ascending: false })
 

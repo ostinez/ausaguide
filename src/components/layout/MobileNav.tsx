@@ -136,7 +136,7 @@ export function MobileNav() {
         key={item.label}
         to={item.path}
         className={cn(
-          "relative flex flex-col items-center justify-center flex-1 h-full min-w-[52px] min-h-[44px] px-1 transition-all duration-200 rounded-xl touch-manipulation",
+          "relative flex flex-col items-center justify-center flex-1 h-16 min-h-[48px] w-full transition-all duration-200 touch-manipulation",
           isActive
             ? "text-[#0D6F73] dark:text-teal-400 font-bold"
             : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white active:scale-95"
@@ -164,7 +164,7 @@ export function MobileNav() {
         aria-label="Mobile navigation"
         className="fixed bottom-0 left-0 right-0 w-full z-40 bg-white/95 dark:bg-slate-950/95 backdrop-blur-lg border-t border-slate-200/80 dark:border-slate-800 lg:hidden shadow-[0_-4px_20px_rgba(0,0,0,0.06)] pb-[env(safe-area-inset-bottom,0px)]"
       >
-        <div className="flex items-center justify-around h-16 px-1 max-w-lg mx-auto">
+        <div className="flex items-stretch justify-around h-16 max-w-lg mx-auto">
           {leftItems.map(renderNavItem)}
 
           {isLoggedIn && (

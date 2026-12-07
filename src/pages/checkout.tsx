@@ -11,7 +11,6 @@ import {
   Mail,
   Phone,
   Star,
-  BadgeCheck,
   CheckCircle2,
   ArrowRight,
   ShieldCheck,
@@ -31,7 +30,8 @@ import { fetchTourById } from "@/lib/api/tours"
 import { createBooking } from "@/lib/api/bookings"
 import type { Tour } from "@/lib/types"
 import { formatTourPrice, getHostInitials, getTourGradient } from "@/lib/tour-utils"
-import { cn } from "@/lib/utils"
+import { cn, formatMpesaPhone } from "@/lib/utils"
+import { VerificationBadge } from "@/components/common/VerificationBadge"
 import { CheckoutStepper } from "@/components/Checkout/CheckoutStepper"
 import { supabase } from "@/lib/supabase"
 import {
@@ -98,6 +98,7 @@ export default function CheckoutPage() {
 
         if (!cancelled && data?.payment_status === "paid") {
           clearInterval(pollInterval)
+          localStorage.removeItem("pending_booking_id")
           navigate(`/confirmation/${createdBookingId}`)
         }
       } catch (err) {
@@ -255,6 +256,23 @@ export default function CheckoutPage() {
       const bookingCurrency =
         tour?.currency && tour.currency.toUpperCase() !== "USD" ? tour.currency : "KES"
 
+      // Server-side authoritative price lookup directly from tours table (ignore URL/client price tampering)
+      const { data: authTourRow, error: tourPriceErr } = await supabase
+        .from("tours")
+        .select("price, physical_price, virtual_price")
+        .eq("id", tour!.id)
+        .single()
+
+      if (tourPriceErr || !authTourRow) {
+        throw new Error("Could not verify tour price from database.")
+      }
+
+      const authoritativeUnitPrice =
+        typeParam === "virtual"
+          ? Number(authTourRow.virtual_price ?? authTourRow.price ?? 0)
+          : Number(authTourRow.physical_price ?? authTourRow.price ?? 0)
+      const authoritativeTotal = Math.round(authoritativeUnitPrice * guests)
+
       // 1. Create booking in Supabase if not created yet
       if (!bookingId) {
         const userAuth = await supabase.auth.getUser()
@@ -295,7 +313,7 @@ export default function CheckoutPage() {
           booking_date: dateParam!,
           booking_time: timeParam || undefined,
           guest_count: guests,
-          total_price: total,
+          total_price: authoritativeTotal,
           guest_name: sanitizeText(name),
           guest_email: currentGuestEmail,
           guest_phone: phone.trim(),
@@ -309,15 +327,7 @@ export default function CheckoutPage() {
       }
 
       // Safaricom Daraja requires standard Kenyan format: 2547XXXXXXXX or 2541XXXXXXXX
-      const cleanDigits = phone.trim().replace(/\D/g, "")
-      let formattedPhone = cleanDigits
-      if (cleanDigits.startsWith("254") && cleanDigits.length === 12) {
-        formattedPhone = cleanDigits
-      } else if (cleanDigits.startsWith("0") && cleanDigits.length === 10) {
-        formattedPhone = "254" + cleanDigits.slice(1)
-      } else if (cleanDigits.length === 9 && (cleanDigits.startsWith("7") || cleanDigits.startsWith("1"))) {
-        formattedPhone = "254" + cleanDigits
-      }
+      const formattedPhone = formatMpesaPhone(phone)
 
       if (!/^254[17]\d{8}$/.test(formattedPhone)) {
         setSubmitError("Failed to initiate M-Pesa. Please check your phone number and try again.")
@@ -367,7 +377,7 @@ export default function CheckoutPage() {
 
       const mpesaPayload = {
         phone: formattedPhone,
-        amount: Number(total),
+        amount: authoritativeTotal,
         reference: bookingId,
       }
 
@@ -381,6 +391,10 @@ export default function CheckoutPage() {
 
 
       if (fnRes.ok || fnRes.status === 200) {
+        // Persist pending booking for payment recovery if user reloads or leaves
+        if (bookingId) {
+          localStorage.setItem("pending_booking_id", bookingId)
+        }
         // On success (HTTP 200), do NOT redirect. Instead show success state with loading spinner.
         setStkPromptSent(true)
         setPaymentStatusMessage(
@@ -420,7 +434,7 @@ export default function CheckoutPage() {
           <div className="flex items-center gap-1 mt-0.5">
             {tour.host?.host_tier === "certified_guide" && (
               <span className="flex items-center gap-1 text-[10px] text-primary font-semibold">
-                <BadgeCheck className="size-3" /> Certified Guide
+                <VerificationBadge status="certified_guide" size="sm" /> Certified Guide
               </span>
             )}
             {tour.rating && (

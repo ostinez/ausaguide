@@ -31,7 +31,7 @@ export async function createNotification(
  link: link ?? null,
  read: false,
  })
- .select("*")
+ .select("id, user_id, message, type, booking_id, title, link, read, created_at")
  .single()
 
  if (error) throw error
@@ -41,7 +41,7 @@ export async function createNotification(
 export async function fetchNotifications(userId: string): Promise<Notification[]> {
  const { data, error } = await supabase
  .from("notifications")
- .select("*")
+ .select("id, user_id, message, type, booking_id, title, link, read, created_at")
  .eq("user_id", userId)
  .order("created_at", { ascending: false })
 

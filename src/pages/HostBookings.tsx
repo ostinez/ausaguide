@@ -39,7 +39,7 @@ export default function HostBookings() {
 
       const { data, error } = await supabase
         .from("bookings")
-        .select("*, tour:tours(id, title, images, location_name, category, tour_type), guest:profiles!bookings_guest_id_fkey(full_name, avatar_url)")
+        .select("id, tour_id, host_id, guest_id, guest_name, total_price, status, booking_date, created_at, tour:tours(id, title, images, location_name, category, tour_type), guest:profiles!bookings_guest_id_fkey(full_name, avatar_url)")
         .eq("host_id", hostId)
         .order("created_at", { ascending: false })
 
@@ -164,16 +164,19 @@ export default function HostBookings() {
 
       {/* Booking Cards */}
       {displayedBookings.length === 0 ? (
-        <div className="bg-white dark:bg-slate-900 rounded-3xl p-10 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200 dark:border-slate-800 text-center space-y-2">
+        <div className="bg-white dark:bg-slate-900 rounded-3xl py-12 px-6 shadow-[0_1px_3px_rgba(0,0,0,0.02),0_4px_12px_rgba(0,0,0,0.04),0_12px_24px_rgba(0,0,0,0.04)] border border-black/5 dark:border-white/10 text-center flex flex-col items-center gap-3">
           <Inbox className="size-10 text-slate-300 dark:text-slate-600 mx-auto" />
-          <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
-            {activeTab === "pending" ? "No pending requests" : "No upcoming bookings"}
-          </h2>
           <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
             {activeTab === "pending"
-              ? "New traveler booking requests for your tours will appear here."
-              : "Confirmed tours will appear here once you accept incoming requests."}
+              ? "You're all caught up! No pending requests right now. Create a new tour to attract more travelers."
+              : "No upcoming confirmed tours yet. Create a new tour to attract more travelers."}
           </p>
+          <Link
+            to="/host/tours/new"
+            className="mt-1 min-h-[48px] px-6 rounded-full bg-[#F4A261] hover:bg-[#e78f48] text-slate-950 text-sm font-bold inline-flex items-center justify-center transition-transform duration-150 ease-out active:scale-[0.97]"
+          >
+            + Create Tour
+          </Link>
         </div>
       ) : (
         <div className="space-y-4">

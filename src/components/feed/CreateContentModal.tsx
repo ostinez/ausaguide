@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useLocation, useNavigate } from "react-router-dom"
 import { BookOpen, CirclePlus, MapPin, PenSquare, X } from "lucide-react"
 import { CreatePostModal } from "@/components/feed/CreatePostModal"
@@ -13,6 +13,17 @@ export function CreateContentModal({ open, onClose }: CreateContentModalProps) {
   const location = useLocation()
   const [postModalOpen, setPostModalOpen] = useState(false)
   const isHost = localStorage.getItem("user_role") === "host"
+
+  useEffect(() => {
+    if (open) {
+      document.body.classList.add("modal-open")
+    } else {
+      document.body.classList.remove("modal-open")
+    }
+    return () => {
+      document.body.classList.remove("modal-open")
+    }
+  }, [open])
 
   const handleAddToStory = () => {
     onClose()
@@ -37,12 +48,12 @@ export function CreateContentModal({ open, onClose }: CreateContentModalProps) {
     <>
       {open && (
         <div
-          className="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-150"
+          className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 transition-opacity duration-300 ease-out"
           onClick={onClose}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full sm:max-w-md bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-4 animate-in slide-in-from-bottom-4 duration-200"
+            className="w-full sm:max-w-md bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl border border-black/5 dark:border-white/10 shadow-[0_24px_48px_rgba(0,0,0,0.2)] p-6 space-y-4 origin-bottom transition-transform duration-300 ease-spring translate-y-0"
           >
             <div className="flex items-center justify-between">
               <div>
@@ -68,7 +79,7 @@ export function CreateContentModal({ open, onClose }: CreateContentModalProps) {
               <button
                 type="button"
                 onClick={handleAddToStory}
-                className="w-full min-h-[72px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#FAF9F6] dark:bg-slate-800/60 hover:border-[#0D6F73] p-4 flex items-center gap-4 text-left transition-all cursor-pointer active:scale-[0.98]"
+                className="w-full min-h-[72px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#FAF9F6] dark:bg-slate-800/60 hover:border-[#0D6F73] p-4 flex items-center gap-4 text-left transition-all ease-strong-out cursor-pointer active:scale-[0.97]"
               >
                 <div className="size-12 rounded-2xl bg-[#F4A261]/20 text-[#d97d34] dark:text-[#F4A261] flex items-center justify-center shrink-0">
                   <CirclePlus className="size-6" />
@@ -87,7 +98,7 @@ export function CreateContentModal({ open, onClose }: CreateContentModalProps) {
               <button
                 type="button"
                 onClick={handleWriteJournal}
-                className="w-full min-h-[72px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#FAF9F6] dark:bg-slate-800/60 hover:border-[#0D6F73] p-4 flex items-center gap-4 text-left transition-all cursor-pointer active:scale-[0.98]"
+                className="w-full min-h-[72px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#FAF9F6] dark:bg-slate-800/60 hover:border-[#0D6F73] p-4 flex items-center gap-4 text-left transition-all ease-strong-out cursor-pointer active:scale-[0.97]"
               >
                 <div className="size-12 rounded-2xl bg-[#0D6F73]/10 dark:bg-teal-500/20 text-[#0D6F73] dark:text-teal-400 flex items-center justify-center shrink-0">
                   <BookOpen className="size-6" />
@@ -106,7 +117,7 @@ export function CreateContentModal({ open, onClose }: CreateContentModalProps) {
               <button
                 type="button"
                 onClick={handleCreatePost}
-                className="w-full min-h-[72px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#FAF9F6] dark:bg-slate-800/60 hover:border-[#0D6F73] p-4 flex items-center gap-4 text-left transition-all cursor-pointer active:scale-[0.98]"
+                className="w-full min-h-[72px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#FAF9F6] dark:bg-slate-800/60 hover:border-[#0D6F73] p-4 flex items-center gap-4 text-left transition-all ease-strong-out cursor-pointer active:scale-[0.97]"
               >
                 <div className="size-12 rounded-2xl bg-[#0D6F73] text-white flex items-center justify-center shrink-0">
                   <PenSquare className="size-6" />
@@ -129,7 +140,7 @@ export function CreateContentModal({ open, onClose }: CreateContentModalProps) {
                     onClose()
                     navigate("/host/tours/new")
                   }}
-                  className="w-full min-h-[72px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#FAF9F6] dark:bg-slate-800/60 hover:border-[#0D6F73] p-4 flex items-center gap-4 text-left transition-all cursor-pointer active:scale-[0.98]"
+                  className="w-full min-h-[72px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#FAF9F6] dark:bg-slate-800/60 hover:border-[#0D6F73] p-4 flex items-center gap-4 text-left transition-all ease-strong-out cursor-pointer active:scale-[0.97]"
                 >
                   <div className="size-12 rounded-2xl bg-[#F4A261] text-slate-950 flex items-center justify-center shrink-0">
                     <MapPin className="size-6" />

@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react"
-import { useSearchParams, useNavigate } from "react-router-dom"
+import { Link, useSearchParams, useNavigate } from "react-router-dom"
 import { Send, MessageSquare, ShieldAlert, CheckCircle2, Clock, Loader2 } from "lucide-react"
 import { supabase } from "@/lib/supabase"
 import { findOrCreateDirectConversation } from "@/lib/api/follows"
@@ -245,6 +245,14 @@ export default function MessagesPage() {
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!draft.trim() || !selectedHost || selectedHost.isCompleted || !userId || sending) return
+
+    // Linear-time phone number check (prevents ReDoS & off-platform phone sharing)
+    const stripped = draft.replace(/[\s\-()_.]/g, "")
+    if (/\d{9,}/.test(stripped) || /^\+?[0-9\s\-()]{9,15}$/.test(draft.trim())) {
+      toast.error("For your security, phone numbers cannot be shared in chat.")
+      return
+    }
+
     setSending(true)
     try {
       const convId =
@@ -427,12 +435,17 @@ export default function MessagesPage() {
           {loading ? (
             <p className="text-xs text-slate-500 dark:text-slate-400 py-6 text-center">Loading hosts...</p>
           ) : hosts.length === 0 ? (
-            <div className="py-10 text-center space-y-2">
+            <div className="py-12 text-center space-y-3 flex flex-col items-center">
               <MessageSquare className="size-8 text-slate-300 dark:text-slate-600 mx-auto" />
-              <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">No active host chats yet</p>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                Book a tour to unlock direct messaging and live video calls.
+              <p className="text-xs text-slate-500 dark:text-slate-400 max-w-xs">
+                No active chats. Book a tour to unlock direct messaging with your host.
               </p>
+              <Link
+                to="/tours"
+                className="min-h-[48px] px-6 rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-xs font-bold inline-flex items-center justify-center transition-transform duration-150 ease-out active:scale-[0.97]"
+              >
+                Explore Tours
+              </Link>
             </div>
           ) : (
             <div className="space-y-2">
@@ -530,7 +543,7 @@ export default function MessagesPage() {
           </p>
 
           {/* Message Thread */}
-          <div className="space-y-3 bg-[#FAF9F6] dark:bg-slate-950 rounded-2xl p-4 border border-slate-200/60 dark:border-slate-800 min-h-[160px] max-h-[40dvh] sm:max-h-72 overflow-y-auto">
+          <div className="space-y-3 bg-[#FAF9F6] dark:bg-slate-950 rounded-2xl p-4 border border-slate-200/60 dark:border-slate-800 min-h-[160px] max-h-[40dvh] sm:max-h-72 overflow-y-auto momentum-scroll">
             {messages.length === 0 ? (
               <p className="text-xs text-slate-500 dark:text-slate-400 text-center py-8">
                 No messages yet. Say hello to {selectedHost?.hostName || "your host"}!

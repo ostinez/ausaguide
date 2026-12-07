@@ -144,6 +144,40 @@ serve(async (req) => {
       )
     }
 
+    // Server-side authoritative price check against tours table
+    const supabaseUrlCheck = Deno.env.get("SUPABASE_URL") ?? ""
+    const supabaseServiceKeyCheck = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+    if (supabaseUrlCheck && supabaseServiceKeyCheck) {
+      const adminClient = createClient(supabaseUrlCheck, supabaseServiceKeyCheck, {
+        auth: { persistSession: false },
+      })
+      const { data: bookingRow } = await adminClient
+        .from("bookings")
+        .select("id, guest_count, booking_type, tour:tours(price, physical_price, virtual_price)")
+        .eq("id", reference)
+        .maybeSingle()
+
+      if (bookingRow?.tour) {
+        const tourObj = Array.isArray(bookingRow.tour) ? bookingRow.tour[0] : bookingRow.tour
+        const unitPrice =
+          bookingRow.booking_type === "virtual"
+            ? Number(tourObj?.virtual_price ?? tourObj?.price ?? 0)
+            : Number(tourObj?.physical_price ?? tourObj?.price ?? 0)
+        const expectedTotal = Math.round(unitPrice * Number(bookingRow.guest_count || 1))
+        if (expectedTotal > 0 && numericAmount < expectedTotal) {
+          return new Response(
+            JSON.stringify({
+              error: "Invalid payment amount: does not match authoritative tour price.",
+            }),
+            {
+              status: 400,
+              headers: { ...corsHeaders, "Content-Type": "application/json" },
+            }
+          )
+        }
+      }
+    }
+
     // Environment variables
     const consumerKey = Deno.env.get("MPESA_CONSUMER_KEY")
     const consumerSecret = Deno.env.get("MPESA_CONSUMER_SECRET")
@@ -177,13 +211,29 @@ serve(async (req) => {
         ? "https://sandbox.safaricom.co.ke"
         : "https://api.safaricom.co.ke"
 
+    const fetchWithTimeout = async (url: string, init: RequestInit, timeoutMs = 10000) => {
+      const controller = new AbortController()
+      const timeoutId = setTimeout(() => controller.abort(), timeoutMs)
+      try {
+        const response = await fetch(url, { ...init, signal: controller.signal })
+        clearTimeout(timeoutId)
+        return response
+      } catch (err: any) {
+        clearTimeout(timeoutId)
+        if (err?.name === "AbortError") {
+          throw new Error("Safaricom API timed out.")
+        }
+        throw err
+      }
+    }
+
     // 2. Fetch OAuth Token via Basic Auth
     const authString = btoa(`${consumerKey}:${consumerSecret}`)
     const authUrl = `${baseUrl}/oauth/v1/generate?grant_type=client_credentials`
 
     console.log(`[M-Pesa STK Push] Fetching OAuth token from ${authUrl}`)
 
-    const tokenResponse = await fetch(authUrl, {
+    const tokenResponse = await fetchWithTimeout(authUrl, {
       method: "GET",
       headers: {
         Authorization: `Basic ${authString}`,
@@ -258,7 +308,7 @@ serve(async (req) => {
       ` (BookingID: ${reference}, AccountRef: ${accountReference})`
     )
 
-    const stkResponse = await fetch(stkUrl, {
+    const stkResponse = await fetchWithTimeout(stkUrl, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${accessToken}`,

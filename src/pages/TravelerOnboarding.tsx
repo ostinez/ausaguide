@@ -49,8 +49,10 @@ export default function TravelerOnboarding() {
         navigate("/dashboard", { replace: true })
         return
       }
-      if (profile?.full_name) setFullName(profile.full_name)
-      if (profile?.phone) setPhone(profile.phone)
+      const metaName = profile?.full_name || session.user.user_metadata?.full_name || ""
+      if (metaName) setFullName(metaName)
+      const metaPhone = profile?.phone || session.user.phone || session.user.user_metadata?.phone || ""
+      if (metaPhone) setPhone(metaPhone)
       if (Array.isArray(profile?.travel_interests)) setInterests(profile.travel_interests)
       if (profile?.best_travel_days) setBestDays(profile.best_travel_days)
     }

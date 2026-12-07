@@ -53,7 +53,9 @@ export default function CoverImageUploader({
  return
  }
  if (file.size > maxSizeMB * 1024 * 1024) {
- setError(`File too large. Maximum size is ${maxSizeMB}MB.`)
+ const msg = maxSizeMB === 5 ? "Image must be less than 5MB." : `File too large. Maximum size is ${maxSizeMB}MB.`
+ setError(msg)
+ toast.error(msg)
  return
  }
 

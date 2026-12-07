@@ -47,6 +47,8 @@ function getInitials(name: string) {
 export default function Feed() {
   const [posts, setPosts] = useState<Post[]>([])
   const [loading, setLoading] = useState(true)
+  const [loadingMore, setLoadingMore] = useState(false)
+  const [hasMore, setHasMore] = useState(false)
   const [currentUserId, setCurrentUserId] = useState<string | null>(null)
   const [postModalOpen, setPostModalOpen] = useState(false)
 
@@ -64,12 +66,13 @@ export default function Feed() {
       try {
         const [{ data: authData }, fetchedPosts] = await Promise.all([
           supabase.auth.getUser(),
-          fetchPosts(),
+          fetchPosts(0, 20),
         ])
 
         if (!active) return
         setCurrentUserId(authData?.user?.id ?? null)
         setPosts(fetchedPosts)
+        setHasMore(fetchedPosts.length === 20)
       } catch (err) {
         console.error("Failed to load feed:", err)
         if (active) toast.error("Failed to load community feed.")
@@ -96,6 +99,24 @@ export default function Feed() {
     window.addEventListener("ausaguide:post-created", handlePostCreated)
     return () => window.removeEventListener("ausaguide:post-created", handlePostCreated)
   }, [])
+
+  const handleLoadMore = async () => {
+    if (loadingMore || !hasMore) return
+    setLoadingMore(true)
+    try {
+      const nextPosts = await fetchPosts(posts.length, 20)
+      setPosts((prev) => {
+        const existingIds = new Set(prev.map((p) => p.id))
+        return [...prev, ...nextPosts.filter((p) => !existingIds.has(p.id))]
+      })
+      setHasMore(nextPosts.length === 20)
+    } catch (err) {
+      console.error("Failed to load more posts:", err)
+      toast.error("Failed to load more posts.")
+    } finally {
+      setLoadingMore(false)
+    }
+  }
 
   const handleDeletePost = async (id: string) => {
     try {
@@ -219,7 +240,7 @@ export default function Feed() {
         <button
           type="button"
           onClick={() => setPostModalOpen(true)}
-          className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-sm font-bold shadow-sm transition-colors shrink-0 cursor-pointer active:scale-95"
+          className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-sm font-bold shadow-sm transition-transform duration-200 shrink-0 cursor-pointer active:scale-95"
         >
           <MessageSquarePlus className="size-4" />
           <span>Share Experience</span>
@@ -233,38 +254,76 @@ export default function Feed() {
       {loading ? (
         <div className="space-y-4">
           {Array.from({ length: 3 }).map((_, idx) => (
-            <Skeleton key={idx} className="h-56 w-full rounded-3xl" />
+            <div
+              key={idx}
+              className="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 space-y-4"
+            >
+              <div className="flex items-center gap-3">
+                <Skeleton className="size-10 rounded-full shrink-0" />
+                <div className="space-y-2 flex-1">
+                  <Skeleton className="h-3.5 w-32 rounded-full" />
+                  <Skeleton className="h-2.5 w-20 rounded-full" />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Skeleton className="h-3.5 w-full rounded-full" />
+                <Skeleton className="h-3.5 w-4/5 rounded-full" />
+              </div>
+              <Skeleton className="h-48 w-full rounded-2xl" />
+              <div className="flex items-center gap-4 pt-1">
+                <Skeleton className="h-4 w-14 rounded-full" />
+                <Skeleton className="h-4 w-14 rounded-full" />
+                <Skeleton className="h-4 w-14 rounded-full" />
+              </div>
+            </div>
           ))}
         </div>
       ) : posts.length === 0 ? (
-        <div className="bg-white dark:bg-slate-900 rounded-3xl p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 dark:border-slate-800 text-center flex flex-col items-center gap-3">
+        <div className="bg-white dark:bg-slate-900 rounded-3xl py-12 px-6 shadow-[0_1px_3px_rgba(0,0,0,0.02),0_4px_12px_rgba(0,0,0,0.04),0_12px_24px_rgba(0,0,0,0.04)] border border-black/5 dark:border-white/10 text-center flex flex-col items-center gap-3">
           <div className="size-12 rounded-2xl bg-[#0D6F73]/10 text-[#0D6F73] flex items-center justify-center">
             <Compass className="size-6" />
           </div>
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white">No posts yet. Be the first to share!</h2>
           <p className="text-sm text-slate-500 dark:text-slate-400 max-w-sm">
-            Share your latest Kenyan experience, travel tips, or trip budget breakdown with the community.
+            No stories yet. Be the first to share your travel experience with the community!
           </p>
           <button
             type="button"
             onClick={() => setPostModalOpen(true)}
-            className="mt-2 inline-flex items-center justify-center gap-2 min-h-[48px] px-6 rounded-full bg-[#F4A261] hover:bg-[#e78f48] text-slate-950 text-sm font-bold transition-colors cursor-pointer"
+            className="mt-2 inline-flex items-center justify-center gap-2 min-h-[48px] px-6 rounded-full bg-[#F4A261] hover:bg-[#e78f48] text-slate-950 text-sm font-bold transition-transform duration-150 ease-out active:scale-[0.97] cursor-pointer"
           >
             <MessageSquarePlus className="size-4" />
-            <span>Create First Post</span>
+            <span>+ Create Post</span>
           </button>
         </div>
       ) : (
-        <div className="space-y-6">
-          {posts.map((post) => (
-            <PostCard
+        <div className="space-y-6 momentum-scroll">
+          {posts.map((post, index) => (
+            <div
               key={post.id}
-              post={post}
-              currentUserId={currentUserId}
-              onDelete={handleDeletePost}
-              onOpenComments={handleOpenComments}
-            />
+              className={index < 8 ? "stagger-item" : undefined}
+              style={index < 8 ? { animationDelay: `${index * 60}ms` } : undefined}
+            >
+              <PostCard
+                post={post}
+                currentUserId={currentUserId}
+                onDelete={handleDeletePost}
+                onOpenComments={handleOpenComments}
+              />
+            </div>
           ))}
+
+          {hasMore && (
+            <div className="flex justify-center pt-2">
+              <button
+                type="button"
+                disabled={loadingMore}
+                onClick={handleLoadMore}
+                className="min-h-[48px] px-8 rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-sm font-bold text-slate-900 dark:text-white shadow-sm transition-all active:scale-[0.97] disabled:opacity-60 cursor-pointer"
+              >
+                {loadingMore ? "Loading..." : "Load More"}
+              </button>
+            </div>
+          )}
         </div>
       )}
 
@@ -395,7 +454,7 @@ export default function Feed() {
             <button
               type="submit"
               disabled={!commentInput.trim() || submittingComment || !currentUserId}
-              className="min-h-[48px] min-w-[48px] px-5 rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-sm font-bold inline-flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer active:scale-95 transition-transform shrink-0"
+              className="min-h-[48px] min-w-[48px] px-5 rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-sm font-bold inline-flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer active:scale-95 transition-transform duration-200 shrink-0"
               title="Post comment"
             >
               {submittingComment ? (

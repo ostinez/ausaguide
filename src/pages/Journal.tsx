@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { useNavigate } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import { BookOpen, Plus, Bookmark, Sparkles } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { JOURNAL_BOOKS } from "@/lib/journal-books"
@@ -122,13 +122,16 @@ export default function Journal() {
         {/* Main Library Grid */}
         <div className="lg:col-span-9">
           {visibleBooks.length === 0 ? (
-            <div className="bg-white dark:bg-slate-900 rounded-3xl p-10 text-center border border-slate-200/80 dark:border-slate-800 space-y-2">
-              <p className="text-base font-bold text-slate-900 dark:text-white">
-                No saved journals yet
+            <div className="bg-white dark:bg-slate-900 rounded-3xl py-12 px-6 text-center border border-black/5 dark:border-white/10 shadow-[0_1px_3px_rgba(0,0,0,0.02),0_4px_12px_rgba(0,0,0,0.04),0_12px_24px_rgba(0,0,0,0.04)] flex flex-col items-center gap-3">
+              <p className="text-sm text-slate-500 dark:text-slate-400 max-w-sm">
+                Your library is empty. Start documenting your Kenyan adventures.
               </p>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Bookmark any travel book to keep it on your Saved board.
-              </p>
+              <Link
+                to="/journal/create"
+                className="mt-1 min-h-[48px] px-6 rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-sm font-bold inline-flex items-center justify-center transition-transform duration-150 ease-out active:scale-[0.97]"
+              >
+                + Write a Journal
+              </Link>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">

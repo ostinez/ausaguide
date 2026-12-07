@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { Link } from "react-router-dom"
-import { cn } from "@/lib/utils"
+import { cn, formatMpesaPhone } from "@/lib/utils"
 import { Spinner } from "@/components/ui/spinner"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -54,16 +54,8 @@ function formatKenyanPhone(raw: string): string {
   return raw
 }
 
-function normalizePhone(raw: string): string {
-  const digits = raw.replace(/\D/g, "")
-  if (digits.startsWith("254") && digits.length === 12) return digits
-  if (digits.startsWith("0") && digits.length === 10) return "254" + digits.slice(1)
-  if (digits.length === 9) return "254" + digits
-  return digits
-}
-
 function isValidKenyanPhone(raw: string): boolean {
-  const normalized = normalizePhone(raw)
+  const normalized = formatMpesaPhone(raw)
   return /^2547\d{8}$/.test(normalized) || /^2541\d{8}$/.test(normalized)
 }
 
@@ -106,7 +98,7 @@ export function MPesaCheckout({
           amount,
           currency,
           email: "guest@ausaguide.com",
-          phone: normalizePhone(phone),
+          phone: formatMpesaPhone(phone),
           api_ref: bookingId,
           booking_id: bookingId,
           bookingId: bookingId,
@@ -146,7 +138,7 @@ export function MPesaCheckout({
               amount,
               currency,
               email: "guest@ausaguide.com",
-              phone: normalizePhone(phone),
+              phone: formatMpesaPhone(phone),
               api_ref: bookingId,
               booking_id: bookingId,
             }),

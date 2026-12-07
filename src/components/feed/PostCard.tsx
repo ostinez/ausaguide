@@ -14,7 +14,6 @@ import {
   MapPin,
   Shield,
   Link2,
-  BadgeCheck,
   BookOpen,
   Copy,
   Lightbulb,
@@ -23,6 +22,7 @@ import {
 } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
+import { VerificationBadge } from "@/components/common/VerificationBadge"
 import { supabase } from "@/lib/supabase"
 import {
   type Post,
@@ -504,7 +504,7 @@ export const PostCard = memo(function PostCard({
                 )}
                 {post.author?.host_tier === "local_host" && (
                   <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#0D6F73] bg-[#0D6F73]/10 border border-[#0D6F73]/20 rounded-full px-2.5 py-0.5 tracking-wide">
-                    <BadgeCheck className="size-3.5 text-[#0D6F73]" />
+                    <VerificationBadge status="local_host" size="sm" className="text-[#0D6F73]" />
                     <span>Verified Host</span>
                   </span>
                 )}
