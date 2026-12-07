@@ -272,9 +272,29 @@ export default function MessagesPage() {
 
     setSending(true)
     try {
-      const convId =
-        selectedHost.conversationId ||
-        (await findOrCreateDirectConversation(userId, selectedHost.hostId)).id
+      let convId = selectedHost.conversationId || null
+      if (!convId) {
+        const conv = await findOrCreateDirectConversation(userId, selectedHost.hostId)
+        convId = conv?.id || null
+        if (convId) {
+          setSelectedHost((prev) => (prev ? { ...prev, conversationId: convId } : prev))
+          setHosts((prev) =>
+            prev.map((h) =>
+              h.hostId === selectedHost.hostId ? { ...h, conversationId: convId } : h
+            )
+          )
+        }
+      }
+
+      if (!convId) {
+        toast.error("Could not initialize conversation.")
+        return
+      }
+
+      const safeBookingId =
+        selectedHost.bookingId && selectedHost.bookingId.trim() !== ""
+          ? selectedHost.bookingId
+          : null
 
       const { data: inserted, error } = await supabase
         .from("messages")
@@ -284,7 +304,7 @@ export default function MessagesPage() {
           receiver_id: selectedHost.hostId,
           message: draft.trim(),
           read: false,
-          booking_id: selectedHost.bookingId,
+          booking_id: safeBookingId,
         })
         .select("id, sender_id, message, created_at")
         .single()

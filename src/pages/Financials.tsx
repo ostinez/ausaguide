@@ -8,6 +8,8 @@ import {
   CreditCard,
   CheckCircle2,
   Calculator,
+  ChevronDown,
+  ChevronUp,
   X,
 } from "lucide-react"
 import { createPortal } from "react-dom"
@@ -28,47 +30,29 @@ interface BudgetReviewRow {
   } | null
 }
 
-const SPENDING_CATEGORIES = [
-  { name: "Safari", value: 55, color: "#0D6F73" },
-  { name: "Beach", value: 27, color: "#F4A261" },
-  { name: "Culture", value: 18, color: "#599D9C" },
-]
+interface BookingRow {
+  id: string
+  total_price: number | null
+  status: string | null
+  created_at: string
+  booking_date?: string | null
+  payment_method?: string | null
+  tour?: {
+    title?: string | null
+    category?: string | null
+  } | null
+}
 
-const EXPENSE_BREAKDOWN = [
-  { label: "AusaGuide Tours", amount: 20000, pct: 82, color: "bg-[#0D6F73]" },
-  { label: "Transport / Flights", amount: 3500, pct: 14, color: "bg-[#F4A261]" },
-  { label: "Food / Extras", amount: 1000, pct: 4, color: "bg-[#599D9C]" },
-]
-
-const RECENT_TRANSACTIONS = [
-  {
-    id: "tx-1",
-    title: "Maasai Mara Tour",
-    date: "Dec 18, 2026",
-    amount: 9000,
-    method: "mpesa",
-  },
-  {
-    id: "tx-2",
-    title: "Nairobi National Park",
-    date: "Dec 12, 2026",
-    amount: 9100,
-    method: "mpesa",
-  },
-  {
-    id: "tx-3",
-    title: "Diani Reef Escape",
-    date: "Nov 24, 2026",
-    amount: 6400,
-    method: "card",
-  },
-]
+const CATEGORY_COLORS = ["#0D6F73", "#F4A261", "#599D9C", "#0F766E", "#64748B"]
 
 export default function Financials() {
   const userId = localStorage.getItem("user_id")
   const [totalSpent, setTotalSpent] = useState(0)
+  const [bookings, setBookings] = useState<BookingRow[]>([])
   const [reviews, setReviews] = useState<BudgetReviewRow[]>([])
   const [loading, setLoading] = useState(true)
+  const [expenseOpen, setExpenseOpen] = useState(true)
+  const [transactionsOpen, setTransactionsOpen] = useState(true)
   const [calcModalOpen, setCalcModalOpen] = useState(false)
   const [flightsSaved, setFlightsSaved] = useState("")
   const [hotelSaved, setHotelSaved] = useState("")
@@ -92,8 +76,9 @@ export default function Financials() {
       const [bookingsRes, reviewsRes] = await Promise.all([
         supabase
           .from("bookings")
-          .select("total_price, status")
-          .eq("guest_id", userId),
+          .select("id, total_price, status, created_at, booking_date, payment_method, tour:tours(title, category)")
+          .eq("guest_id", userId)
+          .order("created_at", { ascending: false }),
         supabase
           .from("budget_reviews")
           .select("id, total_spent, transport_cost, food_cost, activities_cost, budget_type, created_at, tour:tours(title)")
@@ -101,9 +86,11 @@ export default function Financials() {
           .order("created_at", { ascending: false }),
       ])
 
-      const spent = (bookingsRes.data ?? [])
-        .filter((b: any) => b.status === "completed" || b.status === "confirmed")
-        .reduce((sum: number, b: any) => sum + (b.total_price ?? 0), 0)
+      const bookingRows = (bookingsRes.data as unknown as BookingRow[]) ?? []
+      setBookings(bookingRows)
+      const spent = bookingRows
+        .filter((b) => b.status === "completed" || b.status === "confirmed")
+        .reduce((sum, b) => sum + (b.total_price ?? 0), 0)
       setTotalSpent(spent)
       setReviews((reviewsRes.data as unknown as BudgetReviewRow[]) ?? [])
     } finally {
@@ -114,6 +101,59 @@ export default function Financials() {
   useEffect(() => {
     loadFinancials()
   }, [loadFinancials])
+
+  const completedTransactions = useMemo(
+    () =>
+      bookings
+        .filter((b) => b.status === "completed")
+        .map((b) => ({
+          id: b.id,
+          title: b.tour?.title || "AusaGuide Tour",
+          date: new Date(b.booking_date || b.created_at).toLocaleDateString("en-GB", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+          }),
+          amount: b.total_price ?? 0,
+          method: b.payment_method || "mpesa",
+        })),
+    [bookings]
+  )
+
+  const expenseBreakdown = useMemo(() => {
+    const transport = reviews.reduce((sum, r) => sum + (Number(r.transport_cost) || 0), 0)
+    const food = reviews.reduce((sum, r) => sum + (Number(r.food_cost) || 0), 0)
+    const activities = reviews.reduce((sum, r) => sum + (Number(r.activities_cost) || 0), 0)
+    const total = transport + food + activities
+    if (total <= 0) return []
+    return [
+      { label: "Transport", amount: transport, pct: Math.round((transport / total) * 100), color: "bg-[#0D6F73]" },
+      { label: "Food", amount: food, pct: Math.round((food / total) * 100), color: "bg-[#F4A261]" },
+      { label: "Activities", amount: activities, pct: Math.round((activities / total) * 100), color: "bg-[#599D9C]" },
+    ]
+  }, [reviews])
+
+  const totalTrackedExpenses = useMemo(
+    () => expenseBreakdown.reduce((sum, item) => sum + item.amount, 0),
+    [expenseBreakdown]
+  )
+
+  const spendingCategories = useMemo(() => {
+    const paidBookings = bookings.filter((b) => b.status === "completed" || b.status === "confirmed")
+    if (paidBookings.length === 0) return []
+    const counts = new Map<string, number>()
+    for (const b of paidBookings) {
+      const cat = b.tour?.category || "Tours"
+      counts.set(cat, (counts.get(cat) || 0) + (b.total_price || 0))
+    }
+    const total = Array.from(counts.values()).reduce((a, b) => a + b, 0)
+    if (total <= 0) return []
+    return Array.from(counts.entries()).map(([name, amount], idx) => ({
+      name,
+      value: Math.round((amount / total) * 100),
+      color: CATEGORY_COLORS[idx % CATEGORY_COLORS.length],
+    }))
+  }, [bookings])
 
   const savingsList = useMemo(() => {
     if (reviews.length === 0) return []
@@ -157,7 +197,7 @@ export default function Financials() {
   }
 
   return (
-    <div className="min-h-full bg-[#FAF9F6] dark:bg-slate-950 text-slate-900 dark:text-white space-y-6 pb-16">
+    <div className="min-h-full max-w-4xl mx-auto bg-[#FAF9F6] dark:bg-slate-950 text-slate-900 dark:text-white space-y-6 pb-16">
       {/* Header */}
       <div>
         <Link
@@ -185,7 +225,7 @@ export default function Financials() {
                 Total Spent
               </p>
               <p className="text-2xl font-black tabular-nums text-slate-900 dark:text-white mt-2">
-                KSh {(totalSpent || 24500).toLocaleString()}
+                KSh {totalSpent.toLocaleString()}
               </p>
               <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">
                 This Year · All Verified Bookings
@@ -198,7 +238,7 @@ export default function Financials() {
 
           <div className="flex items-center justify-between pt-4 border-t border-slate-200 dark:border-slate-800">
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-              3 completed payments
+              {completedTransactions.length} completed payment{completedTransactions.length === 1 ? "" : "s"}
             </span>
           </div>
         </div>
@@ -237,134 +277,182 @@ export default function Financials() {
         </div>
       </div>
 
-      {/* Middle Row: 3 Columns */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Column 1: Spending by Category (Donut Chart) */}
-        <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200 dark:border-slate-800 hover:-translate-y-1 transition-transform duration-200 flex flex-col justify-between gap-6">
+      {/* Middle Row: Spending by Category + Collapsible Expense Breakdown & Transactions */}
+      <div className="space-y-6">
+        {/* Spending by Category (Donut Chart) */}
+        <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200 dark:border-slate-800 flex flex-col justify-between gap-6">
           <div>
             <p className="text-slate-500 dark:text-slate-400 text-xs font-semibold tracking-wide uppercase">
               Spending by Category
             </p>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              Safari, Beach &amp; Culture split
+              Split across your booked tour categories
             </p>
           </div>
 
-          <div className="h-44 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie
-                  data={SPENDING_CATEGORIES}
-                  dataKey="value"
-                  nameKey="name"
-                  innerRadius={46}
-                  outerRadius={70}
-                  paddingAngle={4}
-                >
-                  {SPENDING_CATEGORIES.map((entry) => (
-                    <Cell key={entry.name} fill={entry.color} />
-                  ))}
-                </Pie>
-                <Tooltip />
-              </PieChart>
-            </ResponsiveContainer>
-          </div>
-
-          <div className="space-y-2 text-xs font-semibold text-slate-600 dark:text-slate-300">
-            {SPENDING_CATEGORIES.map((cat) => (
-              <div key={cat.name} className="flex items-center justify-between">
-                <span className="flex items-center gap-2">
-                  <span
-                    className="size-2.5 rounded-full"
-                    style={{ backgroundColor: cat.color }}
-                  />
-                  {cat.name}
-                </span>
-                <span className="font-bold text-slate-900 dark:text-white">{cat.value}%</span>
+          {spendingCategories.length === 0 ? (
+            <p className="text-xs text-slate-500 dark:text-slate-400 py-8 text-center">
+              No spending data yet. Complete a booking to see your category breakdown.
+            </p>
+          ) : (
+            <>
+              <div className="h-44 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={spendingCategories}
+                      dataKey="value"
+                      nameKey="name"
+                      innerRadius={46}
+                      outerRadius={70}
+                      paddingAngle={4}
+                    >
+                      {spendingCategories.map((entry) => (
+                        <Cell key={entry.name} fill={entry.color} />
+                      ))}
+                    </Pie>
+                    <Tooltip />
+                  </PieChart>
+                </ResponsiveContainer>
               </div>
-            ))}
-          </div>
-        </div>
 
-        {/* Column 2: Expense Breakdown (Progress Bars) */}
-        <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200 dark:border-slate-800 hover:-translate-y-1 transition-transform duration-200 flex flex-col justify-between gap-6">
-          <div>
-            <p className="text-slate-500 dark:text-slate-400 text-xs font-semibold tracking-wide uppercase">
-              Expense Breakdown
-            </p>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              Where your travel budget goes
-            </p>
-          </div>
-
-          <div className="space-y-5 flex-1 flex flex-col justify-center">
-            {EXPENSE_BREAKDOWN.map((item) => (
-              <div key={item.label} className="space-y-2">
-                <div className="flex items-center justify-between text-xs font-bold">
-                  <span className="text-slate-600 dark:text-slate-300">{item.label}</span>
-                  <span className="text-slate-900 dark:text-white">
-                    KES {item.amount.toLocaleString()}
-                  </span>
-                </div>
-                <div className="h-2.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                  <div
-                    className={`h-full rounded-full ${item.color}`}
-                    style={{ width: `${item.pct}%` }}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs">
-            <span className="text-slate-500 dark:text-slate-400 font-semibold">Total Tracked</span>
-            <span className="font-black tabular-nums text-slate-900 dark:text-white">KES 24,500</span>
-          </div>
-        </div>
-
-        {/* Column 3: Transactions */}
-        <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200 dark:border-slate-800 hover:-translate-y-1 transition-transform duration-200 flex flex-col justify-between gap-5">
-          <div>
-            <p className="text-slate-500 dark:text-slate-400 text-xs font-semibold tracking-wide uppercase">
-              Transactions
-            </p>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Recent tour payments</p>
-          </div>
-
-          <div className="space-y-3">
-            {RECENT_TRANSACTIONS.map((tx) => (
-              <div
-                key={tx.id}
-                className="flex items-center justify-between gap-3 p-2.5 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  {tx.method === "mpesa" ? (
-                    <div className="size-9 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 font-black text-[10px]">
-                      M
-                    </div>
-                  ) : (
-                    <div className="size-9 rounded-full bg-[#0D6F73]/10 dark:bg-teal-500/15 text-[#0D6F73] dark:text-teal-400 flex items-center justify-center shrink-0">
-                      <CreditCard className="size-4" />
-                    </div>
-                  )}
-                  <div className="min-w-0">
-                    <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
-                      {tx.title}
-                    </p>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">{tx.date}</p>
+              <div className="space-y-2 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                {spendingCategories.map((cat) => (
+                  <div key={cat.name} className="flex items-center justify-between">
+                    <span className="flex items-center gap-2">
+                      <span
+                        className="size-2.5 rounded-full"
+                        style={{ backgroundColor: cat.color }}
+                      />
+                      {cat.name}
+                    </span>
+                    <span className="font-bold text-slate-900 dark:text-white">{cat.value}%</span>
                   </div>
-                </div>
-                <div className="text-right shrink-0">
-                  <p className="text-xs font-extrabold text-slate-900 dark:text-white">
-                    - KSh {tx.amount.toLocaleString()}
-                  </p>
-                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
-                    <CheckCircle2 className="size-3" /> Completed
-                  </span>
-                </div>
+                ))}
               </div>
-            ))}
-          </div>
+            </>
+          )}
+        </div>
+
+        {/* Collapsible Expense Breakdown */}
+        <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200 dark:border-slate-800 space-y-5">
+          <button
+            type="button"
+            onClick={() => setExpenseOpen((prev) => !prev)}
+            className="w-full flex items-center justify-between text-left cursor-pointer"
+          >
+            <div>
+              <p className="text-slate-500 dark:text-slate-400 text-xs font-semibold tracking-wide uppercase">
+                Expense Breakdown
+              </p>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                Transport, food, and activities from your budget reviews
+              </p>
+            </div>
+            {expenseOpen ? <ChevronUp className="size-4 text-slate-500" /> : <ChevronDown className="size-4 text-slate-500" />}
+          </button>
+
+          {expenseOpen && (
+            <>
+              {expenseBreakdown.length === 0 ? (
+                <p className="text-xs text-slate-500 dark:text-slate-400 py-4 text-center">
+                  No budget reviews logged yet.
+                </p>
+              ) : (
+                <>
+                  <div className="space-y-4">
+                    {expenseBreakdown.map((item) => (
+                      <div key={item.label} className="space-y-2">
+                        <div className="flex items-center justify-between text-xs font-bold">
+                          <span className="text-slate-600 dark:text-slate-300">{item.label}</span>
+                          <span className="text-slate-900 dark:text-white">
+                            KES {item.amount.toLocaleString()} ({item.pct}%)
+                          </span>
+                        </div>
+                        <div className="h-2.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                          <div
+                            className={`h-full rounded-full ${item.color}`}
+                            style={{ width: `${item.pct}%` }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs">
+                    <span className="text-slate-500 dark:text-slate-400 font-semibold">Total Tracked</span>
+                    <span className="font-black tabular-nums text-slate-900 dark:text-white">
+                      KES {totalTrackedExpenses.toLocaleString()}
+                    </span>
+                  </div>
+                </>
+              )}
+            </>
+          )}
+        </div>
+
+        {/* Collapsible Completed Transactions */}
+        <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200 dark:border-slate-800 space-y-5">
+          <button
+            type="button"
+            onClick={() => setTransactionsOpen((prev) => !prev)}
+            className="w-full flex items-center justify-between text-left cursor-pointer"
+          >
+            <div>
+              <p className="text-slate-500 dark:text-slate-400 text-xs font-semibold tracking-wide uppercase">
+                Transactions
+              </p>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                Completed tour payments
+              </p>
+            </div>
+            {transactionsOpen ? <ChevronUp className="size-4 text-slate-500" /> : <ChevronDown className="size-4 text-slate-500" />}
+          </button>
+
+          {transactionsOpen && (
+            <>
+              {completedTransactions.length === 0 ? (
+                <p className="text-xs text-slate-500 dark:text-slate-400 py-4 text-center">
+                  No completed transactions yet.
+                </p>
+              ) : (
+                <div className="space-y-3">
+                  {completedTransactions.map((tx) => (
+                    <div
+                      key={tx.id}
+                      className="flex items-center justify-between gap-3 p-2.5 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        {tx.method === "mpesa" ? (
+                          <div className="size-9 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 font-black text-[10px]">
+                            M
+                          </div>
+                        ) : (
+                          <div className="size-9 rounded-full bg-[#0D6F73]/10 dark:bg-teal-500/15 text-[#0D6F73] dark:text-teal-400 flex items-center justify-center shrink-0">
+                            <CreditCard className="size-4" />
+                          </div>
+                        )}
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                            {tx.title}
+                          </p>
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400">{tx.date}</p>
+                        </div>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <p className="text-xs font-extrabold text-slate-900 dark:text-white">
+                          - KSh {tx.amount.toLocaleString()}
+                        </p>
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
+                          <CheckCircle2 className="size-3" /> Completed
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </>
+          )}
         </div>
       </div>
 

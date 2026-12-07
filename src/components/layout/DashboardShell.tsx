@@ -1,4 +1,5 @@
 import { useEffect, useState, lazy, Suspense } from "react"
+import { createPortal } from "react-dom"
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom"
 import { LogOut, Menu, Moon, Plus, Sun, User, X } from "lucide-react"
 import NotificationBell from "@/components/ui/NotificationBell"
@@ -265,13 +266,14 @@ export function DashboardShell({
       </div>
 
       {/* ── Mobile Slide-over Navigation Drawer (< lg) ──────────────── */}
-      {drawerOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div
-            className="fixed inset-0 bg-black/40 backdrop-blur-sm transition-opacity duration-300 ease-out"
-            onClick={() => setDrawerOpen(false)}
-          />
-          <aside className="relative z-10 w-72 max-w-[85vw] h-full bg-white dark:bg-slate-950 border-r border-black/5 dark:border-white/10 flex flex-col shadow-[0_24px_48px_rgba(0,0,0,0.2)] origin-bottom transition-transform duration-300 ease-spring translate-x-0">
+      {drawerOpen &&
+        createPortal(
+          <div className="fixed inset-0 z-[100] lg:hidden flex">
+            <div
+              className="fixed inset-0 bg-black/60 transition-opacity duration-300 ease-out"
+              onClick={() => setDrawerOpen(false)}
+            />
+            <aside className="relative z-10 w-72 max-w-[85vw] h-full bg-[#FAF9F6] dark:bg-slate-950 border-r border-black/5 dark:border-white/10 flex flex-col shadow-[0_24px_48px_rgba(0,0,0,0.2)] origin-bottom transition-transform duration-300 ease-spring translate-x-0">
             <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-800">
               <Link
                 to="/"
@@ -347,7 +349,8 @@ export function DashboardShell({
               </button>
             </div>
           </aside>
-        </div>
+        </div>,
+        document.body
       )}
 
       <GlobalUrgentHostNotifier />
