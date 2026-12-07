@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import { useNavigate, useSearchParams } from "react-router-dom"
+import { formatMpesaPhone } from "@/lib/utils"
 import {
   Backpack,
   Camera,
@@ -200,7 +201,8 @@ export default function Onboarding() {
 
         const resolvedPhone = phone.trim() || existingProfile?.phone || ""
         if (resolvedPhone) {
-          updates.phone = resolvedPhone
+          const formattedPhone = formatMpesaPhone(resolvedPhone)
+          if (formattedPhone) updates.phone = formattedPhone
         }
 
         if (fullName.trim()) {

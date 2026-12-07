@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom"
 import { CheckCircle2, ArrowRight, ArrowLeft, Sparkles, Loader2 } from "lucide-react"
 import { supabase } from "@/lib/supabase"
 import { Button } from "@/components/ui/button"
+import { formatMpesaPhone } from "@/lib/utils"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { toast } from "sonner"
@@ -83,11 +84,13 @@ export default function TravelerOnboarding() {
         return
       }
 
+      const formattedPhone = phone.trim() ? formatMpesaPhone(phone) : null
+
       const { error } = await supabase
         .from("profiles")
         .update({
           full_name: fullName.trim(),
-          phone: phone.trim() || null,
+          phone: formattedPhone,
           travel_interests: interests,
           best_travel_days: bestDays,
           traveler_onboarding_completed: true,
@@ -160,9 +163,12 @@ export default function TravelerOnboarding() {
                     type="tel"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    placeholder="+254 712 345 678"
+                    placeholder="0712 345 678"
                     className="rounded-2xl bg-[#FAF9F6] border-slate-200 h-11"
                   />
+                  <p className="text-[11px] text-slate-500">
+                    Enter your M-Pesa number (e.g., 0712345678). We will automatically format it.
+                  </p>
                 </div>
               </div>
             </div>

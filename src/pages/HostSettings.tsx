@@ -3,6 +3,7 @@ import { Link } from "react-router-dom"
 import { BadgeCheck, LifeBuoy, Loader2, LogOut, Moon, Save, ShieldCheck, Sun } from "lucide-react"
 import { toast } from "sonner"
 import { supabase } from "@/lib/supabase"
+import { formatMpesaPhone } from "@/lib/utils"
 import { SkeletonDashboard } from "@/components/ui/Skeleton"
 import { Switch } from "@/components/ui/switch"
 import { useTheme } from "@/contexts/ThemeContext"
@@ -78,6 +79,8 @@ export default function HostSettings() {
       return
     }
 
+    const formattedPhone = mpesaPhone.trim() ? formatMpesaPhone(mpesaPhone) : null
+
     setSaving(true)
     try {
       const { error } = await supabase
@@ -86,14 +89,15 @@ export default function HostSettings() {
           full_name: fullName.trim() || null,
           location: location.trim() || null,
           bio: bio.trim() || null,
-          mpesa_phone: mpesaPhone.trim() || null,
-          phone: mpesaPhone.trim() || null,
+          mpesa_phone: formattedPhone,
+          phone: formattedPhone,
           business_name: businessName.trim() || null,
           updated_at: new Date().toISOString(),
         } as any)
         .eq("id", userId)
 
       if (error) throw error
+      if (formattedPhone) setMpesaPhone(formattedPhone)
 
       if (fullName.trim()) {
         localStorage.setItem("user_name", fullName.trim())
@@ -188,9 +192,12 @@ export default function HostSettings() {
                 type="tel"
                 value={mpesaPhone}
                 onChange={(e) => setMpesaPhone(e.target.value)}
-                placeholder="+254 7XX XXX XXX"
+                placeholder="0712 345 678"
                 className="w-full h-12 px-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#0D6F73]/30"
               />
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                Enter your M-Pesa number (e.g., 0712345678). We will automatically format it.
+              </p>
             </div>
 
             <div className="space-y-1.5">

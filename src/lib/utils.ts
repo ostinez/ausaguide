@@ -5,6 +5,14 @@ export function cn(...inputs: ClassValue[]) {
  return twMerge(clsx(inputs))
 }
 
+export function formatMpesaPhone(phone: string): string {
+ let cleaned = phone.replace(/\D/g, "") // Remove non-digits
+ if (!cleaned) return ""
+ if (cleaned.startsWith("254")) cleaned = cleaned.slice(3)
+ if (cleaned.startsWith("0")) cleaned = cleaned.slice(1)
+ return `254${cleaned}` // Return strictly 2547XXXXXXXX
+}
+
 export function formatSocialLink(platform: "instagram" | "tiktok" | "facebook" | "reddit", value: string | null | undefined): string {
  if (!value) return ""
  const clean = value.trim()
