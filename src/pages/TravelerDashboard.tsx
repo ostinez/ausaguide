@@ -1,17 +1,20 @@
 import { useEffect, useState, useCallback, useMemo, lazy, Suspense } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import {
-  Calendar,
-  CheckCircle2,
-  ShieldCheck,
   ArrowRight,
+  BookOpen,
+  Briefcase,
+  ChevronDown,
+  ChevronUp,
+  Compass,
+  MapPin,
   Wallet,
 } from "lucide-react"
-import { StatCard } from "@/components/dashboard/StatCard"
 import { supabase } from "@/lib/supabase"
 import type { Booking } from "@/lib/types"
 import { Button } from "@/components/ui/button"
 import { Skeleton, SkeletonDashboard } from "@/components/ui/Skeleton"
+import { cn } from "@/lib/utils"
 import { toast } from "sonner"
 
 const TravelerCharts = lazy(() => import("@/components/dashboard/TravelerCharts"))
@@ -25,6 +28,13 @@ function getInitials(name: string) {
     .slice(0, 2)
 }
 
+const QUICK_ACTIONS = [
+  { label: "Explore", icon: Compass, to: "/tours" },
+  { label: "My Tours", icon: Briefcase, to: "/my-tours" },
+  { label: "Financials", icon: Wallet, to: "/financials" },
+  { label: "Journal", icon: BookOpen, to: "/journal" },
+] as const
+
 export default function TravelerDashboard() {
   const navigate = useNavigate()
   const userId = localStorage.getItem("user_id")
@@ -32,11 +42,11 @@ export default function TravelerDashboard() {
   const [fullName, setFullName] = useState<string>(
     () => localStorage.getItem("user_name") || "Explorer"
   )
-  const [email, setEmail] = useState<string>("")
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null)
   const [bookings, setBookings] = useState<Booking[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [analyticsOpen, setAnalyticsOpen] = useState(false)
   const [pendingBookingId, setPendingBookingId] = useState<string | null>(() =>
     localStorage.getItem("pending_booking_id")
   )
@@ -85,18 +95,18 @@ export default function TravelerDashboard() {
       const [profileRes, bookingsRes] = await Promise.all([
         supabase
           .from("profiles")
-          .select("full_name, email, avatar_url")
+          .select("full_name, avatar_url")
           .eq("id", userId)
           .maybeSingle(),
         supabase
           .from("bookings")
-          .select("id, status, total_price")
-          .eq("guest_id", userId),
+          .select("id, status, total_price, booking_date, created_at, tour:tours(id, title, images)")
+          .eq("guest_id", userId)
+          .order("created_at", { ascending: false }),
       ])
 
       if (profileRes.data) {
         if (profileRes.data.full_name) setFullName(profileRes.data.full_name)
-        if (profileRes.data.email) setEmail(profileRes.data.email)
         if (profileRes.data.avatar_url) setAvatarUrl(profileRes.data.avatar_url)
       }
 
@@ -114,14 +124,11 @@ export default function TravelerDashboard() {
     loadData()
   }, [loadData])
 
-  const upcomingTrips = useMemo(
-    () => bookings.filter((b) => b.status === "confirmed" || b.status === "pending").length,
-    [bookings]
+  const firstName = useMemo(
+    () => fullName.trim().split(/\s+/)[0] || "Explorer",
+    [fullName]
   )
-  const completedTours = useMemo(
-    () => bookings.filter((b) => b.status === "completed").length,
-    [bookings]
-  )
+
   const totalSpent = useMemo(
     () =>
       bookings
@@ -130,9 +137,11 @@ export default function TravelerDashboard() {
     [bookings]
   )
 
+  const recentBookings = useMemo(() => bookings.slice(0, 3), [bookings])
+
   if (loading) {
     return (
-      <div className="p-4 sm:p-6">
+      <div className="min-h-full bg-[#FAF9F6] dark:bg-slate-950 p-4 sm:p-6">
         <SkeletonDashboard role="traveler" />
       </div>
     )
@@ -140,7 +149,7 @@ export default function TravelerDashboard() {
 
   if (error) {
     return (
-      <div className="flex flex-col items-center justify-center py-24 gap-4">
+      <div className="min-h-full bg-[#FAF9F6] dark:bg-slate-950 flex flex-col items-center justify-center py-24 gap-4">
         <p className="text-lg font-bold text-slate-900 dark:text-white">{error}</p>
         <Button
           onClick={() => navigate("/auth")}
@@ -153,14 +162,14 @@ export default function TravelerDashboard() {
   }
 
   return (
-    <div className="space-y-6 pb-16">
+    <div className="min-h-full bg-[#FAF9F6] dark:bg-slate-950 text-slate-900 dark:text-white space-y-6 pb-20">
       {/* ── Pending M-Pesa Payment Recovery Banner ── */}
       {pendingBookingId && (
         <button
           type="button"
           onClick={handleCheckPendingPayment}
           disabled={checkingPayment}
-          className="w-full text-left rounded-2xl border border-amber-300 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-950/40 px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer hover:bg-amber-100/80 dark:hover:bg-amber-950/60 transition-colors min-h-[48px]"
+          className="w-full text-left rounded-3xl border border-amber-300 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-950/40 px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer hover:bg-amber-100/80 dark:hover:bg-amber-950/60 transition-colors min-h-[48px]"
         >
           <span className="text-xs sm:text-sm font-bold text-amber-900 dark:text-amber-200">
             You have a pending M-Pesa payment. Click here to check status.
@@ -171,108 +180,226 @@ export default function TravelerDashboard() {
         </button>
       )}
 
-      {/* ── Top Header: Profile Card ── */}
-      <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="flex items-center gap-4 min-w-0">
+      {/* ── Top Header: Greeting & Avatar ── */}
+      <header className="flex items-center justify-between gap-4">
+        <div className="min-w-0">
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            AusaGuide Wallet
+          </p>
+          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white truncate mt-0.5">
+            Good morning, {firstName} 👋
+          </h1>
+        </div>
+
+        <Link
+          to="/settings"
+          aria-label="Account settings"
+          className="min-h-[48px] min-w-[48px] flex items-center justify-center rounded-full shrink-0"
+        >
           {avatarUrl ? (
             <img
               src={avatarUrl}
               alt={fullName}
-              className="size-16 rounded-full object-cover border-2 border-[#0D6F73]/20 shrink-0"
+              className="size-12 rounded-full object-cover border-2 border-[#0D6F73]/25"
             />
           ) : (
-            <div className="size-16 rounded-full bg-[#0D6F73]/10 text-[#0D6F73] flex items-center justify-center text-lg font-black shrink-0">
+            <div className="size-12 rounded-full bg-[#0D6F73]/10 dark:bg-teal-500/20 text-[#0D6F73] dark:text-teal-400 flex items-center justify-center text-sm font-black border border-[#0D6F73]/20">
               {getInitials(fullName)}
             </div>
           )}
-          <div className="min-w-0">
-            <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white truncate">
-              {fullName}
-            </h1>
-            <p className="text-sm text-slate-500 dark:text-slate-400 truncate mt-0.5">
-              {email || "traveler@ausaguide.com"}
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* ── Stats Row (3 Clickable Cards) ── */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Link
-          to="/financials"
-          className="block rounded-3xl cursor-pointer hover:-translate-y-0.5 transition-transform focus:outline-none focus:ring-2 focus:ring-[#0D6F73]/40"
-        >
-          <StatCard
-            icon={Wallet}
-            label="Total Spent (KES)"
-            value={`KSh ${totalSpent.toLocaleString()}`}
-            subtitle="Verified bookings"
-          />
         </Link>
-        <Link
-          to="/my-tours"
-          className="block rounded-3xl cursor-pointer hover:-translate-y-0.5 transition-transform focus:outline-none focus:ring-2 focus:ring-[#0D6F73]/40"
-        >
-          <StatCard
-            icon={Calendar}
-            label="Upcoming Trips"
-            value={upcomingTrips.toString()}
-            subtitle="Pending & confirmed"
-          />
-        </Link>
-        <Link
-          to="/my-tours"
-          className="block rounded-3xl cursor-pointer hover:-translate-y-0.5 transition-transform focus:outline-none focus:ring-2 focus:ring-[#0D6F73]/40"
-        >
-          <StatCard
-            icon={CheckCircle2}
-            label="Completed"
-            value={completedTours.toString()}
-            accent
-            subtitle="Experiences finished"
-          />
-        </Link>
-      </div>
+      </header>
 
-      {/* ── Middle Row (2 Columns) ── */}
-      {/* ── Charts Row (Lazy-loaded Recharts) ── */}
-      <Suspense
-        fallback={
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <Skeleton className="lg:col-span-2 h-80 rounded-3xl" />
-            <Skeleton className="lg:col-span-1 h-80 rounded-3xl" />
-          </div>
-        }
-      >
-        <TravelerCharts />
-      </Suspense>
-
-      {/* ── Bottom Banner: VALUE SAVED WITH AUSAGUIDE ── */}
-      <div className="bg-[#0D6F73] text-white rounded-3xl p-6 sm:p-8 shadow-[0_1px_3px_rgba(0,0,0,0.02),0_4px_12px_rgba(0,0,0,0.04),0_12px_24px_rgba(0,0,0,0.04)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
-        <div className="flex items-start sm:items-center gap-4">
-          <div className="size-12 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
-            <ShieldCheck className="size-6 text-[#F4A261]" />
-          </div>
+      {/* ── Hero Card: Total Spent (Deep Teal #0D6F73) ── */}
+      <section className="bg-[#0D6F73] text-white rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
+        <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-white/80">
-              VALUE SAVED WITH AUSAGUIDE
+              Total Spent
             </p>
-            <p className="text-2xl sm:text-3xl font-black tabular-nums text-white mt-1">
-              KSh 37,000
+            <p className="text-3xl sm:text-4xl font-black tabular-nums tracking-tight mt-2">
+              KES {totalSpent.toLocaleString()}
             </p>
-            <p className="text-xs text-white/80 mt-0.5">
-              Live destination checks prevented costly tourist traps &amp; surprises.
-            </p>
+            <p className="text-xs font-medium text-white/80 mt-1">This Year</p>
+          </div>
+          <div className="size-12 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
+            <Wallet className="size-6 text-[#F4A261]" />
           </div>
         </div>
 
-        <Link to="/financials" className="w-full sm:w-auto shrink-0">
-          <Button className="w-full sm:w-auto min-h-[48px] px-6 rounded-2xl bg-white text-[#0D6F73] hover:bg-slate-100 font-bold active:scale-[0.97] transition-transform ease-strong-out">
-            <span>See Breakdown</span>
-            <ArrowRight className="size-4 ml-1.5" />
-          </Button>
-        </Link>
-      </div>
+        <div className="pt-4 border-t border-white/15 flex items-center justify-between gap-3">
+          <span className="text-xs text-white/80 font-medium">
+            {bookings.length} total booking{bookings.length === 1 ? "" : "s"}
+          </span>
+          <Link
+            to="/financials"
+            className="min-h-[48px] px-5 rounded-full bg-white text-[#0D6F73] hover:bg-slate-100 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition-transform duration-200 active:scale-95 shrink-0"
+          >
+            <span>View Financials</span>
+            <ArrowRight className="size-4" />
+          </Link>
+        </div>
+      </section>
+
+      {/* ── Quick Actions Row (4 Circular Buttons) ── */}
+      <section aria-label="Quick Actions" className="grid grid-cols-4 gap-3 sm:gap-4">
+        {QUICK_ACTIONS.map((action) => {
+          const Icon = action.icon
+          return (
+            <Link
+              key={action.to}
+              to={action.to}
+              className="flex flex-col items-center gap-2 group min-h-[48px] py-1 focus:outline-none"
+            >
+              <span className="size-14 min-h-[48px] min-w-[48px] rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-center text-[#0D6F73] dark:text-teal-400 group-hover:border-[#0D6F73]/50 group-hover:bg-[#0D6F73]/5 transition-all duration-200 group-active:scale-95">
+                <Icon className="size-5" />
+              </span>
+              <span className="text-xs font-bold text-slate-700 dark:text-slate-200 text-center truncate max-w-full">
+                {action.label}
+              </span>
+            </Link>
+          )
+        })}
+      </section>
+
+      {/* ── Recent Bookings List (3 Most Recent) ── */}
+      <section className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">
+            Recent Bookings
+          </h2>
+          <Link
+            to="/my-tours"
+            className="min-h-[48px] inline-flex items-center text-xs font-bold text-[#0D6F73] dark:text-teal-400 hover:underline"
+          >
+            See all
+          </Link>
+        </div>
+
+        {recentBookings.length === 0 ? (
+          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 text-center space-y-3">
+            <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">
+              No trips booked yet. Your next adventure is waiting!
+            </p>
+            <Link
+              to="/tours"
+              className="min-h-[48px] px-6 rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-xs font-bold inline-flex items-center justify-center transition-transform duration-200 active:scale-95"
+            >
+              Explore Tours
+            </Link>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {recentBookings.map((booking) => {
+              const tourTitle = booking.tour?.title || "AusaGuide Experience"
+              const tourImage = booking.tour?.images?.[0] || null
+              const dateLabel = new Date(
+                booking.booking_date || booking.created_at
+              ).toLocaleDateString("en-GB", {
+                day: "numeric",
+                month: "short",
+                year: "numeric",
+              })
+              const status = (booking.status || "pending").toLowerCase()
+              const statusLabel =
+                status === "confirmed"
+                  ? "Confirmed"
+                  : status === "completed"
+                  ? "Completed"
+                  : status === "cancelled" || status === "declined"
+                  ? "Cancelled"
+                  : "Pending"
+
+              return (
+                <button
+                  key={booking.id}
+                  type="button"
+                  onClick={() => navigate("/my-tours")}
+                  className="w-full text-left bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 min-h-[72px] flex items-center justify-between gap-3.5 hover:border-[#0D6F73]/40 transition-all duration-200 active:scale-[0.99] cursor-pointer"
+                >
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    {tourImage ? (
+                      <img
+                        src={tourImage}
+                        alt={tourTitle}
+                        className="size-12 rounded-2xl object-cover shrink-0 border border-slate-200 dark:border-slate-700"
+                      />
+                    ) : (
+                      <div className="size-12 rounded-2xl bg-[#0D6F73]/10 dark:bg-teal-500/15 text-[#0D6F73] dark:text-teal-400 flex items-center justify-center shrink-0">
+                        <MapPin className="size-5" />
+                      </div>
+                    )}
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                        {tourTitle}
+                      </p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                        {dateLabel}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="text-right shrink-0 space-y-1">
+                    <p className="text-sm font-black tabular-nums text-slate-900 dark:text-white">
+                      KES {(booking.total_price ?? 0).toLocaleString()}
+                    </p>
+                    <span
+                      className={cn(
+                        "inline-block rounded-full px-2.5 py-0.5 text-[10px] font-bold",
+                        status === "confirmed" || status === "completed"
+                          ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+                          : status === "cancelled"
+                          ? "bg-rose-500/10 text-rose-700 dark:text-rose-400"
+                          : "bg-amber-500/15 text-amber-700 dark:text-amber-400"
+                      )}
+                    >
+                      {statusLabel}
+                    </span>
+                  </div>
+                </button>
+              )
+            })}
+          </div>
+        )}
+      </section>
+
+      {/* ── Collapsible View Analytics Section (Hidden by Default) ── */}
+      <section className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <button
+          type="button"
+          onClick={() => setAnalyticsOpen((prev) => !prev)}
+          className="w-full min-h-[56px] px-6 py-4 flex items-center justify-between text-left cursor-pointer hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors"
+        >
+          <div>
+            <h2 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">
+              View Analytics
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Trip trends &amp; spending breakdown charts
+            </p>
+          </div>
+          {analyticsOpen ? (
+            <ChevronUp className="size-5 text-slate-500 shrink-0" />
+          ) : (
+            <ChevronDown className="size-5 text-slate-500 shrink-0" />
+          )}
+        </button>
+
+        {analyticsOpen && (
+          <div className="px-4 pb-6 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <Suspense
+              fallback={
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                  <Skeleton className="lg:col-span-2 h-80 rounded-3xl" />
+                  <Skeleton className="lg:col-span-1 h-80 rounded-3xl" />
+                </div>
+              }
+            >
+              <TravelerCharts />
+            </Suspense>
+          </div>
+        )}
+      </section>
     </div>
   )
 }
