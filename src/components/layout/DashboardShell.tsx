@@ -192,32 +192,14 @@ export function DashboardShell({
               alt="Ausaguide Logo"
               className="h-8 w-auto rounded-lg object-contain shrink-0"
             />
-            <div className="flex items-center gap-1.5 min-w-0">
-              <span className="font-extrabold text-sm text-slate-900 dark:text-white">Ausaguide</span>
-              <span className="text-[10px] font-bold text-[#0D6F73] dark:text-teal-400 bg-[#0D6F73]/10 dark:bg-teal-500/15 px-2 py-0.5 rounded-full truncate">
-                {roleName}
-              </span>
-            </div>
+            <span className="font-extrabold text-sm text-slate-900 dark:text-white truncate">
+              Ausaguide
+            </span>
           </Link>
         </div>
 
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-            className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
-          >
-            {theme === "dark" ? <Sun className="size-4 text-amber-400" /> : <Moon className="size-4" />}
-          </button>
+        <div className="flex items-center">
           <NotificationBell />
-          <Link
-            to="/settings"
-            aria-label="Profile settings"
-            className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full bg-[#0D6F73]/10 dark:bg-teal-500/15 text-[#0D6F73] dark:text-teal-400 hover:bg-[#0D6F73]/20 transition-colors"
-          >
-            <User className="size-4" />
-          </Link>
         </div>
       </header>
 

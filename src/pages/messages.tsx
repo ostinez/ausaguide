@@ -12,6 +12,8 @@ import {
   ChevronDown,
   ChevronUp,
   X,
+  Search,
+  Camera,
 } from "lucide-react"
 import { supabase } from "@/lib/supabase"
 import { findOrCreateDirectConversation } from "@/lib/api/follows"
@@ -19,10 +21,12 @@ import { createNotification } from "@/lib/api/notifications"
 import { toast } from "sonner"
 import { cn } from "@/lib/utils"
 import { VerificationBadge } from "@/components/common/VerificationBadge"
+import { StoriesRow } from "@/components/feed/StoriesRow"
 
 interface ConfirmedHostChat {
   hostId: string
   hostName: string
+  avatarUrl?: string | null
   tourTitle: string
   bookingId: string
   actualHostId: string
@@ -31,6 +35,8 @@ interface ConfirmedHostChat {
   hostConfirmedCompletion: boolean
   travelerConfirmedCompletion: boolean
   conversationId: string | null
+  lastMessage?: string | null
+  lastMessageAt?: string | null
   isCompleted: boolean
   completedDateLabel: string
   hostStatus?: string | null
@@ -61,6 +67,8 @@ export default function MessagesPage() {
   const [processingAction, setProcessingAction] = useState(false)
   const [tourMgmtOpen, setTourMgmtOpen] = useState(false)
   const [reportSheetOpen, setReportSheetOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [searchQuery, setSearchQuery] = useState("")
   const [mobileThreadOpen, setMobileThreadOpen] = useState(
     () => Boolean(paramUserId || paramBookingId)
   )
@@ -74,7 +82,7 @@ export default function MessagesPage() {
     try {
       const { data: bookings } = await supabase
         .from("bookings")
-        .select("id, host_id, guest_id, guest_name, total_price, payment_amount, status, booking_date, booking_time, host_confirmed_completion, traveler_confirmed_completion, tour:tours(title, duration_hours), host:profiles!bookings_host_id_fkey(full_name, host_status, verified_guide)")
+        .select("id, host_id, guest_id, guest_name, total_price, payment_amount, status, booking_date, booking_time, host_confirmed_completion, traveler_confirmed_completion, tour:tours(title, duration_hours), host:profiles!bookings_host_id_fkey(full_name, avatar_url, host_status, verified_guide)")
         .or(`guest_id.eq.${userId},host_id.eq.${userId}`)
         .not("status", "in", '("cancelled","declined")')
         .order("created_at", { ascending: false })
@@ -122,6 +130,7 @@ export default function MessagesPage() {
           hostName: isCurrentUserGuest
             ? (b as any).host?.full_name || "Verified Host"
             : (b as any).guest_name || "Verified Guest",
+          avatarUrl: isCurrentUserGuest ? (b as any).host?.avatar_url || null : null,
           tourTitle: (b as any).tour?.title || "AusaGuide Tour",
           bookingId: b.id,
           actualHostId: (b as any).host_id,
@@ -152,7 +161,7 @@ export default function MessagesPage() {
       if (missingPartnerIds.length > 0) {
         const { data: partnerProfiles } = await supabase
           .from("profiles")
-          .select("id, full_name, host_status, verified_guide")
+          .select("id, full_name, avatar_url, host_status, verified_guide")
           .in("id", missingPartnerIds)
 
         for (const prof of partnerProfiles ?? []) {
@@ -164,6 +173,7 @@ export default function MessagesPage() {
           list.push({
             hostId: prof.id,
             hostName: prof.full_name || "AusaGuide Member",
+            avatarUrl: (prof as any).avatar_url || null,
             tourTitle: "Direct Conversation",
             bookingId: "",
             actualHostId: prof.id,
@@ -178,6 +188,47 @@ export default function MessagesPage() {
               (prof as any).host_status ??
               ((prof as any).verified_guide ? "certified_guide" : "none"),
           })
+        }
+      }
+
+      // Enrich conversationId + latest message snippet for Inbox preview
+      for (const item of list) {
+        if (!item.conversationId && convRows) {
+          const match = (convRows as any[]).find(
+            (c) =>
+              (c.participant_a === userId && c.participant_b === item.hostId) ||
+              (c.participant_b === userId && c.participant_a === item.hostId)
+          )
+          if (match?.id) item.conversationId = match.id
+        }
+      }
+
+      const convIds = Array.from(
+        new Set(list.map((item) => item.conversationId).filter(Boolean) as string[])
+      )
+      if (convIds.length > 0) {
+        const { data: recentMsgs } = await supabase
+          .from("messages")
+          .select("conversation_id, message, created_at")
+          .in("conversation_id", convIds)
+          .order("created_at", { ascending: false })
+          .limit(100)
+
+        const latestByConv = new Map<string, { message: string; created_at: string }>()
+        for (const msg of recentMsgs ?? []) {
+          if (!latestByConv.has((msg as any).conversation_id)) {
+            latestByConv.set((msg as any).conversation_id, {
+              message: (msg as any).message,
+              created_at: (msg as any).created_at,
+            })
+          }
+        }
+        for (const item of list) {
+          if (item.conversationId && latestByConv.has(item.conversationId)) {
+            const latest = latestByConv.get(item.conversationId)!
+            item.lastMessage = latest.message
+            item.lastMessageAt = latest.created_at
+          }
         }
       }
 
@@ -448,30 +499,66 @@ export default function MessagesPage() {
     }
   }
 
+  const filteredHosts = hosts.filter((h) => {
+    const q = searchQuery.trim().toLowerCase()
+    if (!q) return true
+    return (
+      h.hostName.toLowerCase().includes(q) ||
+      h.tourTitle.toLowerCase().includes(q) ||
+      (h.lastMessage || "").toLowerCase().includes(q)
+    )
+  })
+
   return (
-    <div className="bg-[#FAF9F6] dark:bg-slate-950 text-slate-900 dark:text-white space-y-6 pb-20 sm:pb-16 overflow-x-hidden">
-      <div>
-        <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">
-          Chats &amp; Live Video
-        </h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-          Only hosts with confirmed bookings appear here.
-        </p>
+    <div className="bg-[#FAF9F6] dark:bg-slate-950 text-slate-900 dark:text-white space-y-5 pb-20 sm:pb-16 overflow-x-hidden">
+      {/* Inbox Header */}
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">
+            Inbox
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+            Direct messages with your hosts &amp; travelers
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setSearchOpen((prev) => !prev)}
+          aria-label="Search conversations"
+          className="size-11 rounded-full bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:border-[#0D6F73]/40 transition-colors cursor-pointer shrink-0"
+        >
+          <Search className="size-5" />
+        </button>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[300px_1fr] gap-6">
-        {/* Left Column: Confirmed Hosts List */}
-        <div className="rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-extrabold text-slate-900 dark:text-white">Confirmed Hosts</h2>
+      {searchOpen && (
+        <div>
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search messages or hosts..."
+            className="w-full h-11 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0D6F73]/30"
+          />
+        </div>
+      )}
+
+      {/* Stories Row at Top of Inbox */}
+      <StoriesRow />
+
+      <div className="grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-6">
+        {/* Left Column: DM Inbox List */}
+        <div className="rounded-3xl p-4 sm:p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-3">
+          <div className="flex items-center justify-between px-1">
+            <h2 className="text-sm font-extrabold text-slate-900 dark:text-white">Messages</h2>
             <span className="text-[11px] font-bold text-[#0D6F73] dark:text-teal-400 bg-[#0D6F73]/10 dark:bg-teal-500/15 px-2.5 py-0.5 rounded-full">
-              {hosts.length} Active
+              {filteredHosts.length} Active
             </span>
           </div>
 
           {loading ? (
-            <p className="text-xs text-slate-500 dark:text-slate-400 py-6 text-center">Loading hosts...</p>
-          ) : hosts.length === 0 ? (
+            <p className="text-xs text-slate-500 dark:text-slate-400 py-6 text-center">Loading messages...</p>
+          ) : filteredHosts.length === 0 ? (
             <div className="py-12 text-center space-y-3 flex flex-col items-center">
               <MessageSquare className="size-8 text-slate-300 dark:text-slate-600 mx-auto" />
               <p className="text-xs text-slate-500 dark:text-slate-400 max-w-xs">
@@ -485,8 +572,8 @@ export default function MessagesPage() {
               </Link>
             </div>
           ) : (
-            <div className="space-y-2">
-              {hosts.map((h) => {
+            <div className="divide-y divide-slate-100 dark:divide-slate-800/70">
+              {filteredHosts.map((h) => {
                 const active = selectedHost?.hostId === h.hostId
                 const initials = h.hostName
                   .split(" ")
@@ -494,6 +581,12 @@ export default function MessagesPage() {
                   .join("")
                   .slice(0, 2)
                   .toUpperCase()
+                const timeLabel = h.lastMessageAt
+                  ? new Date(h.lastMessageAt).toLocaleTimeString([], {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })
+                  : ""
                 return (
                   <button
                     key={h.hostId}
@@ -504,42 +597,59 @@ export default function MessagesPage() {
                     }}
                     title={h.isCompleted ? `Tour Completed on ${h.completedDateLabel}` : undefined}
                     className={cn(
-                      "w-full text-left flex items-center gap-3 p-3 rounded-2xl border transition-all active:scale-95 min-h-12 cursor-pointer",
+                      "w-full text-left flex items-center gap-3.5 px-3 py-3 rounded-2xl transition-all active:scale-[0.98] min-h-[72px] cursor-pointer",
                       active
-                        ? "bg-[#0D6F73]/10 dark:bg-teal-500/15 border-[#0D6F73]/25 dark:border-teal-500/30"
-                        : "border-transparent hover:bg-slate-50 dark:hover:bg-slate-800"
+                        ? "bg-[#0D6F73]/10 dark:bg-teal-500/15"
+                        : "hover:bg-slate-50 dark:hover:bg-slate-800/70"
                     )}
                   >
-                    <div
-                      className={cn(
-                        "size-10 rounded-full font-bold text-xs flex items-center justify-center shrink-0",
-                        active ? "bg-[#0D6F73] text-white" : "bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200",
-                        h.isCompleted && "opacity-60"
-                      )}
-                    >
-                      {initials}
-                    </div>
+                    {h.avatarUrl ? (
+                      <img
+                        src={h.avatarUrl}
+                        alt={h.hostName}
+                        className={cn(
+                          "size-12 rounded-full object-cover shrink-0 border border-slate-200 dark:border-slate-700",
+                          h.isCompleted && "opacity-60"
+                        )}
+                      />
+                    ) : (
+                      <div
+                        className={cn(
+                          "size-12 rounded-full font-bold text-sm flex items-center justify-center shrink-0",
+                          active
+                            ? "bg-[#0D6F73] text-white"
+                            : "bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200",
+                          h.isCompleted && "opacity-60"
+                        )}
+                      >
+                        {initials}
+                      </div>
+                    )}
+
                     <div className="min-w-0 flex-1">
-                      <p
-                        className={cn(
-                          "text-xs font-extrabold truncate",
-                          h.isCompleted
-                            ? "line-through text-slate-400 opacity-60"
-                            : "text-slate-900 dark:text-white"
-                        )}
-                      >
-                        {h.hostName}
+                      <div className="flex items-center gap-1.5">
+                        <p
+                          className={cn(
+                            "text-sm font-bold truncate",
+                            h.isCompleted
+                              ? "line-through text-slate-400 opacity-60"
+                              : "text-slate-900 dark:text-white"
+                          )}
+                        >
+                          {h.hostName}
+                        </p>
+                        <VerificationBadge status={h.hostStatus} size="sm" />
+                      </div>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                        {h.lastMessage || h.tourTitle}
                       </p>
-                      <p
-                        className={cn(
-                          "text-[11px] font-semibold truncate",
-                          h.isCompleted
-                            ? "line-through text-slate-400 opacity-60"
-                            : "text-[#0D6F73] dark:text-teal-400"
-                        )}
-                      >
-                        {h.tourTitle}
-                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0 text-slate-400">
+                      {timeLabel && (
+                        <span className="text-[11px] font-medium tabular-nums">{timeLabel}</span>
+                      )}
+                      <Camera className="size-4" />
                     </div>
                   </button>
                 )

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { useNavigate, Link, useSearchParams } from "react-router-dom"
-import { User, Bell, Lock, Tag, CheckCircle2, Settings, Shield, DollarSign, MapPin, ExternalLink, ArrowLeft, BadgeCheck, Upload, Clock, Pencil, Trash2 } from "lucide-react"
+import { User, Bell, Lock, Tag, CheckCircle2, Settings, Shield, DollarSign, MapPin, ExternalLink, ArrowLeft, BadgeCheck, Upload, Clock, Pencil, Trash2, Moon, Sun } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
@@ -17,6 +17,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { getHostInitials } from "@/lib/tour-utils"
 import OtpInput from "@/components/ui/OtpInput"
 import { Switch } from "@/components/ui/switch"
+import { useTheme } from "@/contexts/ThemeContext"
 
 const INTEREST_OPTIONS = [
  { value: "food", label: "Food & Drink" },
@@ -36,6 +37,7 @@ const INTEREST_OPTIONS = [
  * payout configuration settings, and GDPR Privacy & Data tools (Export My Data & Delete My Data).
  */
 export default function SettingsPage() {
+ const { theme, toggleTheme } = useTheme()
  const role = localStorage.getItem("user_role") ?? "traveler"
  const userId = localStorage.getItem("user_id")
  const navigate = useNavigate()
@@ -548,6 +550,31 @@ export default function SettingsPage() {
  </div>
 
  <div className="space-y-6">
+ {/* Appearance Card */}
+ <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4">
+  <div className="flex items-center gap-3.5 min-w-0">
+   <div className="size-10 rounded-2xl bg-[#0D6F73]/10 dark:bg-teal-500/15 text-[#0D6F73] dark:text-teal-400 flex items-center justify-center shrink-0">
+    {theme === "dark" ? <Moon className="size-5" /> : <Sun className="size-5" />}
+   </div>
+   <div className="min-w-0">
+    <h2 className="text-base font-bold text-slate-900 dark:text-white">Appearance</h2>
+    <p className="text-xs text-slate-500 dark:text-slate-400">
+     Switch between Light Mode and Dark Mode
+    </p>
+   </div>
+  </div>
+  <div className="flex items-center gap-2.5 shrink-0">
+   <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+    {theme === "dark" ? "Dark Mode" : "Light Mode"}
+   </span>
+   <Switch
+    checked={theme === "dark"}
+    onCheckedChange={toggleTheme}
+    aria-label="Toggle Dark Mode"
+   />
+  </div>
+ </div>
+
  {/* Content Panel */}
  <form onSubmit={handleSave} className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200 dark:border-slate-800/80">
  {/* Horizontal Tabs inside the main card */}
