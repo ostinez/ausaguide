@@ -6,6 +6,7 @@ import { Layout } from "@/components/layout/layout"
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute"
 import { trackEvent } from "@/lib/posthog"
 import { ThemeProvider } from "@/contexts/ThemeContext"
+import { SkeletonDashboard } from "@/components/ui/Skeleton"
 
 const CookieBanner = lazy(() =>
   import("@/components/layout/CookieBanner").then((m) => ({ default: m.CookieBanner }))
@@ -89,8 +90,8 @@ const HealthPage = lazy(() => import("@/pages/Health"))
 
 function PageLoader() {
   return (
-    <div className="flex min-h-screen w-full items-center justify-center bg-[#FAF9F6] dark:bg-slate-950">
-      <div className="size-10 animate-spin rounded-full border-4 border-[#0D6F73]/20 border-t-[#0D6F73]" />
+    <div className="min-h-screen w-full bg-[#FAF9F6] dark:bg-slate-950 p-4 sm:p-6">
+      <SkeletonDashboard />
     </div>
   )
 }

@@ -531,9 +531,9 @@ export default function MessagesPage() {
         {/* Right Column: Full-Screen Mobile Chat + Collapsible Tour Management */}
         <div
           className={cn(
-            "flex-col bg-white dark:bg-slate-900 lg:rounded-3xl lg:shadow-[0_8px_30px_rgb(0,0,0,0.04)] lg:border lg:border-slate-200/80 lg:dark:border-slate-800 lg:h-[680px] lg:overflow-hidden min-w-0",
+            "flex-col bg-[#FAF9F6] dark:bg-slate-950 lg:bg-white lg:dark:bg-slate-900 lg:rounded-3xl lg:shadow-[0_8px_30px_rgb(0,0,0,0.04)] lg:border lg:border-slate-200/80 lg:dark:border-slate-800 lg:h-[680px] lg:overflow-hidden min-w-0",
             mobileThreadOpen && selectedHost
-              ? "fixed inset-x-0 top-0 bottom-16 z-40 flex lg:static lg:inset-auto lg:z-auto"
+              ? "fixed inset-0 z-[100] bg-[#FAF9F6] dark:bg-slate-950 flex lg:static lg:inset-auto lg:z-auto"
               : "hidden lg:flex"
           )}
         >

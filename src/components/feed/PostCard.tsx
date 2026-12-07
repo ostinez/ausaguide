@@ -931,10 +931,11 @@ export const PostCard = memo(function PostCard({
           <button
             type="button"
             onClick={handleCopyLink}
-            className="bg-slate-100 hover:bg-slate-200/70 text-slate-700 rounded-full px-3 py-1 text-xs font-semibold min-h-[48px] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+            title={linkCopied ? "Link copied!" : "Copy post link"}
+            aria-label={linkCopied ? "Link copied!" : "Copy post link"}
+            className="size-10 rounded-full bg-slate-100 hover:bg-slate-200/70 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 inline-flex items-center justify-center transition-colors cursor-pointer"
           >
-            {linkCopied ? <Check className="size-3.5 text-[#0D6F73]" /> : <Copy className="size-3.5" />}
-            <span>{linkCopied ? "Copied" : "Copy Link"}</span>
+            {linkCopied ? <Check className="size-4 text-[#0D6F73]" /> : <Copy className="size-4" />}
           </button>
         </div>
       </div>

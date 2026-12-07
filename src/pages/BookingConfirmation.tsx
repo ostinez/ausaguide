@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { useNavigate, useParams } from "react-router-dom"
-import { Check, CheckCircle2, Copy, MessageSquare } from "lucide-react"
+import { Check, CheckCircle2, Clock, Copy, Download, MessageSquare } from "lucide-react"
 import { toast } from "sonner"
 import { fetchBookingById } from "@/lib/api/bookings"
 import type { Booking } from "@/lib/types"
@@ -62,6 +62,26 @@ export default function BookingConfirmation() {
         year: "numeric",
       })}${booking.booking_time ? ` (@ ${booking.booking_time})` : ""}`
     : "29 Nov 2026 (Sunday @ 09:00)"
+
+  const [nowMs, setNowMs] = useState(() => Date.now())
+  useEffect(() => {
+    const timer = setInterval(() => setNowMs(Date.now()), 60000)
+    return () => clearInterval(timer)
+  }, [])
+
+  const countdownLabel = useMemo(() => {
+    if (!booking?.booking_date) return "2 days, 4 hours"
+    const timePart = booking.booking_time && /^\d{2}:\d{2}/.test(booking.booking_time)
+      ? booking.booking_time.slice(0, 5)
+      : "09:00"
+    const targetMs = new Date(`${booking.booking_date.slice(0, 10)}T${timePart}:00`).getTime()
+    if (Number.isNaN(targetMs)) return "2 days, 4 hours"
+    const diffMs = targetMs - nowMs
+    if (diffMs <= 0) return "Starting now"
+    const days = Math.floor(diffMs / (1000 * 60 * 60 * 24))
+    const hours = Math.floor((diffMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))
+    return `${days} ${days === 1 ? "day" : "days"}, ${hours} ${hours === 1 ? "hour" : "hours"}`
+  }, [booking?.booking_date, booking?.booking_time, nowMs])
 
   const handleCopyRef = async () => {
     try {
@@ -137,6 +157,14 @@ export default function BookingConfirmation() {
               <span className="bg-amber-100 text-amber-700 rounded-full px-3 py-1 text-xs font-bold shrink-0">
                 {statusLabel}
               </span>
+            </div>
+
+            {/* Countdown Timer */}
+            <div className="rounded-2xl bg-[#0D6F73]/10 border border-[#0D6F73]/20 px-4 py-3 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2 text-xs font-bold text-[#0D6F73]">
+                <Clock className="size-4 shrink-0" />
+                <span>Tour starts in: {countdownLabel}</span>
+              </div>
             </div>
 
             {/* B. Summary Grid (Receipt style) */}
@@ -215,10 +243,11 @@ export default function BookingConfirmation() {
 
               <button
                 type="button"
-                onClick={() => navigate("/dashboard")}
-                className="bg-white border border-slate-200 hover:bg-slate-50 text-slate-900 w-full rounded-full font-bold min-h-[48px] flex items-center justify-center transition-colors cursor-pointer"
+                onClick={() => window.print()}
+                className="bg-white border border-slate-200 hover:bg-slate-50 text-slate-900 w-full rounded-full font-bold min-h-[48px] flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
-                View Dashboard
+                <Download className="size-4" />
+                <span>Download / Print</span>
               </button>
             </div>
           </div>

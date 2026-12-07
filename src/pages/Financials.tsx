@@ -4,11 +4,13 @@ import {
   ArrowLeft,
   ShieldCheck,
   Wallet,
-  PiggyBank,
   TrendingUp,
   CreditCard,
   CheckCircle2,
+  Calculator,
+  X,
 } from "lucide-react"
+import { createPortal } from "react-dom"
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from "recharts"
 import { supabase } from "@/lib/supabase"
 import { SkeletonDashboard } from "@/components/ui/Skeleton"
@@ -62,26 +64,24 @@ const RECENT_TRANSACTIONS = [
   },
 ]
 
-const FALLBACK_SAVINGS = [
-  {
-    id: "sav-1",
-    tourName: "Diani Reef Snorkelling Escape",
-    amountSaved: 15000,
-    reason: "Verified weather & tide conditions live before booking",
-  },
-  {
-    id: "sav-2",
-    tourName: "Maasai Mara Safari",
-    amountSaved: 22000,
-    reason: "Booked directly with a verified local guide without agency markups",
-  },
-]
-
 export default function Financials() {
   const userId = localStorage.getItem("user_id")
   const [totalSpent, setTotalSpent] = useState(0)
   const [reviews, setReviews] = useState<BudgetReviewRow[]>([])
   const [loading, setLoading] = useState(true)
+  const [calcModalOpen, setCalcModalOpen] = useState(false)
+  const [flightsSaved, setFlightsSaved] = useState("")
+  const [hotelSaved, setHotelSaved] = useState("")
+  const [timeSavedDays, setTimeSavedDays] = useState("")
+  const [activitiesSaved, setActivitiesSaved] = useState("")
+  const [basketSaved, setBasketSaved] = useState<number>(() => {
+    try {
+      const stored = localStorage.getItem("ausaguide_value_saved_basket")
+      return stored ? Number(stored) || 0 : 0
+    } catch {
+      return 0
+    }
+  })
 
   const loadFinancials = useCallback(async () => {
     if (!userId) {
@@ -116,7 +116,7 @@ export default function Financials() {
   }, [loadFinancials])
 
   const savingsList = useMemo(() => {
-    if (reviews.length === 0) return FALLBACK_SAVINGS
+    if (reviews.length === 0) return []
     return reviews.map((r) => ({
       id: r.id,
       tourName: r.tour?.title || "AusaGuide Tour",
@@ -125,10 +125,28 @@ export default function Financials() {
     }))
   }, [reviews])
 
-  const totalSaved = useMemo(
+  const reviewSaved = useMemo(
     () => savingsList.reduce((sum, item) => sum + item.amountSaved, 0),
     [savingsList]
   )
+
+  const totalSaved = basketSaved + reviewSaved
+
+  const handleCalculateSavings = (e: React.FormEvent) => {
+    e.preventDefault()
+    const sum =
+      (Number(flightsSaved) || 0) +
+      (Number(hotelSaved) || 0) +
+      (Number(timeSavedDays) || 0) +
+      (Number(activitiesSaved) || 0)
+    setBasketSaved(sum)
+    try {
+      localStorage.setItem("ausaguide_value_saved_basket", String(sum))
+    } catch {
+      // ignore storage errors
+    }
+    setCalcModalOpen(false)
+  }
 
   if (loading) {
     return (
@@ -205,9 +223,16 @@ export default function Financials() {
             </div>
           </div>
 
-          <div className="pt-4 border-t border-white/15 flex items-center justify-between text-xs text-white/85">
+          <div className="pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-3 text-xs text-white/85">
             <span>Live destination checks prevented costly surprises</span>
-            <PiggyBank className="size-4 text-[#F4A261] shrink-0" />
+            <button
+              type="button"
+              onClick={() => setCalcModalOpen(true)}
+              className="rounded-full bg-[#F4A261] hover:bg-[#e5924f] text-slate-950 text-xs font-bold px-4 min-h-[40px] inline-flex items-center gap-1.5 shadow-sm transition-transform duration-200 active:scale-95 cursor-pointer"
+            >
+              <Calculator className="size-3.5" />
+              <span>Calculate Your Savings</span>
+            </button>
           </div>
         </div>
       </div>
@@ -355,22 +380,123 @@ export default function Financials() {
         </div>
 
         <div className="space-y-3">
-          {savingsList.map((item) => (
-            <div
-              key={item.id}
-              className="rounded-2xl bg-[#FAF9F6] dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
-            >
-              <div>
-                <p className="font-bold text-sm text-slate-900 dark:text-white">{item.tourName}</p>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{item.reason}</p>
+          {savingsList.length === 0 ? (
+            <p className="text-xs text-slate-500 dark:text-slate-400 py-4 text-center">
+              Use "Calculate Your Savings" above or complete a tour budget review to track your savings.
+            </p>
+          ) : (
+            savingsList.map((item) => (
+              <div
+                key={item.id}
+                className="rounded-2xl bg-[#FAF9F6] dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+              >
+                <div>
+                  <p className="font-bold text-sm text-slate-900 dark:text-white">{item.tourName}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{item.reason}</p>
+                </div>
+                <span className="text-sm font-black text-[#0D6F73] dark:text-teal-400 shrink-0">
+                  Saved KES {item.amountSaved.toLocaleString()}
+                </span>
               </div>
-              <span className="text-sm font-black text-[#0D6F73] dark:text-teal-400 shrink-0">
-                Saved KES {item.amountSaved.toLocaleString()}
-              </span>
-            </div>
-          ))}
+            ))
+          )}
         </div>
       </div>
+
+      {calcModalOpen &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[100] bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4"
+            onClick={() => setCalcModalOpen(false)}
+          >
+            <form
+              onSubmit={handleCalculateSavings}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full sm:max-w-md bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl border border-black/5 dark:border-white/10 shadow-[0_24px_48px_rgba(0,0,0,0.2)] p-6 space-y-4"
+            >
+              <div className="flex items-center justify-between">
+                <h3 className="text-lg font-extrabold text-slate-900 dark:text-white">
+                  Calculate Your Savings
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setCalcModalOpen(false)}
+                  aria-label="Close savings calculator"
+                  className="size-9 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 cursor-pointer"
+                >
+                  <X className="size-4" />
+                </button>
+              </div>
+
+              <div className="space-y-3">
+                <div>
+                  <label htmlFor="flights-saved" className="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">
+                    Flights Saved (KSh)
+                  </label>
+                  <input
+                    id="flights-saved"
+                    type="number"
+                    min="0"
+                    value={flightsSaved}
+                    onChange={(e) => setFlightsSaved(e.target.value)}
+                    placeholder="0"
+                    className="w-full h-11 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 text-sm text-slate-900 dark:text-white"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="hotel-saved" className="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">
+                    Hotel Saved (KSh)
+                  </label>
+                  <input
+                    id="hotel-saved"
+                    type="number"
+                    min="0"
+                    value={hotelSaved}
+                    onChange={(e) => setHotelSaved(e.target.value)}
+                    placeholder="0"
+                    className="w-full h-11 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 text-sm text-slate-900 dark:text-white"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="time-saved-days" className="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">
+                    Time Saved (Days)
+                  </label>
+                  <input
+                    id="time-saved-days"
+                    type="number"
+                    min="0"
+                    value={timeSavedDays}
+                    onChange={(e) => setTimeSavedDays(e.target.value)}
+                    placeholder="0"
+                    className="w-full h-11 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 text-sm text-slate-900 dark:text-white"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="activities-saved" className="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">
+                    Activities Saved (KSh)
+                  </label>
+                  <input
+                    id="activities-saved"
+                    type="number"
+                    min="0"
+                    value={activitiesSaved}
+                    onChange={(e) => setActivitiesSaved(e.target.value)}
+                    placeholder="0"
+                    className="w-full h-11 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 text-sm text-slate-900 dark:text-white"
+                  />
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                className="w-full min-h-[48px] rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-sm font-bold cursor-pointer transition-transform duration-200 active:scale-95"
+              >
+                Save Calculation
+              </button>
+            </form>
+          </div>,
+          document.body
+        )}
     </div>
   )
 }
