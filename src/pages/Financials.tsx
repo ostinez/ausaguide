@@ -216,8 +216,7 @@ export default function Financials() {
   const liveModalTotal =
     (Number(flightsSaved) || 0) +
     (Number(hotelSaved) || 0) +
-    (Number(activitiesSaved) || 0) +
-    (Number(timeSavedDays) || 0)
+    (Number(activitiesSaved) || 0)
 
   const handleCalculateSavings = (e: React.FormEvent) => {
     e.preventDefault()
@@ -302,10 +301,17 @@ export default function Financials() {
               <p className="text-3xl font-black tabular-nums text-white mt-2">
                 KES {totalSaved.toLocaleString()}
               </p>
-              <span className="inline-flex items-center gap-1 mt-2 px-3 py-1 rounded-full bg-white/15 text-white text-[11px] font-bold">
-                <TrendingUp className="size-3 text-[#F4A261]" />
-                {savingsData && savingsData.total > 0 ? "Personalized Savings" : "Verified Savings"}
-              </span>
+              <div className="flex flex-wrap items-center gap-2 mt-2">
+                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white/15 text-white text-[11px] font-bold">
+                  <TrendingUp className="size-3 text-[#F4A261]" />
+                  {savingsData && savingsData.total > 0 ? "Personalized Savings" : "Verified Savings"}
+                </span>
+                {savingsData && savingsData.timeDays > 0 && (
+                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white/15 text-white text-[11px] font-bold">
+                    ⏱️ + {savingsData.timeDays} {savingsData.timeDays === 1 ? "Day" : "Days"}
+                  </span>
+                )}
+              </div>
             </div>
             <div className="size-12 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
               <ShieldCheck className="size-6 text-[#F4A261]" />
