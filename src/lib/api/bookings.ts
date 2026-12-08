@@ -208,6 +208,27 @@ export async function createBooking(input: CreateBookingInput): Promise<Booking>
     throw error;
   }
 
+ // 5b. Generate guest_count unique WiFi join tokens (e.g., AG-8492)
+ try {
+ const tokenCount = Math.max(1, Number(input.guest_count) || 1)
+ const generatedCodes = new Set<string>()
+ while (generatedCodes.size < tokenCount) {
+ const num = Math.floor(1000 + Math.random() * 9000)
+ generatedCodes.add(`AG-${num}`)
+ }
+ const tokenRows = Array.from(generatedCodes).map((token_code) => ({
+ booking_id: data.id,
+ token_code,
+ is_used: false,
+ }))
+ const { error: tokenErr } = await supabase.from("booking_tokens").insert(tokenRows)
+ if (tokenErr) {
+ console.warn("Failed to insert booking_tokens:", tokenErr)
+ }
+ } catch (tokenCatchErr) {
+ console.warn("Error generating booking tokens:", tokenCatchErr)
+ }
+
  // 6. Create alert notification for host
  try {
  await createNotification(

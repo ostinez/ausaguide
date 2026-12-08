@@ -24,6 +24,7 @@ const ToursPage = lazy(() => import("@/pages/tours"))
 const TourDetailPage = lazy(() => import("@/pages/tour-detail"))
 const CheckoutPage = lazy(() => import("@/pages/checkout"))
 const BookingConfirmation = lazy(() => import("@/pages/BookingConfirmation"))
+const JoinTourPage = lazy(() => import("@/pages/JoinTour"))
 const AuthPage = lazy(() => import("@/pages/auth"))
 const DashboardPage = lazy(() => import("@/pages/TravelerDashboard"))
 const TravelerOnboardingPage = lazy(() => import("@/pages/TravelerOnboarding"))
@@ -139,6 +140,7 @@ export default function App() {
             <Route path="/checkout/:tourId" element={<CheckoutPage />} />
             <Route path="/payment-success" element={<PaymentSuccessPage />} />
             <Route path="/confirmation/:id" element={<BookingConfirmation />} />
+            <Route path="/join" element={<JoinTourPage />} />
             <Route path="/auth" element={<AuthPage />} />
             <Route path="/login" element={<Navigate to="/auth?tab=signin" replace />} />
             <Route path="/signup" element={<SignupPage />} />

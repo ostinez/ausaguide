@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react"
 import { useNavigate, useParams } from "react-router-dom"
-import { Check, CheckCircle2, Clock, Copy, Download, MessageSquare } from "lucide-react"
+import { Check, CheckCircle2, Clock, Copy, Download, MessageSquare, Ticket } from "lucide-react"
 import { toast } from "sonner"
 import { fetchBookingById } from "@/lib/api/bookings"
+import { supabase } from "@/lib/supabase"
 import type { Booking } from "@/lib/types"
 
 export default function BookingConfirmation() {
@@ -10,6 +11,7 @@ export default function BookingConfirmation() {
   const { id } = useParams<{ id?: string }>()
   const [copied, setCopied] = useState(false)
   const [booking, setBooking] = useState<Booking | null>(null)
+  const [guestTokens, setGuestTokens] = useState<{ id: string; token_code: string; is_used: boolean }[]>([])
   const [imgError, setImgError] = useState(false)
 
   useEffect(() => {
@@ -25,6 +27,17 @@ export default function BookingConfirmation() {
       })
       .catch((err) => {
         console.error("Failed to load booking confirmation:", err)
+      })
+
+    supabase
+      .from("booking_tokens")
+      .select("id, token_code, is_used")
+      .eq("booking_id", id)
+      .order("created_at", { ascending: true })
+      .then(({ data }) => {
+        if (active && Array.isArray(data)) {
+          setGuestTokens(data)
+        }
       })
 
     return () => {
@@ -229,6 +242,40 @@ export default function BookingConfirmation() {
                 </span>
               </div>
             </div>
+
+            {/* Guest Join Tokens ("WiFi Tokens") */}
+            {guestTokens.length > 0 && (
+              <div className="rounded-2xl border border-[#0D6F73]/20 bg-[#0D6F73]/5 p-4 space-y-2.5">
+                <div className="flex items-center gap-2 text-xs font-extrabold text-[#0D6F73]">
+                  <Ticket className="size-4 shrink-0" />
+                  <span>Guest Live Tour Tokens</span>
+                </div>
+                <p className="text-xs text-slate-600">
+                  Share these codes with your guests to join the live tour at{" "}
+                  <span className="font-semibold text-[#0D6F73]">/join</span>.
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {guestTokens.map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard?.writeText(t.token_code)
+                        toast.success(`Copied ${t.token_code}`)
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#0D6F73]/30 bg-white px-3 py-1.5 text-xs font-mono font-bold text-slate-900 hover:bg-slate-50 cursor-pointer"
+                    >
+                      <span>{t.token_code}</span>
+                      {t.is_used && (
+                        <span className="text-[10px] font-sans font-semibold text-slate-400">
+                          (Used)
+                        </span>
+                      )}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {/* 3. Action Buttons */}
             <div className="no-print flex flex-col gap-3">
