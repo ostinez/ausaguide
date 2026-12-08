@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { useNavigate, Link, useSearchParams } from "react-router-dom"
-import { User, Bell, Lock, Tag, CheckCircle2, Settings, Shield, DollarSign, MapPin, ExternalLink, ArrowLeft, BadgeCheck, Upload, Clock, Pencil, Trash2, Moon, Sun } from "lucide-react"
+import { User, Bell, Lock, Tag, CheckCircle2, Shield, DollarSign, MapPin, ExternalLink, ArrowLeft, BadgeCheck, Upload, Clock, Pencil, Trash2, Moon, Sun } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
@@ -396,12 +396,6 @@ export default function SettingsPage() {
  loadProfile()
  }, [userId])
 
- const roleColors: Record<string, string> = {
- admin: "bg-amber-500/15 text-amber-400 border-amber-500/30",
- host: "bg-teal/15 text-teal border-teal/30",
- traveler: "bg-primary/15 text-primary border-primary/30",
- }
-
  function toggleInterest(v: string) {
  setInterests((prev) =>
  prev.includes(v) ? prev.filter((i) => i !== v) : [...prev, v]
@@ -531,28 +525,29 @@ export default function SettingsPage() {
  <div className="min-h-full bg-[#FAF9F6] dark:bg-slate-950 text-slate-900 dark:text-white pb-16">
  <div className="mx-auto max-w-4xl">
  {/* Header */}
- <div className="mb-8 flex items-center gap-4">
- <Link to="/dashboard" className="p-2 hover:bg-slate-200/60 rounded-xl transition-all text-slate-700" title="Back to Dashboard">
- <ArrowLeft className="size-5" />
- </Link>
- <div className="flex size-12 items-center justify-center rounded-2xl bg-[#0D6F73]/10">
- <Settings className="size-6 text-[#0D6F73]" />
- </div>
- <div>
- <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">Account Settings</h1>
- <p className="text-sm text-slate-500 dark:text-slate-400">Manage your profile, security, and privacy</p>
- </div>
- <div className="ml-auto">
- <span className={cn("rounded-full border px-3 py-1 text-xs font-bold capitalize", roleColors[role])}>
- {role}
- </span>
- </div>
+ <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+  <Link
+   to="/dashboard"
+   className="inline-flex min-h-[48px] min-w-[48px] items-center justify-center self-start rounded-full hover:bg-slate-200/60 dark:hover:bg-slate-800 transition-all text-slate-700 dark:text-slate-200 -ml-2 sm:ml-0"
+   title="Back to Dashboard"
+   aria-label="Back to Dashboard"
+  >
+   <ArrowLeft className="size-5" />
+  </Link>
+  <div className="min-w-0">
+   <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+    Account Settings
+   </h1>
+   <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+    Manage your profile, security, and privacy
+   </p>
+  </div>
  </div>
 
  <div className="space-y-6">
  {/* Appearance Card */}
- <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4">
-  <div className="flex items-center gap-3.5 min-w-0">
+ <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 flex flex-row items-center justify-between gap-4">
+  <div className="flex items-center gap-3 max-w-[70%] min-w-0">
    <div className="size-10 rounded-2xl bg-[#0D6F73]/10 dark:bg-teal-500/15 text-[#0D6F73] dark:text-teal-400 flex items-center justify-center shrink-0">
     {theme === "dark" ? <Moon className="size-5" /> : <Sun className="size-5" />}
    </div>
@@ -563,29 +558,30 @@ export default function SettingsPage() {
     </p>
    </div>
   </div>
-  <div className="flex items-center gap-2.5 shrink-0">
-   <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+  <div className="flex items-center gap-2 shrink-0">
+   <span className="hidden sm:inline text-xs font-semibold text-slate-600 dark:text-slate-300">
     {theme === "dark" ? "Dark Mode" : "Light Mode"}
    </span>
    <Switch
     checked={theme === "dark"}
     onCheckedChange={toggleTheme}
     aria-label="Toggle Dark Mode"
+    className="shrink-0"
    />
   </div>
  </div>
 
  {/* Content Panel */}
- <form onSubmit={handleSave} className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200 dark:border-slate-800/80">
+ <form onSubmit={handleSave} className="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200 dark:border-slate-800/80">
  {/* Horizontal Tabs inside the main card */}
- <nav className="flex flex-wrap border-b border-slate-100 dark:border-slate-800 pb-4 mb-6" aria-label="Settings sections">
+ <nav className="flex items-center gap-2 overflow-x-auto whitespace-nowrap border-b border-slate-100 dark:border-slate-800 pb-4 mb-6" aria-label="Settings sections">
  {tabs.map((tab) => (
  <button
  key={tab.id}
  type="button"
  onClick={() => setActiveTab(tab.id)}
  className={cn(
- "inline-flex items-center gap-2 min-h-[48px] rounded-full px-4 py-3 mr-1.5 mb-1.5 text-sm font-semibold transition-colors cursor-pointer",
+ "inline-flex items-center gap-2 min-h-[48px] shrink-0 whitespace-nowrap rounded-full px-4 py-3 text-sm font-semibold transition-colors cursor-pointer",
  activeTab === tab.id
  ? "bg-[#0D6F73] text-white shadow-sm font-bold"
  : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white"
