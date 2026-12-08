@@ -98,7 +98,7 @@ export default function BookingConfirmation() {
     <div className="min-h-screen bg-[#FAF9F6] px-4 py-12 sm:py-16">
       <div className="max-w-md mx-auto flex flex-col gap-6">
         {/* 1. Header Section (Centered) */}
-        <header className="flex flex-col items-center text-center gap-3">
+        <header className="no-print flex flex-col items-center text-center gap-3">
           <div className="size-16 rounded-full bg-[#0D6F73]/10 text-[#0D6F73] flex items-center justify-center">
             <CheckCircle2 className="size-8" />
           </div>
@@ -127,7 +127,7 @@ export default function BookingConfirmation() {
         </header>
 
         {/* 2. Main Content Card */}
-        <main className="bg-white rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 overflow-hidden">
+        <main className="print-receipt bg-white rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 overflow-hidden">
           {/* Tour Cover Image with Gray Fallback */}
           {tourCoverImage ? (
             <img
@@ -231,7 +231,7 @@ export default function BookingConfirmation() {
             </div>
 
             {/* 3. Action Buttons */}
-            <div className="flex flex-col gap-3">
+            <div className="no-print flex flex-col gap-3">
               <button
                 type="button"
                 onClick={() => navigate(booking?.id ? `/messages?bookingId=${booking.id}` : "/messages")}

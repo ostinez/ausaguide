@@ -7,7 +7,7 @@ export function Skeleton({
 }: React.HTMLAttributes<HTMLDivElement>) {
  return (
  <div
- className={cn("animate-pulse rounded-md bg-[#1e1e24] relative overflow-hidden", className)}
+ className={cn("md:animate-pulse rounded-md bg-slate-200 dark:bg-slate-800 relative overflow-hidden", className)}
  {...props}
  >
  <ShimmerOverlay />
@@ -15,12 +15,12 @@ export function Skeleton({
  )
 }
 
-// ── Shared shimmer overlay (uses custom CSS `skeleton-shimmer-custom` keyframe) ─
+// ── Shared shimmer overlay (disabled on mobile for low-end device performance) ─
 export function ShimmerOverlay() {
  return (
  <div
  aria-hidden="true"
- className="absolute inset-0 z-10 pointer-events-none skeleton-shimmer-custom"
+ className="hidden md:block absolute inset-0 z-10 pointer-events-none skeleton-shimmer-custom"
  />
  )
 }
@@ -287,31 +287,29 @@ export function SkeletonJournalCard({ className }: { className?: string }) {
 
 export function SkeletonDashboard({ role: _role = "traveler" }: { role?: string }) {
  return (
- <div className="space-y-8" aria-hidden="true">
- <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
- <div className="space-y-8 lg:col-span-2">
- {/* Stats row */}
- <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
- <SkeletonStatCard />
- <SkeletonStatCard />
- <SkeletonStatCard className="hidden sm:block" />
- <SkeletonStatCard className="hidden sm:block" />
+ <div className="space-y-6" aria-hidden="true">
+ <div className="flex items-center justify-between gap-4">
+  <div className="space-y-2">
+   <div className="h-3 w-24 rounded-full bg-slate-200 dark:bg-slate-800 md:animate-pulse" />
+   <div className="h-7 w-48 rounded-full bg-slate-200 dark:bg-slate-800 md:animate-pulse" />
+  </div>
+  <div className="size-12 rounded-full bg-slate-200 dark:bg-slate-800 md:animate-pulse shrink-0" />
  </div>
- {/* Charts/Lists skeleton */}
- <div className="space-y-4">
- <div className="h-6 w-36 rounded-full bg-[#1e1e24]" />
- <SkeletonTable rows={3} cols={4} />
+
+ <div className="h-44 w-full rounded-3xl bg-slate-200 dark:bg-slate-800 md:animate-pulse" />
+
+ <div className="grid grid-cols-4 gap-3">
+  <div className="h-16 rounded-2xl bg-slate-200 dark:bg-slate-800 md:animate-pulse" />
+  <div className="h-16 rounded-2xl bg-slate-200 dark:bg-slate-800 md:animate-pulse" />
+  <div className="h-16 rounded-2xl bg-slate-200 dark:bg-slate-800 md:animate-pulse" />
+  <div className="h-16 rounded-2xl bg-slate-200 dark:bg-slate-800 md:animate-pulse" />
  </div>
- </div>
- <div className="space-y-8">
- <div className="h-80 rounded-2xl bg-[#1e1e24]/10 border border-white/5 p-5 space-y-4 relative overflow-hidden">
- <ShimmerOverlay />
- <div className="h-5 w-28 rounded-full bg-[#1e1e24]" />
- <div className="h-10 w-full rounded-md bg-[#1e1e24]/80" />
- <div className="h-10 w-full rounded-md bg-[#1e1e24]/80" />
- <div className="h-10 w-full rounded-md bg-[#1e1e24]/80" />
- </div>
- </div>
+
+ <div className="space-y-3">
+  <div className="h-5 w-36 rounded-full bg-slate-200 dark:bg-slate-800 md:animate-pulse" />
+  <div className="h-[72px] w-full rounded-3xl bg-slate-200 dark:bg-slate-800 md:animate-pulse" />
+  <div className="h-[72px] w-full rounded-3xl bg-slate-200 dark:bg-slate-800 md:animate-pulse" />
+  <div className="h-[72px] w-full rounded-3xl bg-slate-200 dark:bg-slate-800 md:animate-pulse" />
  </div>
  </div>
  )

@@ -293,7 +293,14 @@ export function DashboardShell({
             )}
 
             <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label={`${roleName} mobile drawer`}>
-              {navItems.map((item) => {
+              {navItems
+                .filter(
+                  (item) =>
+                    !["/dashboard", "/host/dashboard", "/tours", "/messages", "/profile"].includes(
+                      item.to
+                    )
+                )
+                .map((item) => {
                 const Icon = item.icon
                 const active = isNavItemActive(item, location.pathname, location.search)
                 return (
@@ -336,7 +343,9 @@ export function DashboardShell({
       )}
 
       <GlobalUrgentHostNotifier />
-      <MobileNav />
+      <div className="no-print">
+        <MobileNav />
+      </div>
       {createOpen && (
         <Suspense fallback={null}>
           <CreateContentModal open={createOpen} onClose={() => setCreateOpen(false)} />

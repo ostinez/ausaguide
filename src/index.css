@@ -793,3 +793,10 @@ body.modal-open #root {
     scroll-behavior: auto !important;
   }
 }
+
+@media print {
+  body * { visibility: hidden; }
+  .print-receipt, .print-receipt * { visibility: visible; }
+  .print-receipt { position: absolute; left: 0; top: 0; width: 100%; background: white; padding: 20px; }
+  .no-print { display: none !important; }
+}

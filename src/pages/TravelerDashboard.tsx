@@ -6,8 +6,8 @@ import {
   Briefcase,
   ChevronDown,
   ChevronUp,
-  Compass,
   MapPin,
+  Sparkles,
   Wallet,
 } from "lucide-react"
 import { supabase } from "@/lib/supabase"
@@ -29,11 +29,36 @@ function getInitials(name: string) {
 }
 
 const QUICK_ACTIONS = [
-  { label: "Explore", icon: Compass, to: "/tours" },
   { label: "My Tours", icon: Briefcase, to: "/my-tours" },
   { label: "Financials", icon: Wallet, to: "/financials" },
+  { label: "Feed", icon: Sparkles, to: "/feed" },
   { label: "Journal", icon: BookOpen, to: "/journal" },
 ] as const
+
+const CACHE_BOOKINGS_KEY = "ausaguide_cached_bookings"
+const CACHE_SPENT_KEY = "ausaguide_cached_total_spent"
+
+function readCachedBookings(): Booking[] {
+  try {
+    const raw = localStorage.getItem(CACHE_BOOKINGS_KEY)
+    if (!raw) return []
+    const parsed = JSON.parse(raw)
+    return Array.isArray(parsed) ? parsed : []
+  } catch {
+    return []
+  }
+}
+
+function readCachedTotalSpent(): number | null {
+  try {
+    const raw = localStorage.getItem(CACHE_SPENT_KEY)
+    if (raw === null) return null
+    const num = Number(raw)
+    return Number.isFinite(num) ? num : null
+  } catch {
+    return null
+  }
+}
 
 export default function TravelerDashboard() {
   const navigate = useNavigate()
@@ -43,8 +68,14 @@ export default function TravelerDashboard() {
     () => localStorage.getItem("user_name") || "Explorer"
   )
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null)
-  const [bookings, setBookings] = useState<Booking[]>([])
-  const [loading, setLoading] = useState(true)
+  const [bookings, setBookings] = useState<Booking[]>(readCachedBookings)
+  const [cachedSpent, setCachedSpent] = useState<number | null>(readCachedTotalSpent)
+  const [wishlistCount, setWishlistCount] = useState<number>(0)
+  const [loading, setLoading] = useState<boolean>(() => {
+    const hasBookings = localStorage.getItem(CACHE_BOOKINGS_KEY) !== null
+    const hasSpent = localStorage.getItem(CACHE_SPENT_KEY) !== null
+    return !(hasBookings || hasSpent)
+  })
   const [error, setError] = useState<string | null>(null)
   const [analyticsOpen, setAnalyticsOpen] = useState(false)
   const [pendingBookingId, setPendingBookingId] = useState<string | null>(() =>
@@ -92,7 +123,7 @@ export default function TravelerDashboard() {
     }
 
     try {
-      const [profileRes, bookingsRes] = await Promise.all([
+      const [profileRes, bookingsRes, wishlistsRes] = await Promise.all([
         supabase
           .from("profiles")
           .select("full_name, avatar_url")
@@ -103,15 +134,39 @@ export default function TravelerDashboard() {
           .select("id, status, total_price, booking_date, created_at, tour:tours(id, title, images)")
           .eq("guest_id", userId)
           .order("created_at", { ascending: false }),
+        supabase
+          .from("wishlists")
+          .select("id")
+          .eq("user_id", userId),
       ])
 
       if (profileRes.data) {
-        if (profileRes.data.full_name) setFullName(profileRes.data.full_name)
+        if (profileRes.data.full_name) {
+          setFullName(profileRes.data.full_name)
+          try {
+            localStorage.setItem("user_name", profileRes.data.full_name)
+          } catch {}
+        }
         if (profileRes.data.avatar_url) setAvatarUrl(profileRes.data.avatar_url)
       }
 
       if (bookingsRes.error) throw bookingsRes.error
-      setBookings((bookingsRes.data as unknown as Booking[]) ?? [])
+      const freshBookings = (bookingsRes.data as unknown as Booking[]) ?? []
+      setBookings(freshBookings)
+
+      const freshSpent = freshBookings
+        .filter((b) => b.status === "completed" || b.status === "confirmed")
+        .reduce((sum, b) => sum + (b.total_price ?? 0), 0)
+      setCachedSpent(freshSpent)
+
+      try {
+        localStorage.setItem(CACHE_BOOKINGS_KEY, JSON.stringify(freshBookings.slice(0, 10)))
+        localStorage.setItem(CACHE_SPENT_KEY, String(freshSpent))
+      } catch {}
+
+      if (!wishlistsRes.error && wishlistsRes.data) {
+        setWishlistCount(wishlistsRes.data.length)
+      }
     } catch (err: any) {
       console.error("[TravelerDashboard] load error:", err)
       setError(err?.message ?? "Failed to load dashboard data.")
@@ -129,13 +184,14 @@ export default function TravelerDashboard() {
     [fullName]
   )
 
-  const totalSpent = useMemo(
-    () =>
-      bookings
+  const totalSpent = useMemo(() => {
+    if (bookings.length > 0) {
+      return bookings
         .filter((b) => b.status === "completed" || b.status === "confirmed")
-        .reduce((sum, b) => sum + (b.total_price ?? 0), 0),
-    [bookings]
-  )
+        .reduce((sum, b) => sum + (b.total_price ?? 0), 0)
+    }
+    return cachedSpent ?? 0
+  }, [bookings, cachedSpent])
 
   const recentBookings = useMemo(() => bookings.slice(0, 3), [bookings])
 
@@ -229,7 +285,8 @@ export default function TravelerDashboard() {
 
         <div className="pt-4 border-t border-white/15 flex items-center justify-between gap-3">
           <span className="text-xs text-white/80 font-medium">
-            {bookings.length} total booking{bookings.length === 1 ? "" : "s"}
+            {bookings.length} booking{bookings.length === 1 ? "" : "s"}
+            {wishlistCount > 0 ? ` · ${wishlistCount} saved` : ""}
           </span>
           <Link
             to="/financials"
@@ -311,11 +368,10 @@ export default function TravelerDashboard() {
                   : "Pending"
 
               return (
-                <button
+                <Link
                   key={booking.id}
-                  type="button"
-                  onClick={() => navigate("/my-tours")}
-                  className="w-full text-left bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 min-h-[72px] flex items-center justify-between gap-3.5 hover:border-[#0D6F73]/40 transition-all duration-200 active:scale-[0.99] cursor-pointer"
+                  to={`/confirmation/${booking.id}`}
+                  className="w-full text-left bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 min-h-[72px] flex items-center justify-between gap-3.5 hover:border-[#0D6F73]/40 transition-all duration-200 active:scale-[0.99]"
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
                     {tourImage ? (
@@ -356,7 +412,7 @@ export default function TravelerDashboard() {
                       {statusLabel}
                     </span>
                   </div>
-                </button>
+                </Link>
               )
             })}
           </div>
