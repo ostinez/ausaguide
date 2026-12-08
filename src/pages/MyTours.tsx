@@ -6,6 +6,7 @@ import { supabase } from "@/lib/supabase"
 import type { Booking } from "@/lib/types"
 import { Button } from "@/components/ui/button"
 import { SkeletonDashboard } from "@/components/ui/Skeleton"
+import { PostTourFeedbackModal } from "@/components/feedback/PostTourFeedbackModal"
 import { cn } from "@/lib/utils"
 
 type TourTab = "upcoming" | "past" | "cancelled" | "wishlist"
@@ -27,6 +28,12 @@ export default function MyTours() {
   const [wishlist, setWishlist] = useState<WishlistTour[]>([])
   const [activeTab, setActiveTab] = useState<TourTab>("upcoming")
   const [loading, setLoading] = useState(true)
+  const [feedbackBooking, setFeedbackBooking] = useState<{
+    id: string
+    tourId: string
+    hostId: string
+    tourTitle: string
+  } | null>(null)
 
   const loadData = useCallback(async () => {
     if (!userId) {
@@ -237,10 +244,46 @@ export default function MyTours() {
                     </Button>
                   )}
                 </div>
+
+                {b.status === "completed" && !(b as any).feedback_submitted && (
+                  <Button
+                    type="button"
+                    onClick={() =>
+                      setFeedbackBooking({
+                        id: b.id,
+                        tourId: b.tour_id,
+                        hostId: b.host_id,
+                        tourTitle,
+                      })
+                    }
+                    className="w-full rounded-full bg-[#F4A261] hover:bg-[#e5924f] text-slate-950 text-xs font-bold min-h-[44px]"
+                  >
+                    Leave Feedback &amp; Calculate Savings
+                  </Button>
+                )}
               </div>
             )
           })}
         </div>
+      )}
+
+      {feedbackBooking && (
+        <PostTourFeedbackModal
+          bookingId={feedbackBooking.id}
+          tourId={feedbackBooking.tourId}
+          hostId={feedbackBooking.hostId}
+          tourTitle={feedbackBooking.tourTitle}
+          onClose={() => setFeedbackBooking(null)}
+          onSuccess={(completedId) => {
+            setBookings((prev) =>
+              prev.map((item) =>
+                item.id === completedId
+                  ? ({ ...item, feedback_submitted: true } as any)
+                  : item
+              )
+            )
+          }}
+        />
       )}
     </div>
   )
