@@ -14,12 +14,10 @@ import {
  Plus,
  CalendarDays,
  Backpack,
- Shield,
  Lock,
  X,
  ChevronLeft,
  ChevronRight,
- Eye,
  Pencil,
  LayoutDashboard,
  Star,
@@ -46,7 +44,6 @@ import { addDays, format } from "date-fns"
 import { useSEO } from "@/hooks/useSEO"
 import { JsonLd } from "@/components/seo/JsonLd"
 import { DuplicateBookingModal } from "@/components/booking/DuplicateBookingModal"
-import { DirectMessageButton } from "@/components/common/DirectMessageButton"
 import { useUser } from "@/hooks/useUser"
 
 export default function TourDetailPage() {
@@ -106,6 +103,18 @@ export default function TourDetailPage() {
  useEffect(() => {
  setSelectedTime(undefined)
  }, [selectedDate])
+
+ // Default to Live Virtual for local_host tours
+ useEffect(() => {
+   if (!tour) return
+   const isCertified =
+     (tour.host as any)?.host_status === "certified_guide" ||
+     tour.host?.host_tier === "certified_guide" ||
+     Boolean((tour.host as any)?.verified_guide)
+   if (!isCertified || tour.tour_type === "virtual") {
+     setBookingType("virtual")
+   }
+ }, [tour])
 
  useEffect(() => {
  async function checkUserBooking() {
@@ -195,8 +204,10 @@ export default function TourDetailPage() {
  )
  }
 
- const isVirtual = tour.tour_type === "virtual"
- const typeLabel = isVirtual ? "Virtual" : "In-Person"
+ const isCertifiedGuide =
+   (tour.host as any)?.host_status === "certified_guide" ||
+   tour.host?.host_tier === "certified_guide" ||
+   Boolean((tour.host as any)?.verified_guide)
  const hostName = tour.host?.full_name ?? "Local Host"
  const hostInitials = getHostInitials(hostName)
  const currentPrice = bookingType === 'virtual' ? (tour.virtual_price ?? 0) : (tour.physical_price ?? tour.price)
@@ -395,78 +406,97 @@ export default function TourDetailPage() {
  />
  </div>
 
- <div
- className="relative z-10 h-72 md:h-96 overflow-hidden bg-muted"
- >
- <img loading="lazy" decoding="async"
- src={getTourImage(tour)}
- alt={tour.title}
- className="absolute inset-0 w-full h-full object-cover"
+ {/* Top Cover Image (Clean Santorini style — no text overlays) */}
+ <div className="relative z-10 h-72 md:h-96 overflow-hidden bg-muted">
+ <img
+  loading="lazy"
+  decoding="async"
+  src={getTourImage(tour)}
+  alt={tour.title}
+  className="w-full h-full object-cover"
  />
- <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent" />
+ <div className="absolute left-0 right-0 top-0 mx-auto max-w-6xl px-4 sm:px-6 pt-5">
+  <button
+   type="button"
+   onClick={() => window.history.length > 1 ? navigate(-1) : navigate("/tours")}
+   className="inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-black/40 backdrop-blur-sm px-3.5 py-2 text-sm font-semibold text-white transition-colors hover:bg-black/60 min-h-[44px] active:scale-95 cursor-pointer"
+  >
+   <ArrowLeft className="size-4" />
+   Back
+  </button>
+ </div>
+ </div>
 
- <div className="absolute left-0 right-0 top-0 mx-auto max-w-6xl px-4 sm:px-6 pt-6">
- <button
- onClick={() => window.history.length > 1 ? navigate(-1) : navigate("/tours")}
- className="inline-flex items-center gap-1.5 rounded-full border border-border/50 bg-background/60 px-3 py-2 text-sm text-foreground transition-colors hover:bg-background/80 min-h-[44px] active:scale-95"
- >
- <ArrowLeft className="size-3.5" />
- Back
- </button>
- </div>
+ {/* Below Image: Title, Host Profile, Location, Rating, Duration & Tour Type Tabs */}
+ <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 pt-6 space-y-4">
+  <h1 className="text-3xl md:text-4xl font-black tracking-tight text-slate-900 dark:text-white">
+   {tour.title}
+  </h1>
 
- <div className="absolute bottom-0 left-0 right-0 mx-auto max-w-6xl px-4 sm:px-6 pb-7">
- <div className="mb-3 flex flex-wrap items-center gap-2">
- <span
- className={cn(
- "rounded-full border px-3 py-0.5 text-xs font-semibold",
- isVirtual
- ? "border-primary/40 bg-primary/20 text-primary"
- : "border-teal-500/40 bg-teal-500/20 text-teal-400"
- )}
- >
- {isVirtual ? (
- <span className="flex items-center gap-1">
- <Wifi className="size-3" />
- {typeLabel}
- </span>
- ) : (
- <span className="flex items-center gap-1">
- <Globe className="size-3" />
- {typeLabel}
- </span>
- )}
- </span>
-          <span className="flex items-center gap-1 text-sm text-foreground/80">
-            <ShieldCheck className="size-3.5 text-[#317978]" />
-            <span className="font-semibold">{tour.rating.toFixed(1)}</span>
-            <span className="text-muted-foreground">({tour.review_count} reviews)</span>
-          </span>
- </div>
- <h1 className="scroll-m-20 text-3xl font-extrabold tracking-tight text-foreground md:text-4xl">
- {tour.title}
- </h1>
- <div className="mt-2 flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
- <span className="flex items-center gap-1">
- <MapPin className="size-3.5" />
- {tour.location_name}
- </span>
- <span className="flex items-center gap-1">
- <Clock className="size-3.5" />
- {tour.duration_hours} hours
- </span>
- <span className="flex items-center gap-1">
- <Users className="size-3.5" />
- Up to {tour.max_guests} guests
- </span>
- {(tour.view_count ?? 0) > 0 && (
- <span className="flex items-center gap-1">
- <Eye className="size-3.5" />
- {tour.view_count} views
- </span>
- )}
- </div>
- </div>
+  <div className="flex flex-wrap items-center gap-4">
+   <Link to={`/host/${tour.host_id}`} className="inline-flex items-center gap-2.5 group">
+    <Avatar className="size-9 border border-slate-200 dark:border-slate-700">
+     <AvatarImage src={tour.host?.avatar_url ?? ""} alt={hostName} className="object-cover" />
+     <AvatarFallback className="bg-[#0D6F73] text-xs font-bold text-white">
+      {hostInitials}
+     </AvatarFallback>
+    </Avatar>
+    <span className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#0D6F73] transition-colors">
+     {hostName}
+    </span>
+    {tour.host?.is_verified && (
+     <VerificationBadge status={tour.host?.host_tier || "local_host"} size="sm" />
+    )}
+   </Link>
+  </div>
+
+  <div className="flex flex-wrap items-center gap-4 text-sm text-slate-600 dark:text-slate-300">
+   <span className="inline-flex items-center gap-1.5">
+    <MapPin className="size-4 text-[#0D6F73] dark:text-teal-400" />
+    {tour.location_name}
+   </span>
+   <span className="inline-flex items-center gap-1.5">
+    <Star className="size-4 text-amber-500 fill-amber-500" />
+    <span className="font-bold text-slate-900 dark:text-white">{tour.rating.toFixed(1)}</span>
+    <span className="text-slate-500 dark:text-slate-400">({tour.review_count} reviews)</span>
+   </span>
+   <span className="inline-flex items-center gap-1.5">
+    <Clock className="size-4 text-[#0D6F73] dark:text-teal-400" />
+    {tour.duration_hours} {tour.duration_hours === 1 ? "hour" : "hours"}
+   </span>
+  </div>
+
+  {/* Segmented Control: Live Virtual vs In-Person */}
+  <div className="inline-flex w-full sm:w-auto gap-1.5 rounded-2xl bg-slate-200/70 dark:bg-slate-800 p-1.5">
+   <button
+    type="button"
+    onClick={() => setBookingType("virtual")}
+    className={cn(
+     "flex-1 sm:flex-initial min-h-[48px] px-5 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 transition-all cursor-pointer",
+     bookingType === "virtual"
+      ? "bg-white dark:bg-slate-900 text-[#0D6F73] dark:text-teal-400 shadow-sm"
+      : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+    )}
+   >
+    <Wifi className="size-4" />
+    <span>Live Virtual</span>
+   </button>
+   {isCertifiedGuide && (
+    <button
+     type="button"
+     onClick={() => setBookingType("physical")}
+     className={cn(
+      "flex-1 sm:flex-initial min-h-[48px] px-5 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 transition-all cursor-pointer",
+      bookingType === "physical"
+       ? "bg-white dark:bg-slate-900 text-[#0D6F73] dark:text-teal-400 shadow-sm"
+       : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+     )}
+    >
+     <Globe className="size-4" />
+     <span>In-Person</span>
+    </button>
+   )}
+  </div>
  </div>
 
       <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 py-6 sm:py-10">
@@ -535,35 +565,36 @@ export default function TourDetailPage() {
               </section>
             )}
 
-            {/* Gallery / Checkpoints Section */}
+            {/* Horizontal Scrolling Checkpoints Gallery */}
             {tour.images && tour.images.length > 0 && (
               <section className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-[0_8px_30px_rgb(0,0,0,0.04)] space-y-4">
-                <h2 className="scroll-m-20 text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-                  Tour Gallery & Checkpoints
+                <h2 className="scroll-m-20 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+                  Tour Checkpoints
                 </h2>
                 <p className="text-sm text-slate-600 dark:text-slate-300">
-                  Sneak peek of the key stops, landmarks, and experiences included on this tour.
+                  Swipe through the key stops and landmarks included on this tour.
                 </p>
 
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                <div className="flex gap-3.5 overflow-x-auto pb-2 snap-x">
                   {tour.images.map((imgUrl, index) => (
-                    <div
+                    <button
                       key={imgUrl}
+                      type="button"
                       onClick={() => setActivePhotoIndex(index)}
-                      className="relative group aspect-video cursor-pointer overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 transition-all duration-300 hover:border-[#0D6F73]"
+                      className="w-44 shrink-0 snap-start text-left group cursor-pointer space-y-2 focus:outline-none"
                     >
-                      <img
-                        src={imgUrl}
-                        alt={`Checkpoint ${index}`}
-                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                        loading="lazy"
-                      />
-                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                        <span className="rounded-full bg-black/60 px-3 py-1 text-xs text-white border border-white/20">
-                          {index === 0 ? "Cover Photo" : `Checkpoint ${index}`}
-                        </span>
+                      <div className="aspect-video w-full overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 group-hover:border-[#0D6F73] transition-colors">
+                        <img
+                          src={imgUrl}
+                          alt={`Stop ${index + 1}`}
+                          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                          loading="lazy"
+                        />
                       </div>
-                    </div>
+                      <span className="block text-xs font-bold text-slate-700 dark:text-slate-200 px-1">
+                        Stop {index + 1}
+                      </span>
+                    </button>
                   ))}
                 </div>
               </section>
@@ -634,22 +665,6 @@ export default function TourDetailPage() {
                 </div>
               </div>
             </section>
-
-            <section className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
-              <h2 className="scroll-m-20 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-                Policies
-              </h2>
-              <div className="mt-4 flex items-start gap-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#FAF9F6] dark:bg-slate-800/60 p-4">
-                <Shield className="mt-0.5 size-5 shrink-0 text-[#0D6F73] dark:text-teal-400" />
-                <div>
-                  <p className="text-sm font-semibold text-slate-900 dark:text-white">Free cancellation</p>
-                  <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-300">
-                    Cancel up to 24 hours before the experience starts for a full refund. No
-                    questions asked.
-                  </p>
-                </div>
-              </div>
-            </section>
           </div>
 
           <div id="booking-section" className="lg:sticky lg:top-8 lg:self-start">
@@ -714,6 +729,7 @@ export default function TourDetailPage() {
  <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 dark:border-slate-800 text-slate-900 dark:text-white">
  {/* Tour Booking Type Toggle Selector */}
  <div className="flex gap-2 mb-5 bg-slate-100 dark:bg-slate-800 p-1 rounded-2xl">
+ {isCertifiedGuide && (
  <button
  type="button"
  onClick={() => setBookingType('physical')}
@@ -726,17 +742,18 @@ export default function TourDetailPage() {
  >
  In-Person
  </button>
+ )}
  <button
  type="button"
  onClick={() => setBookingType('virtual')}
  className={cn(
  "flex-1 min-h-[48px] text-xs font-semibold rounded-xl transition-all",
  bookingType === 'virtual'
- ? "bg-white text-slate-900 shadow-sm font-bold"
- : "text-slate-500 hover:text-slate-900"
+ ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm font-bold"
+ : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
  )}
  >
- Virtual Live
+ Live Virtual
  </button>
  </div>
 
@@ -766,12 +783,18 @@ export default function TourDetailPage() {
  selected={selectedDate}
  onSelect={setSelectedDate}
  disabled={(date: Date) => {
- if (tour.availability?.date) {
- // Compare local year/month/day dates
  const localYear = date.getFullYear()
  const localMonth = String(date.getMonth() + 1).padStart(2, "0")
  const localDay = String(date.getDate()).padStart(2, "0")
  const dateStr = `${localYear}-${localMonth}-${localDay}`
+
+ if (tour.start_date && dateStr < tour.start_date.slice(0, 10)) {
+ return true
+ }
+ if (tour.end_date && dateStr > tour.end_date.slice(0, 10)) {
+ return true
+ }
+ if (tour.availability?.date) {
  return dateStr !== tour.availability.date
  }
  return date < addDays(new Date(), 0) || getDayStatus(date) === "unavailable"
@@ -989,31 +1012,6 @@ export default function TourDetailPage() {
  </p>
  </>
  )}
-
- {tour.host_id && (
- <div className="mt-3.5 pt-3.5 border-t border-slate-200 dark:border-slate-800">
- {(() => {
- const hasBooked = Boolean(userBooking)
- return hasBooked ? (
- <DirectMessageButton
- hostId={tour.host_id}
- hostName={hostName}
- tourId={tour.id}
- className="w-full min-h-[48px] rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-sm font-bold flex items-center justify-center gap-2 shadow-xs"
- label={`Message Host (${hostName.split(" ")[0]})`}
- />
- ) : (
- <button
- type="button"
- onClick={() => document.getElementById("booking-section")?.scrollIntoView({ behavior: "smooth", block: "center" })}
- className="w-full min-h-[48px] rounded-full bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700 text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors"
- >
- Book Tour to Message Host
- </button>
- )
- })()}
- </div>
- )}
  </div>
  </div>{/* end relative wrapper for auth guard */}
  </div>
@@ -1117,16 +1115,6 @@ export default function TourDetailPage() {
  </div>
 
  <div className="flex items-center gap-2 shrink-0">
- {tour.host_id && Boolean(userBooking) && (
- <DirectMessageButton
- hostId={tour.host_id}
- hostName={hostName}
- tourId={tour.id}
- variant="outline"
- className="h-10 px-3.5 rounded-full border-[#0D6F73]/50 text-[#0D6F73] dark:text-teal-400 hover:bg-[#0D6F73]/10 text-xs font-bold shrink-0 gap-1.5"
- label="Message Host"
- />
- )}
  <Button
  onClick={() => {
  const bookingEl = document.getElementById("tour-booking-card")
@@ -1134,7 +1122,7 @@ export default function TourDetailPage() {
  bookingEl.scrollIntoView({ behavior: "smooth", block: "center" })
  }
  }}
- className="h-10 px-5 rounded-full bg-gradient-to-r from-[#0B3037] to-[#0D6F73] hover:from-[#0B3037] hover:to-[#0D6F73] text-white font-bold text-xs shadow-md shrink-0"
+ className="min-h-[48px] px-6 rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white font-bold text-sm shadow-md shrink-0 cursor-pointer transition-transform duration-200 active:scale-95"
  >
  Book Now
  </Button>
