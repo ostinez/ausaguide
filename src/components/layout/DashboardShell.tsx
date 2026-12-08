@@ -20,6 +20,7 @@ export interface DashboardNavItem {
   to: string
   icon: React.ElementType
   exact?: boolean
+  group?: "MAIN" | "WORKSPACE" | "ACCOUNT"
 }
 
 export interface DashboardShellProps {
@@ -86,6 +87,66 @@ export function DashboardShell({
     }
   }
 
+  const renderNavSections = (onItemClick?: () => void, railMode = false) => {
+    const groups: ("MAIN" | "WORKSPACE" | "ACCOUNT")[] = ["MAIN", "WORKSPACE", "ACCOUNT"]
+    const hasGroups = navItems.some((item) => Boolean(item.group))
+
+    const renderLink = (item: DashboardNavItem) => {
+      const Icon = item.icon
+      const active = isNavItemActive(item, location.pathname, location.search)
+      return (
+        <Link
+          key={item.to}
+          to={item.to}
+          onClick={onItemClick}
+          className={cn(
+            "w-full flex items-center gap-3.5 px-3.5 py-3 my-0.5 min-h-[48px] rounded-2xl text-sm font-semibold transition-all",
+            active
+              ? "bg-[#0D6F73] text-white shadow-sm"
+              : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
+          )}
+        >
+          <Icon
+            className={cn(
+              "size-4 shrink-0",
+              active ? "text-white" : "text-[#0D6F73] dark:text-teal-400"
+            )}
+          />
+          <span
+            className={cn(
+              "truncate",
+              railMode && "opacity-0 group-hover/rail:opacity-100 transition-opacity duration-150 whitespace-nowrap"
+            )}
+          >
+            {item.label}
+          </span>
+        </Link>
+      )
+    }
+
+    if (!hasGroups) {
+      return navItems.map(renderLink)
+    }
+
+    return groups.map((group) => {
+      const items = navItems.filter((item) => item.group === group)
+      if (items.length === 0) return null
+      return (
+        <div key={group} className="mb-3 last:mb-0">
+          <p
+            className={cn(
+              "px-3.5 pt-2 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500",
+              railMode && "opacity-0 group-hover/rail:opacity-100 transition-opacity duration-150 whitespace-nowrap"
+            )}
+          >
+            {group}
+          </p>
+          {items.map(renderLink)}
+        </div>
+      )
+    })
+  }
+
   return (
     <div className="min-h-svh overflow-x-hidden bg-[#FAF9F6] dark:bg-slate-950 text-slate-900 dark:text-white">
       {/* ── Desktop Fixed Left Sidebar (lg and up) ───────────────────── */}
@@ -126,37 +187,7 @@ export function DashboardShell({
 
         {/* Primary Navigation Links */}
         <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label={`${roleName} navigation`}>
-          {navItems.map((item) => {
-            const Icon = item.icon
-            const active = isNavItemActive(item, location.pathname, location.search)
-            return (
-              <Link
-                key={item.to}
-                to={item.to}
-                className={cn(
-                  "w-full flex items-center gap-3.5 px-3.5 py-3 my-0.5 min-h-[48px] rounded-2xl text-sm font-semibold transition-all",
-                  active
-                    ? "bg-[#0D6F73] text-white shadow-sm"
-                    : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
-                )}
-              >
-                <Icon
-                  className={cn(
-                    "size-4 shrink-0",
-                    active ? "text-white" : "text-[#0D6F73] dark:text-teal-400"
-                  )}
-                />
-                <span
-                  className={cn(
-                    "truncate",
-                    isRail && "opacity-0 group-hover/rail:opacity-100 transition-opacity duration-150 whitespace-nowrap"
-                  )}
-                >
-                  {item.label}
-                </span>
-              </Link>
-            )
-          })}
+          {renderNavSections(undefined, isRail)}
         </nav>
 
         {/* Sidebar Footer */}
@@ -293,38 +324,7 @@ export function DashboardShell({
             )}
 
             <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label={`${roleName} mobile drawer`}>
-              {navItems
-                .filter(
-                  (item) =>
-                    !["/dashboard", "/host/dashboard", "/tours", "/messages", "/profile"].includes(
-                      item.to
-                    )
-                )
-                .map((item) => {
-                const Icon = item.icon
-                const active = isNavItemActive(item, location.pathname, location.search)
-                return (
-                  <Link
-                    key={item.to}
-                    to={item.to}
-                    onClick={() => setDrawerOpen(false)}
-                    className={cn(
-                      "w-full flex items-center gap-3.5 px-3.5 py-3 my-0.5 min-h-[48px] rounded-2xl text-sm font-semibold transition-all",
-                      active
-                        ? "bg-[#0D6F73] text-white shadow-sm"
-                        : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
-                    )}
-                  >
-                    <Icon
-                      className={cn(
-                        "size-4 shrink-0",
-                        active ? "text-white" : "text-[#0D6F73] dark:text-teal-400"
-                      )}
-                    />
-                    <span className="truncate">{item.label}</span>
-                  </Link>
-                )
-              })}
+              {renderNavSections(() => setDrawerOpen(false), false)}
             </nav>
 
             <div className="border-t border-slate-100 dark:border-slate-800 p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
