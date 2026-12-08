@@ -43,7 +43,34 @@ interface BookingRow {
   } | null
 }
 
-const CATEGORY_COLORS = ["#0D6F73", "#F4A261", "#599D9C", "#0F766E", "#64748B"]
+const CATEGORY_COLORS = ["#0D6F73", "#F4A261", "#599D9C", "#64748B"]
+const SAVINGS_STORAGE_KEY = "ausaguide_savings_data"
+
+interface SavingsData {
+  flights: number
+  hotel: number
+  activities: number
+  timeDays: number
+  total: number
+}
+
+function readSavingsData(): SavingsData | null {
+  try {
+    const raw = localStorage.getItem(SAVINGS_STORAGE_KEY)
+    if (!raw) return null
+    const parsed = JSON.parse(raw)
+    if (!parsed || typeof parsed !== "object") return null
+    return {
+      flights: Number(parsed.flights) || 0,
+      hotel: Number(parsed.hotel) || 0,
+      activities: Number(parsed.activities) || 0,
+      timeDays: Number(parsed.timeDays) || 0,
+      total: Number(parsed.total) || 0,
+    }
+  } catch {
+    return null
+  }
+}
 
 export default function Financials() {
   const userId = localStorage.getItem("user_id")
@@ -54,18 +81,19 @@ export default function Financials() {
   const [expenseOpen, setExpenseOpen] = useState(true)
   const [transactionsOpen, setTransactionsOpen] = useState(true)
   const [calcModalOpen, setCalcModalOpen] = useState(false)
-  const [flightsSaved, setFlightsSaved] = useState("")
-  const [hotelSaved, setHotelSaved] = useState("")
-  const [timeSavedDays, setTimeSavedDays] = useState("")
-  const [activitiesSaved, setActivitiesSaved] = useState("")
-  const [basketSaved, setBasketSaved] = useState<number>(() => {
-    try {
-      const stored = localStorage.getItem("ausaguide_value_saved_basket")
-      return stored ? Number(stored) || 0 : 0
-    } catch {
-      return 0
-    }
-  })
+  const [savingsData, setSavingsData] = useState<SavingsData | null>(readSavingsData)
+  const [flightsSaved, setFlightsSaved] = useState(() =>
+    savingsData?.flights ? String(savingsData.flights) : ""
+  )
+  const [hotelSaved, setHotelSaved] = useState(() =>
+    savingsData?.hotel ? String(savingsData.hotel) : ""
+  )
+  const [timeSavedDays, setTimeSavedDays] = useState(() =>
+    savingsData?.timeDays ? String(savingsData.timeDays) : ""
+  )
+  const [activitiesSaved, setActivitiesSaved] = useState(() =>
+    savingsData?.activities ? String(savingsData.activities) : ""
+  )
 
   const loadFinancials = useCallback(async () => {
     if (!userId) {
@@ -141,19 +169,32 @@ export default function Financials() {
   const spendingCategories = useMemo(() => {
     const paidBookings = bookings.filter((b) => b.status === "completed" || b.status === "confirmed")
     if (paidBookings.length === 0) return []
-    const counts = new Map<string, number>()
+    const grouped = new Map<string, { amount: number; count: number }>()
     for (const b of paidBookings) {
       const cat = b.tour?.category || "Tours"
-      counts.set(cat, (counts.get(cat) || 0) + (b.total_price || 0))
+      const prev = grouped.get(cat) || { amount: 0, count: 0 }
+      grouped.set(cat, {
+        amount: prev.amount + (b.total_price || 0),
+        count: prev.count + 1,
+      })
     }
-    const total = Array.from(counts.values()).reduce((a, b) => a + b, 0)
+    const total = Array.from(grouped.values()).reduce((a, b) => a + b.amount, 0)
     if (total <= 0) return []
-    return Array.from(counts.entries()).map(([name, amount], idx) => ({
-      name,
-      value: Math.round((amount / total) * 100),
-      color: CATEGORY_COLORS[idx % CATEGORY_COLORS.length],
-    }))
+    return Array.from(grouped.entries())
+      .sort((a, b) => b[1].amount - a[1].amount)
+      .map(([name, info], idx) => ({
+        name,
+        amount: info.amount,
+        count: info.count,
+        value: Math.round((info.amount / total) * 100),
+        color: CATEGORY_COLORS[idx % CATEGORY_COLORS.length],
+      }))
   }, [bookings])
+
+  const categoryTotalSpent = useMemo(
+    () => spendingCategories.reduce((sum, cat) => sum + cat.amount, 0),
+    [spendingCategories]
+  )
 
   const savingsList = useMemo(() => {
     if (reviews.length === 0) return []
@@ -170,18 +211,26 @@ export default function Financials() {
     [savingsList]
   )
 
-  const totalSaved = basketSaved + reviewSaved
+  const totalSaved = (savingsData?.total ?? 0) + reviewSaved
+
+  const liveModalTotal =
+    (Number(flightsSaved) || 0) +
+    (Number(hotelSaved) || 0) +
+    (Number(activitiesSaved) || 0) +
+    (Number(timeSavedDays) || 0)
 
   const handleCalculateSavings = (e: React.FormEvent) => {
     e.preventDefault()
-    const sum =
-      (Number(flightsSaved) || 0) +
-      (Number(hotelSaved) || 0) +
-      (Number(timeSavedDays) || 0) +
-      (Number(activitiesSaved) || 0)
-    setBasketSaved(sum)
+    const nextData: SavingsData = {
+      flights: Number(flightsSaved) || 0,
+      hotel: Number(hotelSaved) || 0,
+      activities: Number(activitiesSaved) || 0,
+      timeDays: Number(timeSavedDays) || 0,
+      total: liveModalTotal,
+    }
+    setSavingsData(nextData)
     try {
-      localStorage.setItem("ausaguide_value_saved_basket", String(sum))
+      localStorage.setItem(SAVINGS_STORAGE_KEY, JSON.stringify(nextData))
     } catch {
       // ignore storage errors
     }
@@ -244,18 +293,18 @@ export default function Financials() {
         </div>
 
         {/* Right Card (Deep Teal #0D6F73) */}
-        <div className="bg-[#0D6F73] text-white rounded-3xl p-8 shadow-[0_1px_3px_rgba(0,0,0,0.02),0_4px_12px_rgba(0,0,0,0.04),0_12px_24px_rgba(0,0,0,0.04)] border border-[#0D6F73] hover:-translate-y-1 transition-transform duration-200 ease-strong-out flex flex-col justify-between gap-6">
+        <div className="bg-[#0D6F73] text-white rounded-3xl p-6 sm:p-8 shadow-[0_1px_3px_rgba(0,0,0,0.02),0_4px_12px_rgba(0,0,0,0.04),0_12px_24px_rgba(0,0,0,0.04)] border border-[#0D6F73] hover:-translate-y-1 transition-transform duration-200 ease-strong-out flex flex-col justify-between gap-5">
           <div className="flex items-start justify-between gap-4">
             <div>
               <p className="text-white/80 text-xs font-semibold tracking-wide uppercase">
                 Value Saved with AusaGuide
               </p>
-              <p className="text-2xl font-black tabular-nums text-white mt-2">
-                KSh {totalSaved.toLocaleString()}
+              <p className="text-3xl font-black tabular-nums text-white mt-2">
+                KES {totalSaved.toLocaleString()}
               </p>
               <span className="inline-flex items-center gap-1 mt-2 px-3 py-1 rounded-full bg-white/15 text-white text-[11px] font-bold">
                 <TrendingUp className="size-3 text-[#F4A261]" />
-                +15% this month
+                {savingsData && savingsData.total > 0 ? "Personalized Savings" : "Verified Savings"}
               </span>
             </div>
             <div className="size-12 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
@@ -263,12 +312,25 @@ export default function Financials() {
             </div>
           </div>
 
-          <div className="pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-3 text-xs text-white/85">
+          {savingsData && savingsData.total > 0 ? (
+            <div className="grid grid-cols-2 gap-2 rounded-2xl bg-white/10 border border-white/15 p-3 text-xs text-white/95">
+              <span>✈️ Flights: KES {savingsData.flights.toLocaleString()}</span>
+              <span>🏨 Hotel: KES {savingsData.hotel.toLocaleString()}</span>
+              <span>🎟️ Activities: KES {savingsData.activities.toLocaleString()}</span>
+              <span>⏱️ Time: {savingsData.timeDays} day{savingsData.timeDays === 1 ? "" : "s"}</span>
+            </div>
+          ) : (
+            <p className="rounded-2xl bg-white/10 border border-white/15 px-3.5 py-2.5 text-xs text-white/85">
+              No savings calculated yet. Tap below to estimate your flights, hotel, and time saved.
+            </p>
+          )}
+
+          <div className="pt-3 border-t border-white/15 flex flex-wrap items-center justify-between gap-3 text-xs text-white/85">
             <span>Live destination checks prevented costly surprises</span>
             <button
               type="button"
               onClick={() => setCalcModalOpen(true)}
-              className="rounded-full bg-[#F4A261] hover:bg-[#e5924f] text-slate-950 text-xs font-bold px-4 min-h-[40px] inline-flex items-center gap-1.5 shadow-sm transition-transform duration-200 active:scale-95 cursor-pointer"
+              className="rounded-full bg-[#F4A261] hover:bg-[#e5924f] text-slate-950 text-xs font-bold px-4 min-h-[44px] inline-flex items-center gap-1.5 shadow-sm transition-transform duration-200 active:scale-95 cursor-pointer"
             >
               <Calculator className="size-3.5" />
               <span>Calculate Your Savings</span>
@@ -279,7 +341,7 @@ export default function Financials() {
 
       {/* Middle Row: Spending by Category + Collapsible Expense Breakdown & Transactions */}
       <div className="space-y-6">
-        {/* Spending by Category (Donut Chart) */}
+        {/* Spending by Category (Thick Donut Chart + Detailed Category List) */}
         <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200 dark:border-slate-800 flex flex-col justify-between gap-6">
           <div>
             <p className="text-slate-500 dark:text-slate-400 text-xs font-semibold tracking-wide uppercase">
@@ -296,37 +358,61 @@ export default function Financials() {
             </p>
           ) : (
             <>
-              <div className="h-44 w-full">
+              <div className="relative h-56 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
                     <Pie
                       data={spendingCategories}
-                      dataKey="value"
+                      dataKey="amount"
                       nameKey="name"
-                      innerRadius={46}
-                      outerRadius={70}
-                      paddingAngle={4}
+                      innerRadius={60}
+                      outerRadius={85}
+                      paddingAngle={6}
+                      cornerRadius={8}
+                      stroke="none"
                     >
                       {spendingCategories.map((entry) => (
                         <Cell key={entry.name} fill={entry.color} />
                       ))}
                     </Pie>
-                    <Tooltip />
+                    <Tooltip
+                      formatter={(value: any) => [`KES ${Number(value).toLocaleString()}`, "Spent"]}
+                    />
                   </PieChart>
                 </ResponsiveContainer>
+                <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    Total Spent
+                  </span>
+                  <span className="text-base font-black tabular-nums text-slate-900 dark:text-white mt-0.5">
+                    KES {categoryTotalSpent.toLocaleString()}
+                  </span>
+                </div>
               </div>
 
-              <div className="space-y-2 text-xs font-semibold text-slate-600 dark:text-slate-300">
+              <div className="divide-y divide-slate-100 dark:divide-slate-800">
                 {spendingCategories.map((cat) => (
-                  <div key={cat.name} className="flex items-center justify-between">
-                    <span className="flex items-center gap-2">
+                  <div
+                    key={cat.name}
+                    className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
                       <span
-                        className="size-2.5 rounded-full"
+                        className="size-3 rounded-full shrink-0"
                         style={{ backgroundColor: cat.color }}
                       />
-                      {cat.name}
+                      <div className="min-w-0">
+                        <p className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                          {cat.name}
+                        </p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                          {cat.count} booking{cat.count === 1 ? "" : "s"} · {cat.value}%
+                        </p>
+                      </div>
+                    </div>
+                    <span className="text-sm font-black tabular-nums text-slate-900 dark:text-white shrink-0">
+                      KES {cat.amount.toLocaleString()}
                     </span>
-                    <span className="font-bold text-slate-900 dark:text-white">{cat.value}%</span>
                   </div>
                 ))}
               </div>
@@ -519,67 +605,96 @@ export default function Financials() {
               <div className="space-y-3">
                 <div>
                   <label htmlFor="flights-saved" className="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">
-                    Flights Saved (KSh)
+                    Flights Saved
                   </label>
-                  <input
-                    id="flights-saved"
-                    type="number"
-                    min="0"
-                    value={flightsSaved}
-                    onChange={(e) => setFlightsSaved(e.target.value)}
-                    placeholder="0"
-                    className="w-full h-11 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 text-sm text-slate-900 dark:text-white"
-                  />
+                  <div className="flex items-center rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 overflow-hidden focus-within:ring-2 focus-within:ring-[#0D6F73]/30">
+                    <span className="px-3 text-xs font-extrabold text-slate-500 dark:text-slate-400 border-r border-slate-200 dark:border-slate-800">
+                      KES
+                    </span>
+                    <input
+                      id="flights-saved"
+                      type="number"
+                      min="0"
+                      value={flightsSaved}
+                      onChange={(e) => setFlightsSaved(e.target.value)}
+                      placeholder="0"
+                      className="w-full h-11 bg-transparent px-3 text-sm text-slate-900 dark:text-white focus:outline-none"
+                    />
+                  </div>
                 </div>
                 <div>
                   <label htmlFor="hotel-saved" className="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">
-                    Hotel Saved (KSh)
+                    Hotel Saved
                   </label>
-                  <input
-                    id="hotel-saved"
-                    type="number"
-                    min="0"
-                    value={hotelSaved}
-                    onChange={(e) => setHotelSaved(e.target.value)}
-                    placeholder="0"
-                    className="w-full h-11 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 text-sm text-slate-900 dark:text-white"
-                  />
+                  <div className="flex items-center rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 overflow-hidden focus-within:ring-2 focus-within:ring-[#0D6F73]/30">
+                    <span className="px-3 text-xs font-extrabold text-slate-500 dark:text-slate-400 border-r border-slate-200 dark:border-slate-800">
+                      KES
+                    </span>
+                    <input
+                      id="hotel-saved"
+                      type="number"
+                      min="0"
+                      value={hotelSaved}
+                      onChange={(e) => setHotelSaved(e.target.value)}
+                      placeholder="0"
+                      className="w-full h-11 bg-transparent px-3 text-sm text-slate-900 dark:text-white focus:outline-none"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label htmlFor="activities-saved" className="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">
+                    Activities Saved
+                  </label>
+                  <div className="flex items-center rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 overflow-hidden focus-within:ring-2 focus-within:ring-[#0D6F73]/30">
+                    <span className="px-3 text-xs font-extrabold text-slate-500 dark:text-slate-400 border-r border-slate-200 dark:border-slate-800">
+                      KES
+                    </span>
+                    <input
+                      id="activities-saved"
+                      type="number"
+                      min="0"
+                      value={activitiesSaved}
+                      onChange={(e) => setActivitiesSaved(e.target.value)}
+                      placeholder="0"
+                      className="w-full h-11 bg-transparent px-3 text-sm text-slate-900 dark:text-white focus:outline-none"
+                    />
+                  </div>
                 </div>
                 <div>
                   <label htmlFor="time-saved-days" className="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">
                     Time Saved (Days)
                   </label>
-                  <input
-                    id="time-saved-days"
-                    type="number"
-                    min="0"
-                    value={timeSavedDays}
-                    onChange={(e) => setTimeSavedDays(e.target.value)}
-                    placeholder="0"
-                    className="w-full h-11 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 text-sm text-slate-900 dark:text-white"
-                  />
+                  <div className="flex items-center rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 overflow-hidden focus-within:ring-2 focus-within:ring-[#0D6F73]/30">
+                    <span className="px-3 text-xs font-extrabold text-slate-500 dark:text-slate-400 border-r border-slate-200 dark:border-slate-800">
+                      DAYS
+                    </span>
+                    <input
+                      id="time-saved-days"
+                      type="number"
+                      min="0"
+                      value={timeSavedDays}
+                      onChange={(e) => setTimeSavedDays(e.target.value)}
+                      placeholder="0"
+                      className="w-full h-11 bg-transparent px-3 text-sm text-slate-900 dark:text-white focus:outline-none"
+                    />
+                  </div>
                 </div>
-                <div>
-                  <label htmlFor="activities-saved" className="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">
-                    Activities Saved (KSh)
-                  </label>
-                  <input
-                    id="activities-saved"
-                    type="number"
-                    min="0"
-                    value={activitiesSaved}
-                    onChange={(e) => setActivitiesSaved(e.target.value)}
-                    placeholder="0"
-                    className="w-full h-11 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 text-sm text-slate-900 dark:text-white"
-                  />
-                </div>
+              </div>
+
+              <div className="rounded-2xl bg-[#0D6F73]/10 dark:bg-teal-500/15 border border-[#0D6F73]/20 px-4 py-3 flex items-center justify-between">
+                <span className="text-xs font-bold text-slate-700 dark:text-slate-200">
+                  Estimated Total Saved
+                </span>
+                <span className="text-base font-black tabular-nums text-[#0D6F73] dark:text-teal-400">
+                  KES {liveModalTotal.toLocaleString()}
+                </span>
               </div>
 
               <button
                 type="submit"
                 className="w-full min-h-[48px] rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-sm font-bold cursor-pointer transition-transform duration-200 active:scale-95"
               >
-                Save Calculation
+                Save
               </button>
             </form>
           </div>,
