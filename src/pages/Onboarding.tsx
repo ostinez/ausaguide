@@ -184,37 +184,18 @@ export default function Onboarding() {
       if (user) {
         const { data: existingProfile } = await supabase
           .from("profiles")
-          .select("role, phone")
+          .select("role")
           .eq("id", user.id)
           .maybeSingle()
 
         effectiveRole = existingProfile?.role || "traveler"
 
-        const updates: Record<string, unknown> = {
-          onboarding_completed: true,
-          traveler_onboarding_completed: true,
-        }
-
-        const resolvedPhone = phone.trim() || existingProfile?.phone || ""
-        if (resolvedPhone) {
-          const formattedPhone = formatMpesaPhone(resolvedPhone)
-          if (formattedPhone) updates.phone = formattedPhone
-        }
-
-        if (fullName.trim()) {
-          const nfkcName = fullName.normalize("NFKC").trim()
-          const normalizedName = nfkcName.replace(/[^\x00-\x7F]/g, "").trim()
-          if (!normalizedName || normalizedName !== nfkcName) {
-            toast.error("Please use standard English letters for your name.")
-            setSaving(false)
-            return
-          }
-          updates.full_name = normalizedName
-        }
-
         const { error } = await supabase
           .from("profiles")
-          .update(updates)
+          .update({
+            onboarding_completed: true,
+            traveler_onboarding_completed: true,
+          })
           .eq("id", user.id)
 
         if (error) throw error
