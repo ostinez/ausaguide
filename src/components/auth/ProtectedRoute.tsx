@@ -19,6 +19,11 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
  const [hostNeedsOnboarding, setHostNeedsOnboarding] = useState(false)
  const [hasAgreedToTerms, setHasAgreedToTerms] = useState(true)
  const [currentUserId, setCurrentUserId] = useState<string>("")
+ const [debugProfile, setDebugProfile] = useState<{
+  role?: string | null
+  onboarding_completed?: boolean | null
+  traveler_onboarding_completed?: boolean | null
+ } | null>(null)
 
  useEffect(() => {
  let active = true
@@ -149,12 +154,17 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
   profile?.onboarding_completed === true ||
   (profile as any)?.traveler_onboarding_completed === true
 
+ if (profile?.onboarding_completed === true) {
+  localStorage.setItem("onboarding_completed", "true")
+ }
+
  const computedNeedsOnboarding = Boolean(
-  !isOnboardingCompleted && !hasExistingRole
+  !isOnboardingCompleted &&
+  role !== "host" &&
+  !isAdmin &&
+  !hasExistingRole
  )
- const computedHostNeedsOnboarding = Boolean(
-  !isOnboardingCompleted && role === "host" && profile?.onboarding_completed === false
- )
+ const computedHostNeedsOnboarding = false
 
  if (active) {
  setAuthenticated(true)
@@ -163,6 +173,11 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
  setUserNeedsOnboarding(computedNeedsOnboarding)
  setHostNeedsOnboarding(computedHostNeedsOnboarding)
  setHasAgreedToTerms(agreedToTerms)
+ setDebugProfile({
+  role: profile?.role ?? null,
+  onboarding_completed: profile?.onboarding_completed ?? null,
+  traveler_onboarding_completed: (profile as any)?.traveler_onboarding_completed ?? null,
+ })
  setLoading(false)
  }
  } catch (err) {
@@ -193,10 +208,24 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
  }
 
  if (userNeedsOnboarding && location.pathname !== "/onboarding") {
+ console.log("ROUTING DEBUG:", {
+  role: debugProfile?.role,
+  onboarding_completed: debugProfile?.onboarding_completed,
+  traveler_onboarding_completed: debugProfile?.traveler_onboarding_completed,
+  localStorage_role: localStorage.getItem("user_role"),
+  path: window.location.pathname,
+ })
  return <Navigate to="/onboarding" replace />
  }
 
  if (hostNeedsOnboarding && location.pathname !== "/host-onboarding") {
+ console.log("ROUTING DEBUG:", {
+  role: debugProfile?.role,
+  onboarding_completed: debugProfile?.onboarding_completed,
+  traveler_onboarding_completed: debugProfile?.traveler_onboarding_completed,
+  localStorage_role: localStorage.getItem("user_role"),
+  path: window.location.pathname,
+ })
  return <Navigate to="/host-onboarding" replace />
  }
 

@@ -226,11 +226,12 @@ export default function Onboarding() {
 
         localStorage.setItem("user_id", user.id)
         localStorage.setItem("user_role", effectiveRole)
+        localStorage.setItem("onboarding_completed", "true")
         if (fullName.trim()) localStorage.setItem("user_name", fullName.trim())
       }
 
       toast.success("Welcome to Ausaguide! Your profile is ready.")
-      navigate(effectiveRole === "host" ? "/host/dashboard" : "/dashboard", { replace: true })
+      window.location.href = effectiveRole === "host" ? "/host/dashboard" : "/dashboard"
     } catch (err: any) {
       console.error("Onboarding save failed:", err)
       toast.error(err?.message || "Failed to save onboarding preferences.")
