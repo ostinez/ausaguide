@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react"
 import { useNavigate, useSearchParams } from "react-router-dom"
-import { formatMpesaPhone } from "@/lib/utils"
 import {
   Backpack,
   Camera,
@@ -106,7 +105,7 @@ export default function Onboarding() {
   const [budgetStyle, setBudgetStyle] = useState("Moderate")
   const [pace, setPace] = useState("flexible")
   const [fullName, setFullName] = useState("")
-  const [phone, setPhone] = useState("")
+  const [_phone, setPhone] = useState("")
   const [saving, setSaving] = useState(false)
 
   const [checkingGuard, setCheckingGuard] = useState(true)
