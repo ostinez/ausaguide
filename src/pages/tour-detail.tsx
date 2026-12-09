@@ -109,8 +109,7 @@ export default function TourDetailPage() {
    if (!tour) return
    const isCertified =
      (tour.host as any)?.host_status === "certified_guide" ||
-     tour.host?.host_tier === "certified_guide" ||
-     Boolean((tour.host as any)?.verified_guide)
+     tour.host?.host_tier === "certified_guide"
    if (!isCertified || tour.tour_type === "virtual") {
      setBookingType("virtual")
    }
@@ -206,8 +205,7 @@ export default function TourDetailPage() {
 
  const isCertifiedGuide =
    (tour.host as any)?.host_status === "certified_guide" ||
-   tour.host?.host_tier === "certified_guide" ||
-   Boolean((tour.host as any)?.verified_guide)
+   tour.host?.host_tier === "certified_guide"
  const hostName = tour.host?.full_name ?? "Local Host"
  const hostInitials = getHostInitials(hostName)
  const currentPrice = bookingType === 'virtual' ? (tour.virtual_price ?? 0) : (tour.physical_price ?? tour.price)

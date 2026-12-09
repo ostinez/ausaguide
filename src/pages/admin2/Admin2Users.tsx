@@ -14,7 +14,7 @@ export default function Admin2Users() {
     setLoading(true)
     const { data, error } = await supabase
       .from("profiles")
-      .select("id, email, full_name, role, host_tier, host_type, requested_tier, verification_status, verified_guide, status, created_at")
+      .select("id, email, full_name, role, host_tier, host_type, requested_tier, verification_status, host_status, status, created_at")
       .order("created_at", { ascending: false })
     
     if (!error && data) {
@@ -70,11 +70,11 @@ export default function Admin2Users() {
   }
 
   const handleToggleVerifiedGuide = async (user: any) => {
-    const nextVerified = !user.verified_guide
+    const nextVerified = user.host_status !== "certified_guide"
     setUpdatingId(user.id)
     try {
       const updates: Record<string, any> = {
-        verified_guide: nextVerified,
+        host_status: nextVerified ? "certified_guide" : "local_host",
         is_verified: nextVerified,
         verification_status: nextVerified ? "verified" : "unverified",
         license_status: nextVerified ? "approved" : null,
@@ -203,13 +203,13 @@ export default function Admin2Users() {
                             onClick={() => handleToggleVerifiedGuide(user)}
                             disabled={updatingId === user.id}
                             className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border transition-colors cursor-pointer disabled:opacity-50 ${
-                              user.verified_guide
+                              user.host_status === "certified_guide"
                                 ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/25"
                                 : "bg-white/5 text-gray-400 border-white/10 hover:bg-white/10 hover:text-white"
                             }`}
                           >
-                            <BadgeCheck className={`size-3.5 ${user.verified_guide ? "text-emerald-400" : "text-gray-500"}`} />
-                            <span>{user.verified_guide ? "Verified" : "Verify"}</span>
+                            <BadgeCheck className={`size-3.5 ${user.host_status === "certified_guide" ? "text-emerald-400" : "text-gray-500"}`} />
+                            <span>{user.host_status === "certified_guide" ? "Verified" : "Verify"}</span>
                           </button>
                         ) : (
                           <span className="text-gray-600 text-xs">—</span>

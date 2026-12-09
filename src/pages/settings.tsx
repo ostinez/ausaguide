@@ -346,7 +346,7 @@ export default function SettingsPage() {
  setTwoFactorBackupCodes(p.two_factor_backup_codes ?? [])
  setAvatarUrl(p.avatar_url || null)
 				setIsVerified(!!p.is_verified || ["verified", "approved"].includes((p as any).verification_status))
-				setIsVerifiedGuide(Boolean((p as any).verified_guide))
+				setIsVerifiedGuide((p as any).host_status === "certified_guide")
 				setVerificationStatus((p as any).verification_status || null)
  setTiktok((p as any).tiktok || "")
  setInstagram((p as any).instagram || "")
@@ -482,7 +482,7 @@ export default function SettingsPage() {
  setHostType(p.host_type || "")
  setAvatarUrl(p.avatar_url || null)
 				setIsVerified(!!p.is_verified || ["verified", "approved"].includes((p as any).verification_status))
-				setIsVerifiedGuide(Boolean((p as any).verified_guide))
+				setIsVerifiedGuide((p as any).host_status === "certified_guide")
 				setVerificationStatus((p as any).verification_status || null)
 
  const fields = role === "host" ? ["avatar_url", "bio", "location", "phone", "languages"] : ["avatar_url", "bio", "location"]

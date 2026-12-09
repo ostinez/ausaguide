@@ -292,7 +292,7 @@ function SignInForm() {
 
  if (role === "admin") navigate("/admin2")
  else if (role === "host") navigate("/host/dashboard")
- else navigate("/dashboard")
+ else window.location.href = "/dashboard"
 
  } catch (err: any) {
  const msg = (err?.message ?? "").toLowerCase()
@@ -1055,7 +1055,7 @@ export default function AuthPage() {
 
  if (role === "admin") navigate("/admin2", { replace: true })
  else if (role === "host") navigate("/host/dashboard", { replace: true })
- else if (role === "traveler") navigate("/dashboard", { replace: true })
+ else if (role === "traveler") window.location.href = "/dashboard"
  else navigate("/onboarding", { replace: true })
  } catch {
  // No session or error — stay on login page

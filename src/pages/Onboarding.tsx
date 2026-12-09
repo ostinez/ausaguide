@@ -127,7 +127,7 @@ export default function Onboarding() {
 
         const { data: profile } = await supabase
           .from("profiles")
-          .select("role, onboarding_completed, full_name, phone, travel_interests")
+          .select("role, onboarding_completed, full_name, phone")
           .eq("id", user.id)
           .maybeSingle()
 
@@ -153,9 +153,6 @@ export default function Onboarding() {
         if (metaName) setFullName(metaName)
         const metaPhone = profile?.phone || user.phone || user.user_metadata?.phone || ""
         if (metaPhone) setPhone(metaPhone)
-        if (Array.isArray((profile as any)?.travel_interests) && (profile as any).travel_interests.length > 0) {
-          setInterests((profile as any).travel_interests)
-        }
       } catch (err) {
         console.error("Onboarding guard check error:", err)
       } finally {
@@ -194,7 +191,6 @@ export default function Onboarding() {
         effectiveRole = existingProfile?.role || "traveler"
 
         const updates: Record<string, unknown> = {
-          travel_interests: interests,
           onboarding_completed: true,
           traveler_onboarding_completed: true,
         }

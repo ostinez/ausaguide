@@ -86,13 +86,13 @@ export default function NewTourPage() {
         if (!uid) return
         const { data: profile } = await supabase
           .from("profiles")
-          .select("host_status, verified_guide")
+          .select("host_status")
           .eq("id", uid)
           .maybeSingle()
 
         if (!active) return
         const resolvedStatus: "local_host" | "certified_guide" =
-          (profile as any)?.host_status === "certified_guide" || (profile as any)?.verified_guide
+          (profile as any)?.host_status === "certified_guide"
             ? "certified_guide"
             : "local_host"
         setHostStatus(resolvedStatus)

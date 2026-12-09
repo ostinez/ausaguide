@@ -42,9 +42,11 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
  // Fetch user role, banned status, and verification credentials
  const { data: profile } = await supabase
  .from("profiles")
- .select("role, banned, host_tier, host_type, status, license_status, tra_number, verified_guide, verification_status, is_verified, onboarding_completed, traveler_onboarding_completed, mpesa_phone, phone")
+ .select("role, banned, host_tier, host_type, host_status, status, license_status, tra_number, verification_status, is_verified, onboarding_completed, traveler_onboarding_completed, mpesa_phone, phone")
  .eq("id", session.user.id)
  .maybeSingle()
+
+ console.log("ProtectedRoute raw profile:", profile)
 
  if (profile?.banned) {
  await supabase.auth.signOut()
@@ -69,13 +71,13 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
 
  // Check if user has applied as a Host/Guide
  // Verified guide/host:
- // 1. Certified Guides who have verified_guide === true or license_status === 'approved'
+ // 1. Certified Guides who have host_status === 'certified_guide' or license_status === 'approved'
  // 2. Local Hosts whose ID is confirmed (status === 'active', verification_status === 'verified', or is_verified)
  // 3. Host role with active or verified credentials
  const isVerifiedHost = Boolean(
   !isAdmin &&
   (
-   profile?.verified_guide === true ||
+   (profile as any)?.host_status === "certified_guide" ||
    profile?.license_status === "approved" ||
    (
     isLocalHost &&

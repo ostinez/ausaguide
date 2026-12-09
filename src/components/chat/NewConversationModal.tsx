@@ -40,7 +40,7 @@ export function NewConversationModal({
       const trimmed = search?.trim()
       let query = supabase
         .from("profiles")
-        .select("id, full_name, avatar_url, verified_guide, location, role")
+        .select("id, full_name, avatar_url, host_status, location, role")
 
       if (currentUserId) {
         query = query.neq("id", currentUserId)
@@ -152,7 +152,7 @@ export function NewConversationModal({
                         <span className="font-semibold text-sm text-foreground truncate group-hover:text-primary transition-colors">
                           {host.full_name}
                         </span>
-                        {host.verified_guide && (
+                        {host.host_status === "certified_guide" && (
                           <VerificationBadge status="certified_guide" size="sm" />
                         )}
                       </div>

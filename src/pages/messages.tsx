@@ -82,7 +82,7 @@ export default function MessagesPage() {
     try {
       const { data: bookings } = await supabase
         .from("bookings")
-        .select("id, host_id, guest_id, guest_name, total_price, payment_amount, status, booking_date, booking_time, host_confirmed_completion, traveler_confirmed_completion, tour:tours(title, duration_hours), host:profiles!bookings_host_id_fkey(full_name, avatar_url, host_status, verified_guide)")
+        .select("id, host_id, guest_id, guest_name, total_price, payment_amount, status, booking_date, booking_time, host_confirmed_completion, traveler_confirmed_completion, tour:tours(title, duration_hours), host:profiles!bookings_host_id_fkey(full_name, avatar_url, host_status)")
         .or(`guest_id.eq.${userId},host_id.eq.${userId}`)
         .not("status", "in", '("cancelled","declined")')
         .order("created_at", { ascending: false })
@@ -142,8 +142,7 @@ export default function MessagesPage() {
           isCompleted,
           completedDateLabel,
           hostStatus: isCurrentUserGuest
-            ? (b as any).host?.host_status ??
-              ((b as any).host?.verified_guide ? "certified_guide" : "local_host")
+            ? ((b as any).host?.host_status ?? "local_host")
             : null,
         })
       }
@@ -161,7 +160,7 @@ export default function MessagesPage() {
       if (missingPartnerIds.length > 0) {
         const { data: partnerProfiles } = await supabase
           .from("profiles")
-          .select("id, full_name, avatar_url, host_status, verified_guide")
+          .select("id, full_name, avatar_url, host_status")
           .in("id", missingPartnerIds)
 
         for (const prof of partnerProfiles ?? []) {
@@ -184,9 +183,7 @@ export default function MessagesPage() {
             conversationId: convMatch?.id ?? null,
             isCompleted: false,
             completedDateLabel: "",
-            hostStatus:
-              (prof as any).host_status ??
-              ((prof as any).verified_guide ? "certified_guide" : "none"),
+            hostStatus: (prof as any).host_status ?? "none",
           })
         }
       }

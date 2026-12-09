@@ -44,7 +44,7 @@ export function Navbar() {
         if (p) {
           const isLocal = p.host_tier === "local_host" || p.host_type === "local_host" || (p.host_type as string) === "local"
           const isVerifiedHost = p.role === "host" && Boolean(
-            p.verified_guide || 
+            p.host_status === "certified_guide" || 
             p.license_status === "approved" || 
             p.verification_status === "approved" || 
             p.verification_status === "verified" || 
@@ -94,7 +94,7 @@ export function Navbar() {
 
   const isLocal = profile?.host_tier === "local_host" || profile?.host_type === "local_host" || (profile?.host_type as string) === "local"
   const isVerifiedHost = profile?.role === "host" && Boolean(
-    profile?.verified_guide || 
+    profile?.host_status === "certified_guide" || 
     profile?.license_status === "approved" || 
     profile?.verification_status === "approved" || 
     profile?.verification_status === "verified" || 

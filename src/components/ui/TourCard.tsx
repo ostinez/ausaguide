@@ -164,13 +164,10 @@ export const TourCard = memo(function TourCard({ tour, isWishlisted, onToggleWis
           <div className="flex items-center flex-wrap gap-1.5 min-w-0">
             <span className="text-xs font-medium text-muted-foreground truncate">{hostName}</span>
             <VerificationBadge
-              status={
-                tour.host?.host_status ??
-                (tour.host?.verified_guide ? "certified_guide" : "local_host")
-              }
+              status={tour.host?.host_status ?? "local_host"}
               size="sm"
             />
-            {(tour.host?.host_status === "certified_guide" || tour.host?.verified_guide) ? (
+            {tour.host?.host_status === "certified_guide" ? (
               <span className="text-[10px] bg-blue-500/10 border border-blue-500/30 text-blue-500 rounded-full px-2 py-0.5 font-bold flex items-center gap-1 shrink-0">
                 Certified Guide
               </span>

@@ -38,13 +38,13 @@ export default function HostSettings() {
 
         const { data: profile } = await supabase
           .from("profiles")
-          .select("full_name, bio, location, mpesa_phone, phone, business_name, host_status, tra_license_number, verified_guide")
+          .select("full_name, bio, location, mpesa_phone, phone, business_name, host_status, tra_license_number")
           .eq("id", uid)
           .maybeSingle()
 
         if (!active) return
         const resolvedStatus =
-          (profile as any)?.host_status === "certified_guide" || (profile as any)?.verified_guide
+          (profile as any)?.host_status === "certified_guide"
             ? "certified_guide"
             : "local_host"
         setHostStatus(resolvedStatus)

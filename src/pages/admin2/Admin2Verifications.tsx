@@ -189,7 +189,7 @@ export default function Admin2Verifications() {
  host_type: "certified_guide",
  role: "host",
  status: "active",
- verified_guide: true,
+ host_status: "certified_guide",
  is_verified: true,
  verification_status: "verified",
  verification_date: new Date().toISOString(),
@@ -235,7 +235,7 @@ export default function Admin2Verifications() {
  .update({
  host_tier: "local_host",
  rejected_as_guide: true,
- verified_guide: false,
+ host_status: "local_host",
  license_status: "rejected",
  verification_notes: finalReason,
  })
@@ -279,7 +279,7 @@ export default function Admin2Verifications() {
  .from("profiles")
  .update({
  host_tier: "local_host",
- verified_guide: false,
+ host_status: "local_host",
  license_status: "rejected",
  verification_notes: finalReason,
  })
@@ -321,18 +321,18 @@ export default function Admin2Verifications() {
   )
 
   const isPendingCertifiedGuide = (p: any) => {
-    if (p.verification_status === "pending_review" && !p.verified_guide) return true
+    if (p.verification_status === "pending_review" && p.host_status !== "certified_guide") return true
     if (isLocalHost(p)) return false
     return Boolean(
       (p.role === "pending_guide" || p.license_status === "pending" || p.requested_tier === "certified_guide" || p.host_tier === "certified_guide" || p.host_type === "guide") &&
-      !p.verified_guide &&
+      p.host_status !== "certified_guide" &&
       p.license_status !== "rejected"
     )
   }
 
   const filteredProfiles = profiles.filter(p => {
     if (activeTab === "pending") return isPendingCertifiedGuide(p)
-    if (activeTab === "approved") return p.verified_guide === true || p.license_status === "approved"
+    if (activeTab === "approved") return p.host_status === "certified_guide" || p.license_status === "approved"
     return true
   })
 
@@ -363,7 +363,7 @@ export default function Admin2Verifications() {
  activeTab === 'approved' ? "bg-green-500/10 border-green-500/20 text-green-400" : "text-gray-400 hover:text-white"
  )}
  >
- Approved Guides ({profiles.filter(p => p.verified_guide === true).length})
+ Approved Guides ({profiles.filter(p => p.host_status === "certified_guide").length})
  </button>
  <button
  onClick={() => setActiveTab('all')}
@@ -426,7 +426,7 @@ export default function Admin2Verifications() {
  )}
  </td>
  <td className="px-6 py-4">
- {user.verified_guide === true ? (
+ {user.host_status === "certified_guide" ? (
  <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-green-500/10 border border-green-500/20 text-green-400 rounded-full text-xs font-semibold">
  <CheckCircle2 className="size-3" />
  <span>Verified Guide</span>
@@ -452,7 +452,7 @@ export default function Admin2Verifications() {
  History
  </button>
  
- {(user.license_status === 'pending' || user.verification_status === 'pending_review') && !user.verified_guide && (
+ {(user.license_status === 'pending' || user.verification_status === 'pending_review') && user.host_status !== "certified_guide" && (
  <>
  <a 
  href="https://verify.tra.go.ke" 
@@ -480,7 +480,7 @@ export default function Admin2Verifications() {
  </>
  )}
 
- {user.verified_guide === true && (
+ {user.host_status === "certified_guide" && (
  <button
  onClick={() => setRevokingHost(user)}
  disabled={actionLoading === user.id}

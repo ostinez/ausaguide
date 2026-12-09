@@ -150,7 +150,6 @@ export default function Admin2Overview() {
         .from("profiles")
         .update({
           host_status: "certified_guide",
-          verified_guide: true,
           is_verified: true,
         } as any)
         .eq("id", hostRow.id)

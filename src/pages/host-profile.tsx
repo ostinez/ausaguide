@@ -121,7 +121,7 @@ export default function HostProfilePage() {
       try {
         const { data: profileData, error: profileErr } = await supabase
           .from("profiles")
-          .select("id, role, full_name, avatar_url, bio, location, languages, host_type, is_verified, host_tier, verified_guide, rejected_as_guide, tiktok, instagram, facebook, reddit, rating, tours_completed, hourly_rate, verification_status, qualifications_experience, qualifications_highlights, qualifications_education")
+          .select("id, role, full_name, avatar_url, bio, location, languages, host_type, is_verified, host_tier, host_status, rejected_as_guide, tiktok, instagram, facebook, reddit, rating, tours_completed, hourly_rate, verification_status, qualifications_experience, qualifications_highlights, qualifications_education")
           .eq("id", id)
           .maybeSingle()
 
@@ -185,7 +185,7 @@ export default function HostProfilePage() {
 
   const isVerified = Boolean(
     profile.is_verified ||
-    (profile as any).verified_guide ||
+    (profile as any).host_status === "certified_guide" ||
     (profile as any).verification_status === "verified" ||
     (profile as any).verification_status === "approved"
   )
@@ -253,7 +253,7 @@ export default function HostProfilePage() {
                   <VerificationBadge
                     status={
                       profile.host_status ??
-                      (profile.verified_guide ? "certified_guide" : isVerified ? "local_host" : "none")
+                      (isVerified ? "local_host" : "none")
                     }
                     size="lg"
                   />
