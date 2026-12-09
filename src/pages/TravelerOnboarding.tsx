@@ -41,7 +41,7 @@ export default function TravelerOnboarding() {
       }
       const { data: profile } = await supabase
         .from("profiles")
-        .select("full_name, phone, travel_interests, best_travel_days, traveler_onboarding_completed")
+        .select("full_name, phone, travel_interests, traveler_onboarding_completed")
         .eq("id", session.user.id)
         .maybeSingle()
 
@@ -54,7 +54,6 @@ export default function TravelerOnboarding() {
       const metaPhone = profile?.phone || session.user.phone || session.user.user_metadata?.phone || ""
       if (metaPhone) setPhone(metaPhone)
       if (Array.isArray(profile?.travel_interests)) setInterests(profile.travel_interests)
-      if (profile?.best_travel_days) setBestDays(profile.best_travel_days)
     }
     loadExisting()
   }, [navigate])
@@ -94,7 +93,6 @@ export default function TravelerOnboarding() {
           full_name: fullName.trim(),
           phone: formattedPhone,
           travel_interests: interests,
-          best_travel_days: bestDays,
           traveler_onboarding_completed: true,
         } as any)
         .eq("id", session.user.id)

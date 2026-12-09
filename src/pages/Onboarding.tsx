@@ -195,7 +195,6 @@ export default function Onboarding() {
 
         const updates: Record<string, unknown> = {
           travel_interests: interests,
-          best_travel_days: pace,
           onboarding_completed: true,
           traveler_onboarding_completed: true,
         }
