@@ -145,11 +145,15 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
   isVerifiedHost
  )
 
+ const isOnboardingCompleted =
+  profile?.onboarding_completed === true ||
+  (profile as any)?.traveler_onboarding_completed === true
+
  const computedNeedsOnboarding = Boolean(
-  !hasExistingRole && profile?.onboarding_completed !== true
+  !isOnboardingCompleted && !hasExistingRole
  )
  const computedHostNeedsOnboarding = Boolean(
-  role === "host" && profile?.onboarding_completed === false
+  !isOnboardingCompleted && role === "host" && profile?.onboarding_completed === false
  )
 
  if (active) {

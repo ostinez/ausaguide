@@ -233,7 +233,7 @@ function SignInForm() {
  try {
  const { data: profile } = await supabase
  .from("profiles")
- .select("id, email, role, host_tier")
+ .select("id, email, role, host_tier, onboarding_completed, traveler_onboarding_completed")
  .eq("id", authData.user.id)
  .maybeSingle()
 
@@ -248,8 +248,13 @@ function SignInForm() {
  }
 
  if (profile) {
+ const isOnboardingCompleted =
+  (profile as any).onboarding_completed === true ||
+  (profile as any).traveler_onboarding_completed === true
+
  if (profile.role) {
- const isHostIncomplete = profile.role === "host" && profile.host_tier === null;
+ const isHostIncomplete =
+  !isOnboardingCompleted && profile.role === "host" && profile.host_tier === null
  if (isHostIncomplete) {
  localStorage.setItem("user_id", profile.id)
  localStorage.removeItem("user_role")
@@ -257,6 +262,11 @@ function SignInForm() {
  return
  }
  role = profile.role
+ localStorage.setItem("user_role", role)
+ localStorage.setItem("user_id", profile.id)
+ identifyUser(profile.id, { email: profile.email, role })
+ } else if (isOnboardingCompleted) {
+ role = "traveler"
  localStorage.setItem("user_role", role)
  localStorage.setItem("user_id", profile.id)
  identifyUser(profile.id, { email: profile.email, role })
