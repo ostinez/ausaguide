@@ -16,6 +16,8 @@ import {
   ArrowLeft,
   ArrowRight,
   Loader2,
+  BadgeCheck,
+  ShieldCheck,
 } from "lucide-react"
 import { toast } from "sonner"
 import { supabase } from "@/lib/supabase"
@@ -98,8 +100,10 @@ export default function Onboarding() {
   const [searchParams] = useSearchParams()
   const becomeHost = searchParams.get("become-host") === "true"
 
-  const [step, setStep] = useState(1)
+  const [step, setStep] = useState(becomeHost ? 2 : 1)
   const [role, setRole] = useState<Role>(becomeHost ? "host" : "traveler")
+  const [hostTier, setHostTier] = useState<"local_host" | "certified_guide">("local_host")
+  const [traLicenseNumber, setTraLicenseNumber] = useState("")
   const [travelerStyle, setTravelerStyle] = useState("explorer")
   const [interests, setInterests] = useState<string[]>(["culture", "food"])
   const [budgetStyle, setBudgetStyle] = useState("Moderate")
@@ -178,26 +182,48 @@ export default function Onboarding() {
         data: { user },
       } = await supabase.auth.getUser()
 
+      if (role === "host" && hostTier === "certified_guide" && !traLicenseNumber.trim()) {
+        toast.error("Please enter your TRA License Number to apply as a Certified Guide.")
+        setSaving(false)
+        return
+      }
+
       let effectiveRole: string = role
 
       if (user) {
-        const { data: existingProfile } = await supabase
-          .from("profiles")
-          .select("role")
-          .eq("id", user.id)
-          .maybeSingle()
+        if (role === "host") {
+          effectiveRole = "host"
+          const { error } = await supabase
+            .from("profiles")
+            .update({
+              role: "host",
+              onboarding_completed: true,
+              host_status: "local_host",
+              tra_license_number:
+                hostTier === "certified_guide" ? traLicenseNumber.trim() : null,
+            } as any)
+            .eq("id", user.id)
 
-        effectiveRole = existingProfile?.role || "traveler"
+          if (error) throw error
+        } else {
+          const { data: existingProfile } = await supabase
+            .from("profiles")
+            .select("role")
+            .eq("id", user.id)
+            .maybeSingle()
 
-        const { error } = await supabase
-          .from("profiles")
-          .update({
-            onboarding_completed: true,
-            traveler_onboarding_completed: true,
-          })
-          .eq("id", user.id)
+          effectiveRole = existingProfile?.role || "traveler"
 
-        if (error) throw error
+          const { error } = await supabase
+            .from("profiles")
+            .update({
+              onboarding_completed: true,
+              traveler_onboarding_completed: true,
+            })
+            .eq("id", user.id)
+
+          if (error) throw error
+        }
 
         localStorage.setItem("user_id", user.id)
         localStorage.setItem("user_role", effectiveRole)
@@ -215,32 +241,40 @@ export default function Onboarding() {
     }
   }
 
-  const stepMeta = [
-    {
-      title: "How will you use Ausaguide?",
-      subtitle: "Choose your primary workspace. You can always explore experiences either way.",
-    },
-    {
-      title: "What kind of traveler are you?",
-      subtitle: "We tailor tour recommendations and community feeds to your travel style.",
-    },
-    {
-      title: "Pick your favorite experiences",
-      subtitle: "Select one or more categories you enjoy most.",
-    },
-    {
-      title: "What is your typical trip budget?",
-      subtitle: "Helps us highlight tours and budget breakdowns that match your plans.",
-    },
-    {
-      title: "How do you like to pace your trips?",
-      subtitle: "Let us know when you usually travel or join live virtual tours.",
-    },
-    {
-      title: "Confirm your profile details",
-      subtitle: "Add your display name to finish setting up your account.",
-    },
-  ][step - 1]
+  const isHostTierStep = role === "host" && step === 2
+  const displayTotalSteps = role === "host" ? 2 : TOTAL_STEPS
+
+  const stepMeta = isHostTierStep
+    ? {
+        title: "What kind of Host are you?",
+        subtitle: "Choose how you want to host experiences on AusaGuide.",
+      }
+    : [
+        {
+          title: "How will you use Ausaguide?",
+          subtitle: "Choose your primary workspace. You can always explore experiences either way.",
+        },
+        {
+          title: "What kind of traveler are you?",
+          subtitle: "We tailor tour recommendations and community feeds to your travel style.",
+        },
+        {
+          title: "Pick your favorite experiences",
+          subtitle: "Select one or more categories you enjoy most.",
+        },
+        {
+          title: "What is your typical trip budget?",
+          subtitle: "Helps us highlight tours and budget breakdowns that match your plans.",
+        },
+        {
+          title: "How do you like to pace your trips?",
+          subtitle: "Let us know when you usually travel or join live virtual tours.",
+        },
+        {
+          title: "Confirm your profile details",
+          subtitle: "Add your display name to finish setting up your account.",
+        },
+      ][step - 1]
 
   if (checkingGuard) {
     return (
@@ -257,15 +291,18 @@ export default function Onboarding() {
         <div className="space-y-3">
           <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
             <span>
-              Step {step} of {TOTAL_STEPS}
+              Step {step} of {displayTotalSteps}
             </span>
             <span className="text-[#0D6F73] font-bold">
-              {Math.round((step / TOTAL_STEPS) * 100)}% complete
+              {Math.round((step / displayTotalSteps) * 100)}% complete
             </span>
           </div>
 
-          <div className="grid grid-cols-6 gap-2" aria-label={`Step ${step} of ${TOTAL_STEPS}`}>
-            {Array.from({ length: TOTAL_STEPS }).map((_, idx) => (
+          <div
+            className={cn("grid gap-2", role === "host" ? "grid-cols-2" : "grid-cols-6")}
+            aria-label={`Step ${step} of ${displayTotalSteps}`}
+          >
+            {Array.from({ length: displayTotalSteps }).map((_, idx) => (
               <div
                 key={idx}
                 className={cn(
@@ -295,7 +332,13 @@ export default function Onboarding() {
                 <button
                   key={opt.id}
                   type="button"
-                  onClick={() => setRole(opt.id as Role)}
+                  onClick={() => {
+                    const nextRole = opt.id as Role
+                    setRole(nextRole)
+                    if (nextRole === "host") {
+                      setStep(2)
+                    }
+                  }}
                   className={cn(
                     "relative p-6 rounded-2xl flex flex-col items-center gap-3 text-center cursor-pointer transition-all",
                     selected
@@ -319,7 +362,83 @@ export default function Onboarding() {
           </div>
         )}
 
-        {step === 2 && (
+        {isHostTierStep && (
+          <div className="space-y-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <button
+                type="button"
+                onClick={() => setHostTier("local_host")}
+                className={cn(
+                  "relative p-6 rounded-2xl flex flex-col items-center gap-3 text-center cursor-pointer transition-all",
+                  hostTier === "local_host"
+                    ? "bg-[#0D6F73]/5 border-2 border-[#0D6F73]"
+                    : "bg-white border border-slate-200 hover:border-slate-300"
+                )}
+              >
+                <span className="absolute top-4 right-4 size-6 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center">
+                  <BadgeCheck className="size-4 text-slate-400" />
+                </span>
+                <div className="size-12 rounded-2xl bg-slate-100 text-slate-600 flex items-center justify-center">
+                  <Compass className="size-6" />
+                </div>
+                <div className="space-y-1">
+                  <p className="text-base font-bold text-slate-900">Local Host</p>
+                  <p className="text-xs text-slate-500 leading-relaxed">
+                    Virtual tours only. Start immediately.
+                  </p>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setHostTier("certified_guide")}
+                className={cn(
+                  "relative p-6 rounded-2xl flex flex-col items-center gap-3 text-center cursor-pointer transition-all",
+                  hostTier === "certified_guide"
+                    ? "bg-blue-500/5 border-2 border-blue-500"
+                    : "bg-white border border-slate-200 hover:border-slate-300"
+                )}
+              >
+                <span className="absolute top-4 right-4 size-6 rounded-full bg-blue-500/10 border border-blue-500/30 flex items-center justify-center">
+                  <BadgeCheck className="size-4 text-blue-500" />
+                </span>
+                <div className="size-12 rounded-2xl bg-blue-500/10 text-blue-600 flex items-center justify-center">
+                  <ShieldCheck className="size-6" />
+                </div>
+                <div className="space-y-1">
+                  <p className="text-base font-bold text-slate-900">Certified Guide</p>
+                  <p className="text-xs text-slate-500 leading-relaxed">
+                    Physical tours. Requires TRA verification.
+                  </p>
+                </div>
+              </button>
+            </div>
+
+            {hostTier === "certified_guide" && (
+              <div className="space-y-2 p-4 rounded-2xl bg-blue-50/60 border border-blue-200/80">
+                <label
+                  htmlFor="tra-license-number"
+                  className="block text-xs font-semibold text-slate-700 uppercase tracking-wide"
+                >
+                  TRA License Number
+                </label>
+                <input
+                  id="tra-license-number"
+                  type="text"
+                  value={traLicenseNumber}
+                  onChange={(e) => setTraLicenseNumber(e.target.value)}
+                  placeholder="e.g. TRA-KG-12345"
+                  className="w-full h-12 rounded-2xl border border-slate-200 bg-white px-4 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+                />
+                <p className="text-[11px] text-slate-500">
+                  You&apos;ll start with Local Host access while our admin team verifies your TRA license.
+                </p>
+              </div>
+            )}
+          </div>
+        )}
+
+        {!isHostTierStep && step === 2 && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {TRAVELER_STYLE_OPTIONS.map((opt) => {
               const Icon = opt.icon
@@ -498,10 +617,10 @@ export default function Onboarding() {
             <span>Back</span>
           </button>
 
-          {step < TOTAL_STEPS ? (
+          {step < displayTotalSteps ? (
             <button
               type="button"
-              onClick={() => setStep((s) => Math.min(TOTAL_STEPS, s + 1))}
+              onClick={() => setStep((s) => Math.min(displayTotalSteps, s + 1))}
               className="bg-[#0D6F73] hover:bg-[#095457] text-white min-h-[48px] px-8 rounded-full font-bold text-sm inline-flex items-center gap-2 cursor-pointer transition-colors"
             >
               <span>Continue</span>

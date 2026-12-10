@@ -39,16 +39,17 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
  return
  }
 
- // Fetch user role, banned status, and verification credentials
+ // Fetch minimal user profile fields to avoid schema cache 400 errors
  const { data: profile } = await supabase
  .from("profiles")
- .select("role, banned, host_tier, host_type, host_status, status, license_status, tra_number, verification_status, is_verified, onboarding_completed, traveler_onboarding_completed, mpesa_phone, phone")
+ .select("id, role, full_name, onboarding_completed, traveler_onboarding_completed, host_status")
  .eq("id", session.user.id)
  .maybeSingle()
 
  console.log("ProtectedRoute raw profile:", profile)
 
- if (profile?.banned) {
+ const profileAny = profile as any
+ if (profileAny?.banned) {
  await supabase.auth.signOut()
  localStorage.removeItem("user_id")
  localStorage.removeItem("user_role")
@@ -64,30 +65,28 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
  const isAdmin = session.user.email === ADMIN_EMAIL || profile?.role === 'admin'
 
  const isLocalHost = Boolean(
-  profile?.host_tier === "local_host" ||
-  profile?.host_type === "local_host" ||
-  profile?.host_type === "local"
+  profile?.host_status === "local_host" ||
+  profileAny?.host_tier === "local_host" ||
+  profileAny?.host_type === "local_host" ||
+  profileAny?.host_type === "local"
  )
 
  // Check if user has applied as a Host/Guide
- // Verified guide/host:
- // 1. Certified Guides who have host_status === 'certified_guide' or license_status === 'approved'
- // 2. Local Hosts whose ID is confirmed (status === 'active', verification_status === 'verified', or is_verified)
- // 3. Host role with active or verified credentials
  const isVerifiedHost = Boolean(
   !isAdmin &&
   (
-   (profile as any)?.host_status === "certified_guide" ||
-   profile?.license_status === "approved" ||
+   profile?.host_status === "certified_guide" ||
+   profile?.host_status === "local_host" ||
+   profileAny?.license_status === "approved" ||
    (
     isLocalHost &&
-    profile?.license_status !== "pending" &&
-    (profile?.status === "active" || profile?.verification_status === "verified" || profile?.verification_status === "approved" || profile?.is_verified === true)
+    profileAny?.license_status !== "pending" &&
+    (profileAny?.status === "active" || profileAny?.verification_status === "verified" || profileAny?.verification_status === "approved" || profileAny?.is_verified === true)
    ) ||
    (
     profile?.role === "host" &&
-    profile?.license_status !== "pending" &&
-    (profile?.status === "active" || profile?.verification_status === "verified" || profile?.verification_status === "approved" || profile?.is_verified === true)
+    profileAny?.license_status !== "pending" &&
+    (profileAny?.status === "active" || profileAny?.verification_status === "verified" || profileAny?.verification_status === "approved" || profileAny?.is_verified === true)
    )
   )
  )
