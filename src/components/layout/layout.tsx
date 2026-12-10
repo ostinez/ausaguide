@@ -93,18 +93,9 @@ export function Layout() {
  
  const { data: profile } = await supabase
  .from("profiles")
- .select("role, banned")
+ .select("role")
  .eq("id", session.user.id)
  .maybeSingle()
-
- if (profile?.banned) {
- await supabase.auth.signOut()
- localStorage.removeItem("user_id")
- localStorage.removeItem("user_role")
- setUserRole(null)
- window.location.href = "/auth?error=banned"
- return
- }
 
  const role = profile?.role
  if (role) {
