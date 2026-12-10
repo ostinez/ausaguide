@@ -191,20 +191,20 @@ export default function Onboarding() {
       let effectiveRole: string = role
 
       if (user) {
+        let updatePayload: Record<string, unknown>
+
         if (role === "host") {
           effectiveRole = "host"
-          const { error } = await supabase
-            .from("profiles")
-            .update({
-              role: "host",
-              onboarding_completed: true,
-              host_status: "local_host",
-              tra_license_number:
-                hostTier === "certified_guide" ? traLicenseNumber.trim() : null,
-            } as any)
-            .eq("id", user.id)
-
-          if (error) throw error
+          updatePayload = {
+            role: "host",
+            onboarding_completed: true,
+            traveler_onboarding_completed: true,
+            ...(hostTier ? { host_status: "local_host" } : {}),
+            tra_license_number:
+              hostTier === "certified_guide" && traLicenseNumber.trim()
+                ? traLicenseNumber.trim()
+                : null,
+          }
         } else {
           const { data: existingProfile } = await supabase
             .from("profiles")
@@ -213,16 +213,26 @@ export default function Onboarding() {
             .maybeSingle()
 
           effectiveRole = existingProfile?.role || "traveler"
+          updatePayload = {
+            role: effectiveRole,
+            onboarding_completed: true,
+            traveler_onboarding_completed: true,
+            ...(traLicenseNumber.trim()
+              ? { tra_license_number: traLicenseNumber.trim() }
+              : {}),
+          }
+        }
 
+        try {
           const { error } = await supabase
             .from("profiles")
-            .update({
-              onboarding_completed: true,
-              traveler_onboarding_completed: true,
-            })
+            .update(updatePayload as any)
             .eq("id", user.id)
 
           if (error) throw error
+        } catch (updateErr) {
+          console.error("Profiles update error:", updateErr)
+          throw updateErr
         }
 
         localStorage.setItem("user_id", user.id)
