@@ -227,61 +227,50 @@ function SignInForm() {
  }
 
  // Fetch role from profiles table
- let role = "traveler"
  // ADMIN BYPASS: check by email (UUID differs between email/password and Google OAuth)
  const ADMIN_EMAIL = 'ausaguides@gmail.com'
  try {
  const { data: profile } = await supabase
  .from("profiles")
- .select("id, email, role, host_tier, onboarding_completed, traveler_onboarding_completed")
+ .select("id, email, role")
  .eq("id", authData.user.id)
  .maybeSingle()
 
  // Force admin role for the super-admin email regardless of login method
  if (authData.user.email === ADMIN_EMAIL) {
- role = "admin"
  localStorage.setItem("user_role", "admin")
  localStorage.setItem("user_id", authData.user.id)
+ localStorage.setItem("onboarding_completed", "true")
  if (profile) identifyUser(profile.id, { email: profile.email ?? authData.user.email, role: "admin" })
  navigate("/admin2")
  return
  }
 
- if (profile) {
- const isOnboardingCompleted =
-  (profile as any).onboarding_completed === true ||
-  (profile as any).traveler_onboarding_completed === true
+ if (profile?.role) {
+ localStorage.setItem("user_id", profile.id)
+ localStorage.setItem("user_role", profile.role)
+ localStorage.setItem("onboarding_completed", "true")
+ identifyUser(profile.id, { email: profile.email, role: profile.role })
 
- if (profile.role) {
- const isHostIncomplete =
-  !isOnboardingCompleted && profile.role === "host" && profile.host_tier === null
- if (isHostIncomplete) {
- localStorage.setItem("user_id", profile.id)
- localStorage.removeItem("user_role")
- navigate("/onboarding")
+ if (profile.role === "admin") {
+ navigate("/admin2")
  return
  }
- role = profile.role
- localStorage.setItem("user_role", role)
- localStorage.setItem("user_id", profile.id)
- identifyUser(profile.id, { email: profile.email, role })
- } else if (isOnboardingCompleted) {
- role = "traveler"
- localStorage.setItem("user_role", role)
- localStorage.setItem("user_id", profile.id)
- identifyUser(profile.id, { email: profile.email, role })
- } else {
- localStorage.setItem("user_id", profile.id)
- localStorage.removeItem("user_role")
- navigate("/onboarding")
+ if (profile.role === "host") {
+ navigate("/host/dashboard")
  return
  }
- } else {
+ if (profile.role === "traveler") {
+ window.location.href = "/dashboard"
+ return
+ }
+ }
+
+ // Only redirect to /onboarding if profile.role is null or undefined
  localStorage.setItem("user_id", authData.user.id)
  localStorage.removeItem("user_role")
  navigate("/onboarding")
  return
- }
  } catch (err) {
  console.error("Error loading profile role:", err)
  localStorage.setItem("user_id", authData.user.id)
@@ -289,10 +278,6 @@ function SignInForm() {
  navigate("/onboarding")
  return
  }
-
- if (role === "admin") navigate("/admin2")
- else if (role === "host") navigate("/host/dashboard")
- else window.location.href = "/dashboard"
 
  } catch (err: any) {
  const msg = (err?.message ?? "").toLowerCase()
@@ -1049,6 +1034,7 @@ export default function AuthPage() {
  localStorage.setItem("user_id", session.user.id)
  if (role) {
  localStorage.setItem("user_role", role)
+ localStorage.setItem("onboarding_completed", "true")
  } else {
  localStorage.removeItem("user_role")
  }

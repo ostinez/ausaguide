@@ -241,6 +241,42 @@ export default function Onboarding() {
     }
   }
 
+  const handleSkipOnboarding = async () => {
+    setSaving(true)
+    try {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser()
+
+      if (user) {
+        const { error } = await supabase
+          .from("profiles")
+          .update({
+            onboarding_completed: true,
+            traveler_onboarding_completed: true,
+          })
+          .eq("id", user.id)
+
+        if (error) {
+          console.warn("Skip onboarding DB update warning:", error)
+        }
+        localStorage.setItem("user_id", user.id)
+      }
+
+      if (!localStorage.getItem("user_role")) {
+        localStorage.setItem("user_role", "traveler")
+      }
+      localStorage.setItem("onboarding_completed", "true")
+      window.location.href = "/dashboard"
+    } catch (err) {
+      console.error("Skip onboarding error:", err)
+      localStorage.setItem("onboarding_completed", "true")
+      window.location.href = "/dashboard"
+    } finally {
+      setSaving(false)
+    }
+  }
+
   const isHostTierStep = role === "host" && step === 2
   const displayTotalSteps = role === "host" ? 2 : TOTAL_STEPS
 
@@ -293,9 +329,19 @@ export default function Onboarding() {
             <span>
               Step {step} of {displayTotalSteps}
             </span>
-            <span className="text-[#0D6F73] font-bold">
-              {Math.round((step / displayTotalSteps) * 100)}% complete
-            </span>
+            <div className="flex items-center gap-3">
+              <span className="text-[#0D6F73] font-bold">
+                {Math.round((step / displayTotalSteps) * 100)}% complete
+              </span>
+              <button
+                type="button"
+                disabled={saving}
+                onClick={handleSkipOnboarding}
+                className="text-xs font-semibold text-slate-400 hover:text-slate-700 underline underline-offset-2 cursor-pointer transition-colors"
+              >
+                Skip for now
+              </button>
+            </div>
           </div>
 
           <div

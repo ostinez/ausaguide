@@ -151,17 +151,14 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
   isVerifiedHost
  )
 
- const isOnboardingCompleted =
-  profile?.onboarding_completed === true ||
-  (profile as any)?.traveler_onboarding_completed === true
-
- if (profile?.onboarding_completed === true) {
+ if (profile?.role) {
+  localStorage.setItem("user_role", profile.role)
   localStorage.setItem("onboarding_completed", "true")
  }
 
+ // Only redirect to /onboarding if profile.role is null or undefined (brand new user)
  const computedNeedsOnboarding = Boolean(
-  !isOnboardingCompleted &&
-  role !== "host" &&
+  !profile?.role &&
   !isAdmin &&
   !hasExistingRole
  )
