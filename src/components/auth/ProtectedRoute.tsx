@@ -157,11 +157,9 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
  }
 
  // Only redirect to /onboarding if profile.role is null or undefined (brand new user)
- const computedNeedsOnboarding = Boolean(
-  !profile?.role &&
-  !isAdmin &&
-  !hasExistingRole
- )
+ const computedNeedsOnboarding = profile?.role
+  ? false
+  : Boolean(!isAdmin && !hasExistingRole)
  const computedHostNeedsOnboarding = false
 
  if (active) {

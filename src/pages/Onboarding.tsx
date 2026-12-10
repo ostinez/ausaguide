@@ -188,58 +188,65 @@ export default function Onboarding() {
         return
       }
 
-      let effectiveRole: string = role
-
-      if (user) {
-        let updatePayload: Record<string, unknown>
-
-        if (role === "host") {
-          effectiveRole = "host"
-          updatePayload = {
-            role: "host",
-            onboarding_completed: true,
-            traveler_onboarding_completed: true,
-            ...(hostTier ? { host_status: "local_host" } : {}),
-            tra_license_number:
-              hostTier === "certified_guide" && traLicenseNumber.trim()
-                ? traLicenseNumber.trim()
-                : null,
-          }
-        } else {
-          const { data: existingProfile } = await supabase
-            .from("profiles")
-            .select("role")
-            .eq("id", user.id)
-            .maybeSingle()
-
-          effectiveRole = existingProfile?.role || "traveler"
-          updatePayload = {
-            role: effectiveRole,
-            onboarding_completed: true,
-            traveler_onboarding_completed: true,
-            ...(traLicenseNumber.trim()
-              ? { tra_license_number: traLicenseNumber.trim() }
-              : {}),
-          }
-        }
-
-        try {
-          const { error } = await supabase
-            .from("profiles")
-            .update(updatePayload as any)
-            .eq("id", user.id)
-
-          if (error) throw error
-        } catch (updateErr) {
-          console.error("Profiles update error:", updateErr)
-          throw updateErr
-        }
-
-        localStorage.setItem("user_id", user.id)
-        localStorage.setItem("user_role", effectiveRole)
-        localStorage.setItem("onboarding_completed", "true")
-        if (fullName.trim()) localStorage.setItem("user_name", fullName.trim())
+      if (!user) {
+        toast.error("Please sign in to complete onboarding.")
+        return
       }
+
+      let effectiveRole: string = role
+      let updatePayload: Record<string, unknown>
+
+      if (role === "host") {
+        effectiveRole = "host"
+        updatePayload = {
+          role: "host",
+          onboarding_completed: true,
+          traveler_onboarding_completed: true,
+          ...(hostTier ? { host_status: "local_host" } : {}),
+          tra_license_number:
+            hostTier === "certified_guide" && traLicenseNumber.trim()
+              ? traLicenseNumber.trim()
+              : null,
+        }
+      } else {
+        const { data: existingProfile } = await supabase
+          .from("profiles")
+          .select("role")
+          .eq("id", user.id)
+          .maybeSingle()
+
+        effectiveRole = existingProfile?.role || "traveler"
+        updatePayload = {
+          role: effectiveRole,
+          onboarding_completed: true,
+          traveler_onboarding_completed: true,
+          ...(traLicenseNumber.trim()
+            ? { tra_license_number: traLicenseNumber.trim() }
+            : {}),
+        }
+      }
+
+      try {
+        const { error } = await supabase
+          .from("profiles")
+          .update(updatePayload as any)
+          .eq("id", user.id)
+
+        if (error) {
+          console.error("Profiles update error:", error)
+          toast.error(error.message)
+          return
+        }
+      } catch (updateErr: any) {
+        console.error("Profiles update error:", updateErr)
+        toast.error(updateErr?.message || "Failed to save onboarding preferences.")
+        return
+      }
+
+      localStorage.setItem("user_id", user.id)
+      localStorage.setItem("user_role", effectiveRole)
+      localStorage.setItem("onboarding_completed", "true")
+      if (fullName.trim()) localStorage.setItem("user_name", fullName.trim())
 
       toast.success("Welcome to Ausaguide! Your profile is ready.")
       window.location.href = effectiveRole === "host" ? "/host/dashboard" : "/dashboard"
