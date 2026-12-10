@@ -15,15 +15,8 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
  const [authenticated, setAuthenticated] = useState(false)
  const [userRole, setUserRole] = useState<string | null>(null)
  const [isPendingHost, setIsPendingHost] = useState(false)
- const [userNeedsOnboarding, setUserNeedsOnboarding] = useState(false)
- const [hostNeedsOnboarding, setHostNeedsOnboarding] = useState(false)
  const [hasAgreedToTerms, setHasAgreedToTerms] = useState(true)
  const [currentUserId, setCurrentUserId] = useState<string>("")
- const [debugProfile, setDebugProfile] = useState<{
-  role?: string | null
-  onboarding_completed?: boolean | null
-  traveler_onboarding_completed?: boolean | null
- } | null>(null)
 
  useEffect(() => {
  let active = true
@@ -42,7 +35,7 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
  // Fetch minimal user profile fields to avoid schema cache 400 errors
  const { data: fetchedProfile } = await supabase
  .from("profiles")
- .select("id, role, full_name, onboarding_completed, traveler_onboarding_completed, host_status")
+ .select("id, role, full_name, host_status")
  .eq("id", session.user.id)
  .maybeSingle()
 
@@ -53,8 +46,6 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
   id: session.user.id,
   role: cachedRole,
   full_name: session.user.user_metadata?.full_name ?? null,
-  onboarding_completed: true,
-  traveler_onboarding_completed: true,
   host_status: null,
  } : null)
 
@@ -151,39 +142,15 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
  const termsInProfile = Boolean((profile as any)?.terms_agreed || (profile as any)?.terms_accepted)
  const agreedToTerms = termsInStorage || termsInMeta || termsInProfile
 
- const hasExistingRole = Boolean(
-  isAdmin ||
-  profile?.role === "host" ||
-  profile?.role === "traveler" ||
-  profile?.role === "admin" ||
-  hasHostRecord ||
-  isLocalHost ||
-  isVerifiedHost
- )
-
  if (profile?.role) {
   localStorage.setItem("user_role", profile.role)
-  localStorage.setItem("onboarding_completed", "true")
  }
-
- // Only redirect to /onboarding if profile.role is null or undefined (brand new user)
- const computedNeedsOnboarding = profile?.role
-  ? false
-  : Boolean(!isAdmin && !hasExistingRole)
- const computedHostNeedsOnboarding = false
 
  if (active) {
  setAuthenticated(true)
  setUserRole(role)
  setIsPendingHost(isPending)
- setUserNeedsOnboarding(computedNeedsOnboarding)
- setHostNeedsOnboarding(computedHostNeedsOnboarding)
  setHasAgreedToTerms(agreedToTerms)
- setDebugProfile({
-  role: profile?.role ?? null,
-  onboarding_completed: profile?.onboarding_completed ?? null,
-  traveler_onboarding_completed: (profile as any)?.traveler_onboarding_completed ?? null,
- })
  setLoading(false)
  }
  } catch (err) {
@@ -211,28 +178,6 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
 
  if (!authenticated) {
  return <Navigate to="/auth" replace />
- }
-
- if (userNeedsOnboarding && location.pathname !== "/onboarding") {
- console.log("ROUTING DEBUG:", {
-  role: debugProfile?.role,
-  onboarding_completed: debugProfile?.onboarding_completed,
-  traveler_onboarding_completed: debugProfile?.traveler_onboarding_completed,
-  localStorage_role: localStorage.getItem("user_role"),
-  path: window.location.pathname,
- })
- return <Navigate to="/onboarding" replace />
- }
-
- if (hostNeedsOnboarding && location.pathname !== "/host-onboarding") {
- console.log("ROUTING DEBUG:", {
-  role: debugProfile?.role,
-  onboarding_completed: debugProfile?.onboarding_completed,
-  traveler_onboarding_completed: debugProfile?.traveler_onboarding_completed,
-  localStorage_role: localStorage.getItem("user_role"),
-  path: window.location.pathname,
- })
- return <Navigate to="/host-onboarding" replace />
  }
 
  // TASK 4: T&C Gate strictly blocks dashboard and protected area access until user agrees
@@ -267,10 +212,8 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
  return <Navigate to="/admin2" replace />
  } else if (role === "host") {
  return <Navigate to="/host/dashboard" replace />
- } else if (role === "traveler") {
- return <Navigate to="/dashboard" replace />
  } else {
- return <Navigate to="/onboarding" replace />
+ return <Navigate to="/dashboard" replace />
  }
  }
  }

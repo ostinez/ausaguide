@@ -78,7 +78,7 @@ export function Layout() {
  } else if (cachedRole === "traveler") {
  window.location.href = "/dashboard"
  } else {
- window.location.href = "/onboarding"
+ window.location.href = "/dashboard"
  }
  }
  }, [location.pathname, authInitialized])
@@ -116,7 +116,7 @@ export function Layout() {
  } else if (role === "traveler") {
  window.location.href = "/dashboard"
  } else {
- window.location.href = "/onboarding"
+ window.location.href = "/dashboard"
  }
  }
  }

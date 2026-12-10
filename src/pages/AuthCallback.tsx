@@ -63,8 +63,7 @@ export default function AuthCallbackPage() {
 
  if (profileError) {
  console.error("Error fetching user profile:", profileError)
- // Non-fatal, assume new traveler and proceed to onboarding
- navigate("/onboarding", { replace: true })
+ navigate("/dashboard", { replace: true })
  return
  }
 
@@ -90,9 +89,9 @@ export default function AuthCallbackPage() {
  localStorage.setItem("user_role", "admin")
  navigate("/admin2", { replace: true })
  } else {
- // New user, redirect to onboarding
  localStorage.setItem("user_id", user.id)
- navigate("/onboarding", { replace: true })
+ localStorage.setItem("user_role", "traveler")
+ navigate("/dashboard", { replace: true })
  }
  } catch (err: any) {
  console.error("Auth callback handler failed:", err)

@@ -260,22 +260,22 @@ function SignInForm() {
  navigate("/host/dashboard")
  return
  }
- if (profile.role === "traveler") {
  window.location.href = "/dashboard"
  return
  }
- }
 
- // Only redirect to /onboarding if profile.role is null or undefined
+ // Default users without a role directly to /dashboard
  localStorage.setItem("user_id", authData.user.id)
- localStorage.removeItem("user_role")
- navigate("/onboarding")
+ localStorage.setItem("user_role", "traveler")
+ localStorage.setItem("onboarding_completed", "true")
+ window.location.href = "/dashboard"
  return
  } catch (err) {
  console.error("Error loading profile role:", err)
  localStorage.setItem("user_id", authData.user.id)
- localStorage.removeItem("user_role")
- navigate("/onboarding")
+ localStorage.setItem("user_role", "traveler")
+ localStorage.setItem("onboarding_completed", "true")
+ window.location.href = "/dashboard"
  return
  }
 
@@ -1041,8 +1041,7 @@ export default function AuthPage() {
 
  if (role === "admin") navigate("/admin2", { replace: true })
  else if (role === "host") navigate("/host/dashboard", { replace: true })
- else if (role === "traveler") window.location.href = "/dashboard"
- else navigate("/onboarding", { replace: true })
+ else window.location.href = "/dashboard"
  } catch {
  // No session or error — stay on login page
  }

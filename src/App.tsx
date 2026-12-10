@@ -27,7 +27,6 @@ const BookingConfirmation = lazy(() => import("@/pages/BookingConfirmation"))
 const JoinTourPage = lazy(() => import("@/pages/JoinTour"))
 const AuthPage = lazy(() => import("@/pages/auth"))
 const DashboardPage = lazy(() => import("@/pages/TravelerDashboard"))
-const TravelerOnboardingPage = lazy(() => import("@/pages/TravelerOnboarding"))
 const HostOnboardingPage = lazy(() => import("@/pages/HostOnboarding"))
 const MyToursPage = lazy(() => import("@/pages/MyTours"))
 const FinancialsPage = lazy(() => import("@/pages/Financials"))
@@ -78,7 +77,6 @@ const TravelerProfilePage = lazy(() => import("@/pages/traveler-profile"))
 const TermsPage = lazy(() => import("@/pages/legal/terms"))
 const PrivacyPage = lazy(() => import("@/pages/legal/privacy"))
 const AuthCallbackPage = lazy(() => import("@/pages/AuthCallback"))
-const OnboardingPage = lazy(() => import("@/pages/Onboarding"))
 const OnboardingInterestsPage = lazy(() => import("@/pages/OnboardingInterests"))
 const ResetPasswordPage = lazy(() => import("@/pages/ResetPassword"))
 const EmailPreferencesPage = lazy(() => import("@/pages/email-preferences"))
@@ -147,9 +145,8 @@ export default function App() {
             <Route path="/how-it-works" element={<HowItWorksPage />} />
             <Route path="/auth/callback" element={<AuthCallbackPage />} />
             <Route path="/reset-password" element={<ResetPasswordPage />} />
-            <Route path="/onboarding" element={<OnboardingPage />} />
             <Route path="/onboarding/interests" element={<OnboardingInterestsPage />} />
-            <Route path="/host/signup" element={<Navigate to="/onboarding?become-host=true" replace />} />
+            <Route path="/host/signup" element={<Navigate to="/host-onboarding" replace />} />
             <Route path="/host/:id" element={<HostProfilePage />} />
             <Route path="/admin/*" element={<Navigate to="/admin2" replace />} />
             <Route path="/notifications" element={<NotificationsPage />} />
@@ -198,7 +195,6 @@ export default function App() {
 
           {/* Traveler Workspace (Option C Sidebar + MobileNav) */}
           <Route element={<ProtectedRoute allowedRoles={["traveler", "host", "admin"]} />}>
-            <Route path="/traveler-onboarding" element={<TravelerOnboardingPage />} />
             <Route path="/host-onboarding" element={<HostOnboardingPage />} />
             <Route element={<TravelerLayout />}>
               <Route path="/dashboard" element={<DashboardPage />} />
