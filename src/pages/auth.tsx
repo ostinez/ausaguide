@@ -229,68 +229,69 @@ function SignInForm() {
  // Fetch role from profiles table
  // ADMIN BYPASS: check by email (UUID differs between email/password and Google OAuth)
  const ADMIN_EMAIL = 'ausaguides@gmail.com'
+ if (authData.user.email?.toLowerCase() === ADMIN_EMAIL) {
+  localStorage.setItem("user_role", "admin")
+  localStorage.setItem("user_id", authData.user.id)
+  localStorage.setItem("onboarding_completed", "true")
+  navigate("/admin2")
+  return
+ }
+
  try {
  const { data: fetchedProfile } = await supabase
  .from("profiles")
- .select("id, role, full_name, avatar_url, is_verified, host_status, banned")
+ .select("*")
  .eq("id", authData.user.id)
  .maybeSingle()
 
+ const cachedRole = localStorage.getItem("user_role")
+ const metadataRole = authData.user.user_metadata?.role as string | undefined
  let profile: any = fetchedProfile
  if (!profile) {
+  const initialRole = cachedRole === "admin" ? "admin" : cachedRole || metadataRole || "traveler"
   const { data: newProfile } = await supabase
    .from("profiles")
    .insert({
     id: authData.user.id,
     email: authData.user.email,
     full_name: authData.user.user_metadata?.full_name || "New User",
-    role: "traveler",
+    role: initialRole,
    })
    .select()
    .single()
   profile = newProfile
  }
 
- // Force admin role for the super-admin email regardless of login method
- if (authData.user.email === ADMIN_EMAIL) {
- localStorage.setItem("user_role", "admin")
+ const resolvedRole =
+  profile?.role ||
+  (cachedRole === "admin" ? "admin" : cachedRole) ||
+  metadataRole ||
+  "traveler"
+
  localStorage.setItem("user_id", authData.user.id)
+ localStorage.setItem("user_role", resolvedRole)
  localStorage.setItem("onboarding_completed", "true")
- if (profile) identifyUser(profile.id, { email: authData.user.email, role: "admin" })
- navigate("/admin2")
- return
- }
+ identifyUser(authData.user.id, { email: authData.user.email, role: resolvedRole })
 
- if (profile?.role) {
- localStorage.setItem("user_id", profile.id)
- localStorage.setItem("user_role", profile.role)
- localStorage.setItem("onboarding_completed", "true")
- identifyUser(profile.id, { email: authData.user.email, role: profile.role })
-
- if (profile.role === "admin") {
- navigate("/admin2")
- return
+ if (resolvedRole === "admin") {
+  navigate("/admin2")
+  return
  }
- if (profile.role === "host") {
- navigate("/host/dashboard")
- return
+ if (resolvedRole === "host") {
+  navigate("/host/dashboard")
+  return
  }
- window.location.href = "/dashboard"
- return
- }
-
- // Default users without a role directly to /dashboard
- localStorage.setItem("user_id", authData.user.id)
- localStorage.setItem("user_role", "traveler")
- localStorage.setItem("onboarding_completed", "true")
  window.location.href = "/dashboard"
  return
  } catch (err) {
  console.error("Error loading profile role:", err)
+ const fallbackRole = localStorage.getItem("user_role") || (authData.user.user_metadata?.role as string | undefined) || "traveler"
  localStorage.setItem("user_id", authData.user.id)
- localStorage.setItem("user_role", "traveler")
+ localStorage.setItem("user_role", fallbackRole)
  localStorage.setItem("onboarding_completed", "true")
- window.location.href = "/dashboard"
+ if (fallbackRole === "admin") navigate("/admin2")
+ else if (fallbackRole === "host") navigate("/host/dashboard")
+ else window.location.href = "/dashboard"
  return
  }
 
@@ -1037,6 +1038,15 @@ export default function AuthPage() {
  try {
  const { data: { session } } = await supabase.auth.getSession()
  if (!session?.user) return
+
+ const ADMIN_EMAIL = "ausaguides@gmail.com"
+ if (session.user.email?.toLowerCase() === ADMIN_EMAIL) {
+  localStorage.setItem("user_role", "admin")
+  localStorage.setItem("user_id", session.user.id)
+  localStorage.setItem("onboarding_completed", "true")
+  navigate("/admin2", { replace: true })
+  return
+ }
 
  // Session exists — fetch role from profiles
  const { data: profile } = await supabase

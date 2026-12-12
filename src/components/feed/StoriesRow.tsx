@@ -136,7 +136,7 @@ export function StoriesRow() {
         image_url: mediaUrl,
         expires_at: expiresAt,
       }
-      console.log("[StoriesRow] Inserting story payload:", storyPayload)
+      console.log("POST PAYLOAD:", storyPayload)
 
       const { data, error } = await supabase
         .from("stories")

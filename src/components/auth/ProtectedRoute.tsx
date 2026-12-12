@@ -17,6 +17,10 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
  const [isPendingHost, setIsPendingHost] = useState(false)
  const [hasAgreedToTerms, setHasAgreedToTerms] = useState(true)
  const [currentUserId, setCurrentUserId] = useState<string>("")
+ const [roleDebug, setRoleDebug] = useState<{
+  email?: string | null
+  db_role?: string | null
+ }>({})
 
  useEffect(() => {
  let active = true
@@ -36,10 +40,16 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
 
  localStorage.setItem("user_id", resolvedUser.id)
 
- // Fetch profile fields that exist in the database
+ const ADMIN_EMAIL = "ausaguides@gmail.com"
+ const isAdminEmail = resolvedUser.email?.toLowerCase() === ADMIN_EMAIL
+ if (isAdminEmail) {
+  localStorage.setItem("user_role", "admin")
+ }
+
+ // Fetch all profile columns
  const { data: fetchedProfile, error: profileError } = await supabase
  .from("profiles")
- .select("id, role, full_name, avatar_url, is_verified, host_status, banned")
+ .select("*")
  .eq("id", resolvedUser.id)
  .maybeSingle()
 
@@ -49,15 +59,21 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
  console.log("ProtectedRoute raw profile:", fetchedProfile)
 
  const cachedRole = localStorage.getItem("user_role")
+ const metadataRole = resolvedUser.user_metadata?.role as string | undefined
  let profile: any = fetchedProfile
- if (!profile) {
+ if (!profile && !isAdminEmail) {
+  const fallbackInsertRole =
+   cachedRole === "admin"
+    ? "admin"
+    : cachedRole || metadataRole || "traveler"
+
   const { data: newProfile, error: createProfileError } = await supabase
    .from("profiles")
    .insert({
     id: resolvedUser.id,
     email: resolvedUser.email,
     full_name: resolvedUser.user_metadata?.full_name || "New User",
-    role: "traveler",
+    role: fallbackInsertRole,
    })
    .select()
    .single()
@@ -66,15 +82,15 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
    console.error("ProtectedRoute profile auto-create error:", createProfileError)
   }
 
-  profile = newProfile ?? (cachedRole ? {
+  profile = newProfile ?? {
    id: resolvedUser.id,
-   role: cachedRole,
+   role: cachedRole === "admin" ? "admin" : cachedRole || metadataRole || "traveler",
    full_name: resolvedUser.user_metadata?.full_name ?? "New User",
    avatar_url: null,
    is_verified: false,
    host_status: null,
    banned: false,
-  } : null)
+  }
  }
 
  const profileAny = profile as any
@@ -90,8 +106,7 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
  }
 
  // ADMIN BYPASS: check by email (UUID differs between email/password and Google OAuth)
- const ADMIN_EMAIL = 'ausaguides@gmail.com'
- const isAdmin = resolvedUser.email === ADMIN_EMAIL || profile?.role === 'admin'
+ const isAdmin = isAdminEmail || profile?.role === 'admin' || cachedRole === 'admin' || metadataRole === 'admin'
 
  const isLocalHost = Boolean(
   profile?.host_status === "local_host" ||
@@ -151,13 +166,19 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
  // Pending Host/Guide: Only accounts explicitly blocked/pending before onboarding
  const isPending = false
 
- let role: "admin" | "host" | "traveler" = "traveler"
+ let resolvedRole: "admin" | "host" | "traveler" = "traveler"
  if (isAdmin) {
-  role = "admin"
- } else if (isHost) {
-  role = "host"
+  resolvedRole = "admin"
+ } else if (isHost || metadataRole === "host") {
+  resolvedRole = "host"
+ } else if (cachedRole === "admin") {
+  resolvedRole = "admin"
+ } else if (cachedRole === "host") {
+  resolvedRole = "host"
+ } else if (metadataRole === "traveler" || profile?.role === "traveler") {
+  resolvedRole = "traveler"
  } else {
-  role = "traveler"
+  resolvedRole = "traveler"
  }
 
  setCurrentUserId(resolvedUser.id)
@@ -170,15 +191,21 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
  const termsInProfile = Boolean((profile as any)?.terms_agreed || (profile as any)?.terms_accepted)
  const agreedToTerms = termsInStorage || termsInMeta || termsInProfile
 
- if (profile?.role) {
+ if (isAdminEmail || resolvedRole === "admin") {
+  localStorage.setItem("user_role", "admin")
+ } else if (profile?.role) {
   localStorage.setItem("user_role", profile.role)
  }
 
  if (active) {
  setAuthenticated(true)
- setUserRole(role)
+ setUserRole(resolvedRole)
  setIsPendingHost(isPending)
  setHasAgreedToTerms(agreedToTerms)
+ setRoleDebug({
+  email: resolvedUser.email ?? null,
+  db_role: profile?.role ?? null,
+ })
  setLoading(false)
  }
  } catch (err) {
@@ -245,6 +272,13 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
  }
  }
  }
+
+ console.log("ROLE RESOLUTION:", {
+  email: roleDebug.email,
+  db_role: roleDebug.db_role,
+  local_storage_role: localStorage.getItem("user_role"),
+  final_role: userRole,
+ })
 
  return children ? <>{children}</> : <Outlet />
 }

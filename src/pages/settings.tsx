@@ -431,26 +431,19 @@ export default function SettingsPage() {
 
  setSaved(true)
  try {
- await updateProfile(userId, {
- full_name: name.trim(),
- phone: phone.trim() || null,
- location: location.trim() || null,
- bio: bio.trim() || null,
- languages: languages.split(",").map((l) => l.trim()).filter(Boolean),
- host_type: hostType || null,
- avatar_url: avatarUrl || null,
- tiktok: tiktok.trim() || null,
- instagram: instagram.trim() || null,
- facebook: facebook.trim() || null,
- reddit: reddit.trim() || null,
- is_private: !publicProfile,
- direct_messages_permission: dmPrivacy,
- // Persist payout details to the database
- ...(role === "host" ? {
- mpesa_phone: payoutPhone.trim() || null,
- payout_method: payoutMethod || "mpesa",
- } : {}),
- })
+ const payload = {
+  full_name: name.trim(),
+  bio: bio.trim() || null,
+  location: location.trim() || null,
+  phone: phone.trim() || null,
+  avatar_url: avatarUrl || null,
+ }
+ console.log("UPDATING PROFILE WITH:", payload)
+ const { error: updateErr } = await supabase
+  .from("profiles")
+  .update(payload)
+  .eq("id", userId)
+ if (updateErr) throw updateErr
  localStorage.setItem(`user_dm_privacy_${userId}`, dmPrivacy)
  localStorage.setItem(`user_read_receipts_${userId}`, String(readReceipts))
 

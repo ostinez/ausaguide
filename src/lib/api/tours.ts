@@ -2,118 +2,17 @@ import { supabase } from "@/lib/supabase"
 import type { Tour, Profile, TourCategory, TourType } from "@/lib/types"
 import type { ProfileRow, TourRow } from "@/lib/database.types"
 
-// Optimized targeted column selection for tour cards & listings
-// Avoids transferring heavy unneeded columns while preserving joined host info
-export const TOUR_CARD_SELECT = `
-  id,
-  host_id,
-  title,
-  short_description,
-  price,
-  currency,
-  duration_hours,
-  max_guests,
-  location_name,
-  latitude,
-  longitude,
-  category,
-  tour_type,
-  images,
-  is_published,
-  rating,
-  review_count,
-  views,
-  physical_price,
-  virtual_price,
-  created_at,
-  host:profiles!tours_host_id_fkey (
-    id,
-    full_name,
-    avatar_url,
-    is_verified,
-    host_status
-  )
-`
+// Simplified select without relational joins to guarantee tours render
+export const TOUR_CARD_SELECT = `*`
 
-// Safe fallback for tour cards if newly added joined columns
-// are missing in the current database schema
-export const TOUR_CARD_SELECT_SAFE = `
-  id,
-  host_id,
-  title,
-  short_description,
-  price,
-  currency,
-  duration_hours,
-  max_guests,
-  location_name,
-  latitude,
-  longitude,
-  category,
-  tour_type,
-  images,
-  is_published,
-  rating,
-  review_count,
-  views,
-  physical_price,
-  virtual_price,
-  created_at,
-  host:profiles!tours_host_id_fkey (
-    id,
-    full_name,
-    avatar_url,
-    is_verified,
-    host_status
-  )
-`
+// Safe fallback for tour cards
+export const TOUR_CARD_SELECT_SAFE = `*`
 
 // Full select for detail views and administrative editing
-export const TOUR_DETAIL_SELECT = `
-  *,
-  host:profiles!tours_host_id_fkey (
-    id,
-    email,
-    full_name,
-    avatar_url,
-    role,
-    bio,
-    location,
-    phone,
-    languages,
-    host_type,
-    is_verified,
-    host_tier,
-    host_status,
-    rejected_as_guide,
-    license_url,
-    license_status,
-    trust_score,
-    created_at,
-    updated_at
-  )
-`
+export const TOUR_DETAIL_SELECT = `*`
 
-// Safe fallback for tour detail if optional joined columns do not exist
-export const TOUR_DETAIL_SELECT_SAFE = `
-  *,
-  host:profiles!tours_host_id_fkey (
-    id,
-    email,
-    full_name,
-    avatar_url,
-    role,
-    bio,
-    location,
-    phone,
-    languages,
-    host_type,
-    is_verified,
-    host_status,
-    created_at,
-    updated_at
-  )
-`
+// Safe fallback for tour detail
+export const TOUR_DETAIL_SELECT_SAFE = `*`
 
 /**
  * Checks if a Supabase PostgREST error is caused by a missing database column
