@@ -44,6 +44,19 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
  const isAdminEmail = resolvedUser.email?.toLowerCase() === ADMIN_EMAIL
  if (isAdminEmail) {
   localStorage.setItem("user_role", "admin")
+  setCurrentUserId(resolvedUser.id)
+  if (active) {
+   setAuthenticated(true)
+   setUserRole("admin")
+   setIsPendingHost(false)
+   setHasAgreedToTerms(true)
+   setRoleDebug({
+    email: resolvedUser.email ?? null,
+    db_role: "admin_bypass",
+   })
+   setLoading(false)
+  }
+  return
  }
 
  // Fetch all profile columns
@@ -56,7 +69,7 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
  if (profileError) {
   console.error("ProtectedRoute profile fetch error:", profileError)
  }
- console.log("ProtectedRoute raw profile:", fetchedProfile)
+ console.log("FETCHED PROFILE:", fetchedProfile)
 
  const cachedRole = localStorage.getItem("user_role")
  const metadataRole = resolvedUser.user_metadata?.role as string | undefined

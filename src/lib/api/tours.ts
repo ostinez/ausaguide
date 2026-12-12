@@ -2,11 +2,33 @@ import { supabase } from "@/lib/supabase"
 import type { Tour, Profile, TourCategory, TourType } from "@/lib/types"
 import type { ProfileRow, TourRow } from "@/lib/database.types"
 
-// Simplified select without relational joins to guarantee tours render
-export const TOUR_CARD_SELECT = `*`
+// Query only tours table columns (no relational join)
+export const TOUR_CARD_SELECT = `
+  id,
+  host_id,
+  title,
+  short_description,
+  price,
+  currency,
+  duration_hours,
+  max_guests,
+  location_name,
+  latitude,
+  longitude,
+  category,
+  tour_type,
+  images,
+  is_published,
+  rating,
+  review_count,
+  views,
+  physical_price,
+  virtual_price,
+  created_at
+`
 
 // Safe fallback for tour cards
-export const TOUR_CARD_SELECT_SAFE = `*`
+export const TOUR_CARD_SELECT_SAFE = TOUR_CARD_SELECT
 
 // Full select for detail views and administrative editing
 export const TOUR_DETAIL_SELECT = `*`
@@ -168,8 +190,25 @@ export async function fetchTours(options?: TourFilterOptions): Promise<Tour[]> {
   }
 
   if (error) throw error
-  const mapped: Tour[] = (data ?? []).map((row: any) => mapTour(row))
+  console.log("FETCHED TOURS:", data)
+  const rows = await attachHostProfiles(data ?? [])
+  const mapped: Tour[] = rows.map((row: any) => mapTour(row))
   return mapped.sort((a: Tour, b: Tour) => Number(b.host?.trust_score ?? 100) - Number(a.host?.trust_score ?? 100))
+}
+
+async function attachHostProfiles(rows: any[]): Promise<any[]> {
+  const hostIds = Array.from(new Set(rows.map((r) => r.host_id).filter(Boolean)))
+  if (hostIds.length === 0) return rows
+  try {
+    const { data: profiles } = await supabase
+      .from("profiles")
+      .select("id, full_name, avatar_url, is_verified, host_status")
+      .in("id", hostIds)
+    const map = new Map((profiles ?? []).map((p: any) => [p.id, p]))
+    return rows.map((r) => ({ ...r, host: map.get(r.host_id) ?? r.host ?? null }))
+  } catch {
+    return rows
+  }
 }
 
 /**
@@ -206,7 +245,9 @@ export async function fetchFeaturedTours(limit = 6): Promise<Tour[]> {
   }
 
   if (error) throw error
-  return (data ?? []).map((row: any) => mapTour(row))
+  console.log("FETCHED TOURS:", data)
+  const rows = await attachHostProfiles(data ?? [])
+  return rows.map((row: any) => mapTour(row))
 }
 
 export async function fetchTourById(id: string): Promise<Tour | null> {
@@ -263,7 +304,9 @@ export async function fetchToursByHostId(hostId: string): Promise<Tour[]> {
   }
 
   if (error) throw error
-  return (data ?? []).map((row: any) => mapTour(row))
+  console.log("FETCHED TOURS:", data)
+  const rows = await attachHostProfiles(data ?? [])
+  return rows.map((row: any) => mapTour(row))
 }
 
 export async function createTour(tourData: Partial<Tour>): Promise<Tour> {
