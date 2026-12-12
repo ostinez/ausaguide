@@ -131,13 +131,16 @@ export function StoriesRow() {
       const mediaUrl = await uploadImage("stories", selectedFile, "story")
       const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
 
+      const storyPayload = {
+        user_id: session.user.id,
+        image_url: mediaUrl,
+        expires_at: expiresAt,
+      }
+      console.log("[StoriesRow] Inserting story payload:", storyPayload)
+
       const { data, error } = await supabase
         .from("stories")
-        .insert({
-          user_id: session.user.id,
-          image_url: mediaUrl,
-          expires_at: expiresAt,
-        })
+        .insert(storyPayload)
         .select("id, user_id, image_url, created_at, expires_at")
         .single()
 

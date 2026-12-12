@@ -187,18 +187,20 @@ export async function createPost(
  socials?: { instagram?: string | null; tiktok?: string | null; facebook?: string | null; reddit?: string | null }
 ): Promise<Post> {
  const firstImage = imageUrls && imageUrls.length > 0 ? imageUrls[0] : null
- const { data, error } = await supabase
- .from("posts")
- .insert({ 
- user_id: userId, 
- content, 
+ const insertPayload = {
+ user_id: userId,
+ content,
  image_urls: imageUrls ?? [],
  image_url: firstImage,
  instagram: socials?.instagram || null,
  tiktok: socials?.tiktok || null,
  facebook: socials?.facebook || null,
  reddit: socials?.reddit || null,
- })
+ }
+ console.log("[createPost] Inserting post payload:", insertPayload)
+ const { data, error } = await supabase
+ .from("posts")
+ .insert(insertPayload)
  .select("*")
  .single()
  if (error) throw error

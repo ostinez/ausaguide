@@ -638,7 +638,8 @@ export default function SettingsPage() {
            setUploadingAvatar(true)
            try {
              const ext = file.name.split(".").pop() || "jpg"
-             const path = `avatars/${userId}-${Date.now()}.${ext}`
+             const path = `${userId}/avatar-${Date.now()}.${ext}`
+             console.log("[Avatar Upload] Starting upload:", { bucket: "avatars", path, userId, fileType: file.type, fileSize: file.size })
              const { error: uploadErr } = await supabase.storage
                .from("avatars")
                .upload(path, file, { upsert: true })
@@ -646,6 +647,7 @@ export default function SettingsPage() {
              const { data: pub } = supabase.storage.from("avatars").getPublicUrl(path)
              setAvatarUrl(pub.publicUrl)
              await updateProfile(userId, { avatar_url: pub.publicUrl })
+             console.log("[Avatar Upload] Profile avatar_url updated:", { userId, avatar_url: pub.publicUrl })
              toast.success("Profile photo updated!")
              window.dispatchEvent(new Event("profile-updated"))
            } catch (err) {
