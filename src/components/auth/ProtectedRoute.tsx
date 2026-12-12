@@ -24,7 +24,9 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
  async function checkAuth() {
  try {
  const { data: { session } } = await supabase.auth.getSession()
- if (!session?.user) {
+ const { data: { user: authUser } } = await supabase.auth.getUser()
+ const resolvedUser = authUser ?? session?.user
+ if (!resolvedUser) {
  if (active) {
  setAuthenticated(false)
  setLoading(false)
@@ -32,11 +34,13 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
  return
  }
 
+ localStorage.setItem("user_id", resolvedUser.id)
+
  // Fetch profile fields that exist in the database
  const { data: fetchedProfile, error: profileError } = await supabase
  .from("profiles")
  .select("id, role, full_name, avatar_url, is_verified, host_status, banned")
- .eq("id", session.user.id)
+ .eq("id", resolvedUser.id)
  .maybeSingle()
 
  if (profileError) {
@@ -50,9 +54,9 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
   const { data: newProfile, error: createProfileError } = await supabase
    .from("profiles")
    .insert({
-    id: session.user.id,
-    email: session.user.email,
-    full_name: session.user.user_metadata?.full_name || "New User",
+    id: resolvedUser.id,
+    email: resolvedUser.email,
+    full_name: resolvedUser.user_metadata?.full_name || "New User",
     role: "traveler",
    })
    .select()
@@ -63,9 +67,9 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
   }
 
   profile = newProfile ?? (cachedRole ? {
-   id: session.user.id,
+   id: resolvedUser.id,
    role: cachedRole,
-   full_name: session.user.user_metadata?.full_name ?? "New User",
+   full_name: resolvedUser.user_metadata?.full_name ?? "New User",
    avatar_url: null,
    is_verified: false,
    host_status: null,
@@ -87,7 +91,7 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
 
  // ADMIN BYPASS: check by email (UUID differs between email/password and Google OAuth)
  const ADMIN_EMAIL = 'ausaguides@gmail.com'
- const isAdmin = session.user.email === ADMIN_EMAIL || profile?.role === 'admin'
+ const isAdmin = resolvedUser.email === ADMIN_EMAIL || profile?.role === 'admin'
 
  const isLocalHost = Boolean(
   profile?.host_status === "local_host" ||
@@ -123,7 +127,7 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
    const { data: hostRec } = await supabase
     .from("hosts")
     .select("id")
-    .eq("user_id", session.user.id)
+    .eq("user_id", resolvedUser.id)
     .maybeSingle()
    if (hostRec) {
     hasHostRecord = true
@@ -156,10 +160,10 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
   role = "traveler"
  }
 
- setCurrentUserId(session.user.id)
- const userMetadata = session.user.user_metadata || {}
+ setCurrentUserId(resolvedUser.id)
+ const userMetadata = resolvedUser.user_metadata || {}
  const termsInStorage =
-  localStorage.getItem(`terms_agreed_${session.user.id}`) === "true" ||
+  localStorage.getItem(`terms_agreed_${resolvedUser.id}`) === "true" ||
   localStorage.getItem("terms_agreed") === "true" ||
   localStorage.getItem("terms_accepted") === "true"
  const termsInMeta = Boolean(userMetadata.terms_agreed || userMetadata.terms_accepted)

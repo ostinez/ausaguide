@@ -52,7 +52,6 @@ interface AggregatedSavings {
 }
 
 export default function Financials() {
-  const userId = localStorage.getItem("user_id")
   const [totalSpent, setTotalSpent] = useState(0)
   const [bookings, setBookings] = useState<BookingRow[]>([])
   const [reviews, setReviews] = useState<BudgetReviewRow[]>([])
@@ -69,11 +68,16 @@ export default function Financials() {
   const [transactionsOpen, setTransactionsOpen] = useState(true)
 
   const loadFinancials = useCallback(async () => {
-    if (!userId) {
-      setLoading(false)
-      return
-    }
     try {
+      const { data: { user } } = await supabase.auth.getUser()
+      const userId = user?.id
+      if (!userId) {
+        setLoading(false)
+        return
+      }
+      localStorage.setItem("user_id", userId)
+      console.log("FETCHING DATA FOR USER ID:", userId)
+
       const [bookingsRes, reviewsRes, savingsRes] = await Promise.all([
         supabase
           .from("bookings")
@@ -91,7 +95,11 @@ export default function Financials() {
           .eq("user_id", userId),
       ])
 
-      const bookingRows = (bookingsRes.data as unknown as BookingRow[]) ?? []
+      const bookingsData = bookingsRes.data
+      console.log("FETCHED BOOKINGS:", bookingsData)
+      console.log("FETCHED PROFILE:", null)
+
+      const bookingRows = (bookingsData as unknown as BookingRow[]) ?? []
       setBookings(bookingRows)
       const spent = bookingRows
         .filter((b) => b.status === "completed" || b.status === "confirmed")
@@ -123,7 +131,7 @@ export default function Financials() {
     } finally {
       setLoading(false)
     }
-  }, [userId])
+  }, [])
 
   useEffect(() => {
     loadFinancials()

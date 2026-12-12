@@ -62,7 +62,6 @@ function readCachedTotalSpent(): number | null {
 
 export default function TravelerDashboard() {
   const navigate = useNavigate()
-  const userId = localStorage.getItem("user_id")
 
   const [fullName, setFullName] = useState<string>(
     () => localStorage.getItem("user_name") || "Explorer"
@@ -116,42 +115,51 @@ export default function TravelerDashboard() {
   }
 
   const loadData = useCallback(async () => {
-    if (!userId) {
-      setError("Please log in to view your dashboard.")
-      setLoading(false)
-      return
-    }
-
     try {
+      const { data: { user } } = await supabase.auth.getUser()
+      const activeUserId = user?.id
+      if (!activeUserId) {
+        setError("Please log in to view your dashboard.")
+        setLoading(false)
+        return
+      }
+      localStorage.setItem("user_id", activeUserId)
+      console.log("FETCHING DATA FOR USER ID:", activeUserId)
+
       const [profileRes, bookingsRes, wishlistsRes] = await Promise.all([
         supabase
           .from("profiles")
           .select("full_name, avatar_url")
-          .eq("id", userId)
+          .eq("id", activeUserId)
           .maybeSingle(),
         supabase
           .from("bookings")
           .select("id, status, total_price, booking_date, created_at, tour:tours(id, title, images)")
-          .eq("guest_id", userId)
+          .eq("guest_id", activeUserId)
           .order("created_at", { ascending: false }),
         supabase
           .from("wishlists")
           .select("id")
-          .eq("user_id", userId),
+          .eq("user_id", activeUserId),
       ])
 
-      if (profileRes.data) {
-        if (profileRes.data.full_name) {
-          setFullName(profileRes.data.full_name)
+      const profileData = profileRes.data
+      const bookingsData = bookingsRes.data
+      console.log("FETCHED BOOKINGS:", bookingsData)
+      console.log("FETCHED PROFILE:", profileData)
+
+      if (profileData) {
+        if (profileData.full_name) {
+          setFullName(profileData.full_name)
           try {
-            localStorage.setItem("user_name", profileRes.data.full_name)
+            localStorage.setItem("user_name", profileData.full_name)
           } catch {}
         }
-        if (profileRes.data.avatar_url) setAvatarUrl(profileRes.data.avatar_url)
+        if (profileData.avatar_url) setAvatarUrl(profileData.avatar_url)
       }
 
       if (bookingsRes.error) throw bookingsRes.error
-      const freshBookings = (bookingsRes.data as unknown as Booking[]) ?? []
+      const freshBookings = (bookingsData as unknown as Booking[]) ?? []
       setBookings(freshBookings)
 
       const freshSpent = freshBookings
@@ -173,7 +181,7 @@ export default function TravelerDashboard() {
     } finally {
       setLoading(false)
     }
-  }, [userId])
+  }, [])
 
   useEffect(() => {
     loadData()

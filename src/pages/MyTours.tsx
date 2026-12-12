@@ -23,7 +23,6 @@ const FALLBACK_IMAGE =
 
 export default function MyTours() {
   const navigate = useNavigate()
-  const userId = localStorage.getItem("user_id")
   const [bookings, setBookings] = useState<Booking[]>([])
   const [wishlist, setWishlist] = useState<WishlistTour[]>([])
   const [activeTab, setActiveTab] = useState<TourTab>("upcoming")
@@ -36,11 +35,16 @@ export default function MyTours() {
   } | null>(null)
 
   const loadData = useCallback(async () => {
-    if (!userId) {
-      setLoading(false)
-      return
-    }
     try {
+      const { data: { user } } = await supabase.auth.getUser()
+      const userId = user?.id
+      if (!userId) {
+        setLoading(false)
+        return
+      }
+      localStorage.setItem("user_id", userId)
+      console.log("FETCHING DATA FOR USER ID:", userId)
+
       const [bookingsRes, wishRes] = await Promise.all([
         supabase
           .from("bookings")
@@ -53,7 +57,11 @@ export default function MyTours() {
           .eq("user_id", userId),
       ])
 
-      setBookings((bookingsRes.data as unknown as Booking[]) ?? [])
+      const bookingsData = bookingsRes.data
+      console.log("FETCHED BOOKINGS:", bookingsData)
+      console.log("FETCHED PROFILE:", null)
+
+      setBookings((bookingsData as unknown as Booking[]) ?? [])
       const mappedWish: WishlistTour[] = (wishRes.data ?? [])
         .filter((w: any) => w.tour)
         .map((w: any) => ({
@@ -66,7 +74,7 @@ export default function MyTours() {
     } finally {
       setLoading(false)
     }
-  }, [userId])
+  }, [])
 
   useEffect(() => {
     loadData()

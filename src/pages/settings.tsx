@@ -39,7 +39,7 @@ const INTEREST_OPTIONS = [
 export default function SettingsPage() {
  const { theme, toggleTheme } = useTheme()
  const role = localStorage.getItem("user_role") ?? "traveler"
- const userId = localStorage.getItem("user_id")
+ const [userId, setUserId] = useState<string | null>(null)
  const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const queryTab = searchParams.get("tab")
@@ -323,16 +323,30 @@ export default function SettingsPage() {
 
  useEffect(() => {
  async function loadProfile() {
- if (!userId) {
+ try {
+ const { data: { user } } = await supabase.auth.getUser()
+ const activeUserId = user?.id
+ if (!activeUserId) {
  setLoading(false)
  return
  }
- try {
+ setUserId(activeUserId)
+ localStorage.setItem("user_id", activeUserId)
+ console.log("FETCHING DATA FOR USER ID:", activeUserId)
+
  // Load profile and host settings in parallel
- const [p, hs] = await Promise.all([
- fetchProfileById(userId),
- fetchHostSettings(userId).catch(() => null), // non-fatal if user is not a host
+ const [profileRes, hs] = await Promise.all([
+ supabase
+ .from("profiles")
+ .select("*")
+ .eq("id", activeUserId)
+ .maybeSingle(),
+ fetchHostSettings(activeUserId).catch(() => null), // non-fatal if user is not a host
  ])
+
+ const p = profileRes.data as any
+ console.log("FETCHED BOOKINGS:", null)
+ console.log("FETCHED PROFILE:", p)
 
  if (p) {
  setName(p.full_name || "")
@@ -353,14 +367,14 @@ export default function SettingsPage() {
  setFacebook((p as any).facebook || "")
  setReddit((p as any).reddit || "")
  setPublicProfile((p as any).is_private === false)
- const savedDmPriv = (p as any).direct_messages_permission || localStorage.getItem(`user_dm_privacy_${userId}`) || "everyone"
+ const savedDmPriv = (p as any).direct_messages_permission || localStorage.getItem(`user_dm_privacy_${activeUserId}`) || "everyone"
  setDmPrivacy(savedDmPriv as "everyone" | "followers" | "bookings")
- const savedReceipts = localStorage.getItem(`user_read_receipts_${userId}`)
+ const savedReceipts = localStorage.getItem(`user_read_receipts_${activeUserId}`)
  setReadReceipts(savedReceipts !== "false")
  }
 
  // Load traveler preferences from local storage
- const savedInterests = localStorage.getItem(`traveler_interests_${userId}`)
+ const savedInterests = localStorage.getItem(`traveler_interests_${activeUserId}`)
  if (savedInterests) {
  try {
  setInterests(JSON.parse(savedInterests))
