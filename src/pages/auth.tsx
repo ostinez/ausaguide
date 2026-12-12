@@ -230,11 +230,26 @@ function SignInForm() {
  // ADMIN BYPASS: check by email (UUID differs between email/password and Google OAuth)
  const ADMIN_EMAIL = 'ausaguides@gmail.com'
  try {
- const { data: profile } = await supabase
+ const { data: fetchedProfile } = await supabase
  .from("profiles")
  .select("id, role, full_name, avatar_url, is_verified, host_status, banned")
  .eq("id", authData.user.id)
  .maybeSingle()
+
+ let profile: any = fetchedProfile
+ if (!profile) {
+  const { data: newProfile } = await supabase
+   .from("profiles")
+   .insert({
+    id: authData.user.id,
+    email: authData.user.email,
+    full_name: authData.user.user_metadata?.full_name || "New User",
+    role: "traveler",
+   })
+   .select()
+   .single()
+  profile = newProfile
+ }
 
  // Force admin role for the super-admin email regardless of login method
  if (authData.user.email === ADMIN_EMAIL) {

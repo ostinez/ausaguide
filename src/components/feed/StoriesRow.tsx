@@ -121,9 +121,9 @@ export function StoriesRow() {
     setUploading(true)
     try {
       const {
-        data: { user },
-      } = await supabase.auth.getUser()
-      if (!user) {
+        data: { session },
+      } = await supabase.auth.getSession()
+      if (!session?.user) {
         toast.error("Please sign in to post a story.")
         return
       }
@@ -134,14 +134,20 @@ export function StoriesRow() {
       const { data, error } = await supabase
         .from("stories")
         .insert({
-          user_id: user.id,
+          user_id: session.user.id,
           image_url: mediaUrl,
           expires_at: expiresAt,
         })
-        .select("id, user_id, image_url, created_at, expires_at, profile:profiles(full_name, avatar_url)")
+        .select("id, user_id, image_url, created_at, expires_at")
         .single()
 
       if (error) throw error
+
+      const { data: userProfile } = await supabase
+        .from("profiles")
+        .select("full_name, avatar_url")
+        .eq("id", session.user.id)
+        .maybeSingle()
 
       const trimmedCaption = storyText.trim()
       if (trimmedCaption) {
@@ -156,6 +162,7 @@ export function StoriesRow() {
 
       const newStory: StoryRecord = {
         ...(data as unknown as StoryRecord),
+        profile: userProfile ?? null,
         caption: trimmedCaption || null,
       }
       setStories((prev) => [newStory, ...prev])

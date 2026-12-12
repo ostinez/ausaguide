@@ -45,15 +45,33 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
  console.log("ProtectedRoute raw profile:", fetchedProfile)
 
  const cachedRole = localStorage.getItem("user_role")
- const profile = fetchedProfile ?? (cachedRole ? {
-  id: session.user.id,
-  role: cachedRole,
-  full_name: session.user.user_metadata?.full_name ?? null,
-  avatar_url: null,
-  is_verified: false,
-  host_status: null,
-  banned: false,
- } : null)
+ let profile: any = fetchedProfile
+ if (!profile) {
+  const { data: newProfile, error: createProfileError } = await supabase
+   .from("profiles")
+   .insert({
+    id: session.user.id,
+    email: session.user.email,
+    full_name: session.user.user_metadata?.full_name || "New User",
+    role: "traveler",
+   })
+   .select()
+   .single()
+
+  if (createProfileError) {
+   console.error("ProtectedRoute profile auto-create error:", createProfileError)
+  }
+
+  profile = newProfile ?? (cachedRole ? {
+   id: session.user.id,
+   role: cachedRole,
+   full_name: session.user.user_metadata?.full_name ?? "New User",
+   avatar_url: null,
+   is_verified: false,
+   host_status: null,
+   banned: false,
+  } : null)
+ }
 
  const profileAny = profile as any
  if (profileAny?.banned) {

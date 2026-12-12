@@ -29,7 +29,8 @@ export interface Post {
  created_at: string
  updated_at: string
  view_count?: number
- author?: { full_name: string; avatar_url: string | null; role?: string; host_tier?: string | null }
+ profiles?: { id?: string; full_name: string; avatar_url: string | null; is_verified?: boolean; role?: string; host_status?: string | null } | null
+ author?: { id?: string; full_name: string; avatar_url: string | null; is_verified?: boolean; role?: string; host_tier?: string | null; host_status?: string | null }
  instagram?: string | null
  tiktok?: string | null
  facebook?: string | null
@@ -81,23 +82,27 @@ export async function fetchPosts(offset = 0, limit = 20): Promise<Post[]> {
   try {
     const { data, error } = await supabase
       .from("posts")
-      .select("*, author:profiles(full_name, avatar_url, role, host_tier), likes(user_id, created_at, profile:profiles(full_name, avatar_url)), saves(user_id), comments(id)")
+      .select("*, profiles!posts_user_id_fkey(id, full_name, avatar_url, is_verified), likes(user_id, created_at, profile:profiles(full_name, avatar_url)), saves(user_id), comments(id)")
       .order("created_at", { ascending: false })
       .range(from, to)
 
     if (!error && data) {
-      return data.map((row: any) => ({
-        ...row,
-        author: Array.isArray(row.author) ? row.author[0] : row.author,
-        likes: (row.likes || []).map((l: any) => ({
-          user_id: l.user_id,
-          created_at: l.created_at,
-          profile: Array.isArray(l.profile) ? l.profile[0] : l.profile,
-        })),
-        saves: row.saves || [],
-        comments_count: (row.comments || []).length,
-        view_count: row.view_count ?? 0,
-      }))
+      return data.map((row: any) => {
+        const joinedProfile = Array.isArray(row.profiles) ? row.profiles[0] : row.profiles
+        return {
+          ...row,
+          profiles: joinedProfile ?? null,
+          author: joinedProfile ?? { full_name: "Anonymous Traveler", avatar_url: null },
+          likes: (row.likes || []).map((l: any) => ({
+            user_id: l.user_id,
+            created_at: l.created_at,
+            profile: Array.isArray(l.profile) ? l.profile[0] : l.profile,
+          })),
+          saves: row.saves || [],
+          comments_count: (row.comments || []).length,
+          view_count: row.view_count ?? 0,
+        }
+      })
     }
     if (error) {
       console.warn("[fetchPosts] Primary rich query failed, attempting safe fallback:", error.message)
@@ -110,19 +115,23 @@ export async function fetchPosts(offset = 0, limit = 20): Promise<Post[]> {
   try {
     const { data, error } = await supabase
       .from("posts")
-      .select("*, author:profiles(full_name, avatar_url, role, host_tier)")
+      .select("*, profiles!posts_user_id_fkey(id, full_name, avatar_url, is_verified)")
       .order("created_at", { ascending: false })
       .range(from, to)
 
     if (!error && data) {
-      return data.map((row: any) => ({
-        ...row,
-        author: Array.isArray(row.author) ? row.author[0] : row.author,
-        likes: [],
-        saves: [],
-        comments_count: 0,
-        view_count: row.view_count ?? 0,
-      }))
+      return data.map((row: any) => {
+        const joinedProfile = Array.isArray(row.profiles) ? row.profiles[0] : row.profiles
+        return {
+          ...row,
+          profiles: joinedProfile ?? null,
+          author: joinedProfile ?? { full_name: "Anonymous Traveler", avatar_url: null },
+          likes: [],
+          saves: [],
+          comments_count: 0,
+          view_count: row.view_count ?? 0,
+        }
+      })
     }
     if (error) {
       console.warn("[fetchPosts] Secondary query failed, attempting raw query:", error.message)
@@ -142,7 +151,8 @@ export async function fetchPosts(offset = 0, limit = 20): Promise<Post[]> {
     if (!error && data) {
       return data.map((row: any) => ({
         ...row,
-        author: { full_name: "Ausaguide Traveler", avatar_url: null },
+        profiles: null,
+        author: { full_name: "Anonymous Traveler", avatar_url: null },
         likes: [],
         saves: [],
         comments_count: 0,
@@ -189,10 +199,21 @@ export async function createPost(
  facebook: socials?.facebook || null,
  reddit: socials?.reddit || null,
  })
- .select("*, author:profiles(full_name, avatar_url, role, host_tier)")
+ .select("*")
  .single()
  if (error) throw error
- return { ...(data as any), author: Array.isArray((data as any).author) ? (data as any).author[0] : (data as any).author }
+
+ const { data: userProfile } = await supabase
+  .from("profiles")
+  .select("id, full_name, avatar_url, is_verified, role, host_status")
+  .eq("id", userId)
+  .maybeSingle()
+
+ return {
+  ...(data as any),
+  profiles: userProfile ?? null,
+  author: userProfile ?? { full_name: "Anonymous Traveler", avatar_url: null },
+ }
 }
 
 export async function updatePost(

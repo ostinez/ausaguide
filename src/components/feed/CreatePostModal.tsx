@@ -140,10 +140,10 @@ export function CreatePostModal({ open, onClose, onPostCreated }: CreatePostModa
     setSubmitting(true)
     try {
       const {
-        data: { user },
-      } = await supabase.auth.getUser()
+        data: { session },
+      } = await supabase.auth.getSession()
 
-      const userId = user?.id || localStorage.getItem("user_id")
+      const userId = session?.user?.id || localStorage.getItem("user_id")
       if (!userId) {
         toast.error("Please sign in to post to the feed.")
         return

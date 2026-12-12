@@ -527,15 +527,15 @@ export const PostCard = memo(function PostCard({
         <div className="flex items-center gap-3 flex-wrap">
           <Link to={profileHref} className="flex items-center gap-3 group">
             <Avatar className="size-10 ring-2 ring-transparent group-hover:ring-[#0D6F73]/30 transition-all">
-              <AvatarImage src={post.author?.avatar_url ?? ""} />
+              <AvatarImage src={post.profiles?.avatar_url ?? post.author?.avatar_url ?? ""} />
               <AvatarFallback className="bg-[#0D6F73]/10 text-[#0D6F73] text-xs font-semibold">
-                {initials(post.author?.full_name ?? "U")}
+                {initials(post.profiles?.full_name || post.author?.full_name || "Anonymous Traveler")}
               </AvatarFallback>
             </Avatar>
             <div className="text-left">
               <div className="flex items-center gap-1.5 flex-wrap">
                 <span className="text-sm font-bold leading-tight group-hover:text-[#0D6F73] dark:group-hover:text-teal-400 transition-colors text-slate-900 dark:text-white">
-                  {post.author?.full_name ?? "Unknown"}
+                  {post.profiles?.full_name || post.author?.full_name || "Anonymous Traveler"}
                 </span>
                 {post.author?.host_tier === "certified_guide" && (
                   <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#0D6F73] bg-[#0D6F73]/10 border border-[#0D6F73]/20 rounded-full px-2.5 py-0.5 tracking-wide">
