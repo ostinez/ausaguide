@@ -232,7 +232,7 @@ function SignInForm() {
  try {
  const { data: profile } = await supabase
  .from("profiles")
- .select("id, email, role")
+ .select("id, role, full_name, avatar_url, is_verified, host_status, banned")
  .eq("id", authData.user.id)
  .maybeSingle()
 
@@ -241,7 +241,7 @@ function SignInForm() {
  localStorage.setItem("user_role", "admin")
  localStorage.setItem("user_id", authData.user.id)
  localStorage.setItem("onboarding_completed", "true")
- if (profile) identifyUser(profile.id, { email: profile.email ?? authData.user.email, role: "admin" })
+ if (profile) identifyUser(profile.id, { email: authData.user.email, role: "admin" })
  navigate("/admin2")
  return
  }
@@ -250,7 +250,7 @@ function SignInForm() {
  localStorage.setItem("user_id", profile.id)
  localStorage.setItem("user_role", profile.role)
  localStorage.setItem("onboarding_completed", "true")
- identifyUser(profile.id, { email: profile.email, role: profile.role })
+ identifyUser(profile.id, { email: authData.user.email, role: profile.role })
 
  if (profile.role === "admin") {
  navigate("/admin2")
@@ -1026,7 +1026,7 @@ export default function AuthPage() {
  // Session exists — fetch role from profiles
  const { data: profile } = await supabase
  .from("profiles")
- .select("role")
+ .select("id, role, full_name, avatar_url, is_verified, host_status, banned")
  .eq("id", session.user.id)
  .maybeSingle()
 

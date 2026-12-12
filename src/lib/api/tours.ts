@@ -26,18 +26,16 @@ export const TOUR_CARD_SELECT = `
   physical_price,
   virtual_price,
   created_at,
-  host:profiles (
+  host:profiles!tours_host_id_fkey (
     id,
     full_name,
     avatar_url,
     is_verified,
-    host_tier,
-    host_status,
-    trust_score
+    host_status
   )
 `
 
-// Safe fallback for tour cards if newly added joined columns (e.g., trust_score)
+// Safe fallback for tour cards if newly added joined columns
 // are missing in the current database schema
 export const TOUR_CARD_SELECT_SAFE = `
   id,
@@ -61,20 +59,19 @@ export const TOUR_CARD_SELECT_SAFE = `
   physical_price,
   virtual_price,
   created_at,
-  host:profiles (
+  host:profiles!tours_host_id_fkey (
     id,
     full_name,
     avatar_url,
     is_verified,
-    host_status,
-    host_tier
+    host_status
   )
 `
 
 // Full select for detail views and administrative editing
 export const TOUR_DETAIL_SELECT = `
   *,
-  host:profiles (
+  host:profiles!tours_host_id_fkey (
     id,
     email,
     full_name,
@@ -100,7 +97,7 @@ export const TOUR_DETAIL_SELECT = `
 // Safe fallback for tour detail if optional joined columns do not exist
 export const TOUR_DETAIL_SELECT_SAFE = `
   *,
-  host:profiles (
+  host:profiles!tours_host_id_fkey (
     id,
     email,
     full_name,
@@ -112,11 +109,7 @@ export const TOUR_DETAIL_SELECT_SAFE = `
     languages,
     host_type,
     is_verified,
-    host_tier,
     host_status,
-    rejected_as_guide,
-    license_url,
-    license_status,
     created_at,
     updated_at
   )
@@ -150,7 +143,7 @@ export function mapProfile(row?: Partial<ProfileRow> | null): Profile {
     is_verified: r.is_verified ?? false,
     host_tier: (r as any).host_tier ?? null,
     host_status: (r as any).host_status ?? "local_host",
-    verified_guide: (r as any).host_status === "certified_guide",
+    verified_guide: Boolean(r.is_verified || (r as any).host_status === "certified_guide"),
     rejected_as_guide: (r as any).rejected_as_guide ?? false,
     license_url: (r as any).license_url ?? null,
     license_status: (r as any).license_status ?? null,

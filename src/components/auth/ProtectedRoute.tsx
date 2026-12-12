@@ -32,13 +32,16 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
  return
  }
 
- // Fetch minimal user profile fields to avoid schema cache 400 errors
- const { data: fetchedProfile } = await supabase
+ // Fetch profile fields that exist in the database
+ const { data: fetchedProfile, error: profileError } = await supabase
  .from("profiles")
- .select("id, role, full_name, host_status")
+ .select("id, role, full_name, avatar_url, is_verified, host_status, banned")
  .eq("id", session.user.id)
  .maybeSingle()
 
+ if (profileError) {
+  console.error("ProtectedRoute profile fetch error:", profileError)
+ }
  console.log("ProtectedRoute raw profile:", fetchedProfile)
 
  const cachedRole = localStorage.getItem("user_role")
@@ -46,7 +49,10 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
   id: session.user.id,
   role: cachedRole,
   full_name: session.user.user_metadata?.full_name ?? null,
+  avatar_url: null,
+  is_verified: false,
   host_status: null,
+  banned: false,
  } : null)
 
  const profileAny = profile as any
