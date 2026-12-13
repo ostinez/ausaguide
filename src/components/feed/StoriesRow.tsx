@@ -212,7 +212,7 @@ export function StoriesRow() {
         caption: trimmedCaption || null,
       }
       setStories((prev) => [newStory, ...prev])
-      toast.success("Story added!")
+      toast.success("Story added! It will disappear in 24 hours.")
       closeCreator()
     } catch (err: any) {
       console.error("Story upload failed:", err)

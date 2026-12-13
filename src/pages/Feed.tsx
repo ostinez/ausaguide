@@ -311,7 +311,7 @@ export default function Feed() {
             <Compass className="size-6" />
           </div>
           <p className="text-sm text-slate-500 dark:text-slate-400 max-w-sm">
-            No stories yet. Be the first to share your travel experience with the community!
+            It&apos;s quiet here. Be the first to share your travel story!
           </p>
           <button
             type="button"

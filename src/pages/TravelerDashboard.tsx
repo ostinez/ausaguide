@@ -344,7 +344,7 @@ export default function TravelerDashboard() {
         {recentBookings.length === 0 ? (
           <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 text-center space-y-3">
             <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">
-              No trips booked yet. Your next adventure is waiting!
+              Ready for your first adventure? Explore live tours now.
             </p>
             <Link
               to="/tours"

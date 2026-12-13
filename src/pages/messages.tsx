@@ -687,6 +687,16 @@ export default function MessagesPage() {
                 </p>
               </div>
             </div>
+            {selectedHost?.bookingId && !selectedHost.isCompleted && (
+              <button
+                type="button"
+                onClick={() => navigate(`/join-tour/${selectedHost.bookingId}`)}
+                className="min-h-[48px] px-4 rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-xs font-bold inline-flex items-center gap-2 shrink-0 active:scale-95 transition-transform cursor-pointer"
+              >
+                <Camera className="size-4" />
+                <span>Join Video Call</span>
+              </button>
+            )}
 
             <div className="flex items-center gap-1.5 shrink-0">
               {selectedHost && (
