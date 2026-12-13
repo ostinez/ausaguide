@@ -86,13 +86,8 @@ export default function SettingsPage() {
  const [languages, setLanguages] = useState("")
  const [hostType, setHostType] = useState("")
  const [avatarUrl, setAvatarUrl] = useState<string | null>(null)
+ // Social links removed
  const [uploadingAvatar, setUploadingAvatar] = useState(false)
-
- // Social links
- const [tiktok, setTiktok] = useState("")
- const [instagram, setInstagram] = useState("")
- const [facebook, setFacebook] = useState("")
- const [reddit, setReddit] = useState("")
 
  // Interests (Preferences)
  const [interests, setInterests] = useState<string[]>(["food", "nature"])
@@ -297,11 +292,14 @@ export default function SettingsPage() {
  throw new Error("No active session. Please log in again.")
  }
 
- // Call Supabase Edge Function to delete user from auth.users & purge data
+ // Call Supabase Edge Function to soft-delete profile & remove auth user
  const { error } = await supabase.functions.invoke("delete-account", {
- headers: {
- Authorization: `Bearer ${token}`,
- },
+  headers: {
+   Authorization: `Bearer ${token}`,
+  },
+  body: {
+   reason: deleteReason,
+  },
  })
 
  if (error) throw error
@@ -362,10 +360,6 @@ export default function SettingsPage() {
 				setIsVerified(!!p.is_verified || ["verified", "approved"].includes((p as any).verification_status))
 				setIsVerifiedGuide((p as any).host_status === "certified_guide")
 				setVerificationStatus((p as any).verification_status || null)
- setTiktok((p as any).tiktok || "")
- setInstagram((p as any).instagram || "")
- setFacebook((p as any).facebook || "")
- setReddit((p as any).reddit || "")
  setPublicProfile((p as any).is_private === false)
  const savedDmPriv = (p as any).direct_messages_permission || localStorage.getItem(`user_dm_privacy_${activeUserId}`) || "everyone"
  setDmPrivacy(savedDmPriv as "everyone" | "followers" | "bookings")
@@ -716,32 +710,6 @@ export default function SettingsPage() {
  className="w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 text-sm text-slate-900 dark:text-white min-h-[120px] focus:outline-none focus:ring-2 focus:ring-[#0D6F73]/30"
  />
  </div>
-
- {/* Social Links */}
- <div className="sm:col-span-2 space-y-3">
- <Label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-1.5">Social Links</Label>
- <p className="text-xs text-slate-500 dark:text-slate-400 -mt-1">Add your social profiles (TikTok, Instagram, Facebook, Reddit).</p>
- <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
- {[
- { id: "settings-tiktok", label: "TikTok", placeholder: "https://tiktok.com/@yourhandle", value: tiktok, set: setTiktok },
- { id: "settings-instagram", label: "Instagram", placeholder: "https://instagram.com/yourhandle", value: instagram, set: setInstagram },
- { id: "settings-facebook", label: "Facebook", placeholder: "https://facebook.com/yourpage", value: facebook, set: setFacebook },
- { id: "settings-reddit", label: "Reddit", placeholder: "https://reddit.com/u/yourhandle", value: reddit, set: setReddit },
- ].map(({ id, label, placeholder, value, set }) => (
- <div key={id} className="space-y-1">
- <Label htmlFor={id} className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-1.5">{label}</Label>
- <Input
- id={id}
- type="text"
- placeholder={placeholder}
- value={value}
- onChange={(e) => set(e.target.value)}
- className="h-12 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-[#0D6F73]/30"
- />
- </div>
- ))}
- </div>
- </div>
  </div>
  </div>
  )}
@@ -1030,9 +998,16 @@ export default function SettingsPage() {
  variant="destructive"
  onClick={handleDeleteAccount}
  disabled={deleting}
- className="flex-1 min-h-[48px] rounded-full text-xs bg-red-600 hover:bg-red-700 text-white"
+ className="flex-1 min-h-[48px] active:scale-95 transition-transform rounded-full text-xs bg-red-600 hover:bg-red-700 text-white"
  >
- {deleting ? "Deleting..." : "Confirm"}
+ {deleting ? (
+  <span className="inline-flex items-center gap-1.5">
+   <Spinner className="size-4 animate-spin" />
+   <span>Deleting...</span>
+  </span>
+ ) : (
+  "Confirm Delete"
+ )}
  </Button>
  </div>
  </div>
@@ -1568,7 +1543,14 @@ export default function SettingsPage() {
  disabled={deleting}
  className="flex-1 min-h-[48px] rounded-full text-xs bg-red-600 hover:bg-red-700 text-white active:scale-95 transition-transform"
  >
- {deleting ? "Deleting..." : "Confirm"}
+ {deleting ? (
+  <span className="inline-flex items-center gap-1.5">
+   <Spinner className="size-4 animate-spin" />
+   <span>Deleting...</span>
+  </span>
+ ) : (
+  "Confirm Delete"
+ )}
  </Button>
  </div>
  </div>

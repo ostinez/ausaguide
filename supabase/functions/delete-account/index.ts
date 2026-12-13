@@ -51,14 +51,64 @@ serve(async (req) => {
     }
 
     const userId = user.id
-    console.log(`[delete-account] Deleting user ${userId}`)
+    const body = await req.json().catch(() => ({}))
+    const reason = typeof body?.reason === "string" ? body.reason : "Not specified"
 
-    // Clean up non-cascading or direct references before deleting auth user
-    await supabaseAdmin.from("bookings").delete().eq("guest_id", userId)
-    await supabaseAdmin.from("comments").delete().eq("user_id", userId)
-    await supabaseAdmin.from("profiles").delete().eq("id", userId)
+    // Fetch existing profile name before anonymizing
+    const { data: existingProfile } = await supabaseAdmin
+      .from("profiles")
+      .select("full_name, email")
+      .eq("id", userId)
+      .maybeSingle()
 
-    // Permanently delete user from auth.users
+    const oldName = existingProfile?.full_name || user.user_metadata?.full_name || "Unknown User"
+    console.log(`[delete-account] Soft-deleting profile for user ${userId} (${oldName})`)
+
+    // Soft-delete profile row (anonymize PII, keep referential integrity)
+    const { error: softDeleteError } = await supabaseAdmin
+      .from("profiles")
+      .update({
+        full_name: "Deleted User",
+        email: `deleted_${userId}@ausaguide.com`,
+        is_deleted: true,
+        bio: null,
+        phone: null,
+        avatar_url: null,
+      })
+      .eq("id", userId)
+
+    if (softDeleteError) {
+      console.error("[delete-account] profiles soft-delete failed:", softDeleteError)
+      return new Response(JSON.stringify({ error: softDeleteError.message }), {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      })
+    }
+
+    // Log admin alert for welcome@ausaguide.com
+    const alertPayload = {
+      recipient_email: "welcome@ausaguide.com",
+      event_type: "account_deleted",
+      user_id: userId,
+      old_name: oldName,
+      reason,
+      created_at: new Date().toISOString(),
+    }
+    const { error: alertError } = await supabaseAdmin
+      .from("admin_alerts")
+      .insert(alertPayload)
+
+    if (alertError) {
+      console.warn("[delete-account] admin_alerts insert failed, falling back to system_settings:", alertError.message)
+      await supabaseAdmin
+        .from("system_settings")
+        .upsert({
+          key: `deleted_account_${userId}_${Date.now()}`,
+          value: alertPayload,
+        })
+    }
+
+    // Permanently delete user from auth.users so they can no longer sign in
     const { error: deleteUserError } = await supabaseAdmin.auth.admin.deleteUser(userId)
     if (deleteUserError) {
       console.error("[delete-account] auth.admin.deleteUser failed:", deleteUserError)
