@@ -33,8 +33,23 @@ export async function getRecommendedTours(userId?: string): Promise<Tour[]> {
       uid = authData?.user?.id
     }
 
-    // 1. Fetch user interests
-    const userInterests = uid ? await fetchUserInterests(uid) : []
+    // 1. Fetch user interests & budget_style
+    const [fetchedInterests, profileRes] = await Promise.all([
+      uid ? fetchUserInterests(uid) : Promise.resolve([]),
+      uid
+        ? supabase
+            .from("profiles")
+            .select("budget_style, travel_interests")
+            .eq("id", uid)
+            .maybeSingle()
+        : Promise.resolve({ data: null }),
+    ])
+
+    const profileBudgetStyle: string | null = (profileRes?.data as any)?.budget_style ?? null
+    const profileInterests: string[] = Array.isArray((profileRes?.data as any)?.travel_interests)
+      ? (profileRes?.data as any).travel_interests
+      : []
+    const userInterests = Array.from(new Set([...(fetchedInterests ?? []), ...profileInterests]))
 
     // 2. Fetch published tours with host profile
     let tours: any = null
@@ -64,16 +79,23 @@ export async function getRecommendedTours(userId?: string): Promise<Tour[]> {
 
     const mappedTours: Tour[] = (tours ?? []).map((t: any) => mapTour(t))
 
-    if (userInterests.length === 0) {
-      // If user has no interests, return sorted by rating & views
+    if (userInterests.length === 0 && !profileBudgetStyle) {
+      // If user has no interests or budget style, return sorted by rating & views
       return mappedTours
         .sort((a: Tour, b: Tour) => (b.rating || 0) * 10 + (b.review_count || 0) - ((a.rating || 0) * 10 + (a.review_count || 0)))
         .slice(0, 12)
     }
 
-    // 3. Score and rank tours based on user interests
+    // 3. Score and rank tours based on user interests & budget_style
     const scoredTours = mappedTours.map((tour: Tour) => {
       let score = (tour.rating || 4.5) * 2
+      const tourPrice = Number(tour.price ?? 0)
+
+      if (profileBudgetStyle === "Budget" && tourPrice > 15000) {
+        score -= 1000
+      } else if (profileBudgetStyle === "Luxury") {
+        score += tourPrice / 500
+      }
 
       if (tour.host?.host_tier === "certified_guide") {
         score += 3

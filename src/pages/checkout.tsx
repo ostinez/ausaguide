@@ -34,6 +34,7 @@ import { cn, formatMpesaPhone } from "@/lib/utils"
 import { VerificationBadge } from "@/components/common/VerificationBadge"
 import { CheckoutStepper } from "@/components/Checkout/CheckoutStepper"
 import { supabase } from "@/lib/supabase"
+import { toast } from "sonner"
 import {
   validateName,
   validateEmail,
@@ -71,6 +72,7 @@ export default function CheckoutPage() {
   // Step 2 form state
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
+  const [countryCode, setCountryCode] = useState(() => localStorage.getItem("user_country_code") || "+254")
   const [phone, setPhone] = useState("")
   const [notes, setNotes] = useState("")
   const [errors, setErrors] = useState<{ name?: string; email?: string; phone?: string }>({})
@@ -106,9 +108,19 @@ export default function CheckoutPage() {
       }
     }, 2500)
 
+    const timeoutId = setTimeout(() => {
+      if (!cancelled) {
+        clearInterval(pollInterval)
+        setStkPromptSent(false)
+        setSubmitError("M-Pesa payment timed out. Please try again.")
+        toast.error("M-Pesa payment timed out. Please try again.")
+      }
+    }, 90000)
+
     return () => {
       cancelled = true
       clearInterval(pollInterval)
+      clearTimeout(timeoutId)
     }
   }, [stkPromptSent, createdBookingId, navigate])
 
@@ -404,13 +416,27 @@ export default function CheckoutPage() {
       } else {
         // On error (HTTP 400/500), show error message
         console.error(`[Checkout] mpesa-stk-push failed with HTTP ${fnRes.status}`, fnData)
-        setSubmitError("Failed to initiate M-Pesa. Please check your phone number and try again.")
+        const rawErr = String(fnData?.error || fnData?.errorMessage || fnData?.message || "")
+        if (rawErr.toLowerCase().includes("invalid msisdn")) {
+          const msg = "This phone number is not registered on M-Pesa. Please use a valid Safaricom number."
+          toast.error(msg)
+          setSubmitError(msg)
+        } else {
+          setSubmitError("Failed to initiate M-Pesa. Please check your phone number and try again.")
+        }
         setStkPromptSent(false)
         setPaymentStatusMessage(null)
       }
     } catch (err: unknown) {
       console.error("[Checkout] Payment initiation failed:", err)
-      setSubmitError("Failed to initiate M-Pesa. Please check your phone number and try again.")
+      const rawErr = String((err as any)?.message || err || "")
+      if (rawErr.toLowerCase().includes("invalid msisdn")) {
+        const msg = "This phone number is not registered on M-Pesa. Please use a valid Safaricom number."
+        toast.error(msg)
+        setSubmitError(msg)
+      } else {
+        setSubmitError("Failed to initiate M-Pesa. Please check your phone number and try again.")
+      }
       setStkPromptSent(false)
       setPaymentStatusMessage(null)
     } finally {
@@ -883,11 +909,34 @@ export default function CheckoutPage() {
                       Click <strong>Pay with M-Pesa</strong> to send an instant STK push prompt to your phone. Simply enter your M-Pesa PIN to complete the booking.
                     </p>
 
+                    <div className="flex items-center gap-2">
+                      <select
+                        aria-label="Country Code"
+                        value={countryCode}
+                        onChange={(e) => setCountryCode(e.target.value)}
+                        className="h-12 rounded-2xl border border-border bg-background px-3 text-sm text-foreground"
+                      >
+                        <option value="+254">Kenya (+254)</option>
+                        <option value="+1">USA/Canada (+1)</option>
+                        <option value="+44">UK (+44)</option>
+                        <option value="+27">South Africa (+27)</option>
+                      </select>
+                      <span className="text-xs text-muted-foreground">
+                        {countryCode === "+254" ? "Kenyan M-Pesa enabled" : "International"}
+                      </span>
+                    </div>
+
+                    {countryCode !== "+254" && (
+                      <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm font-medium text-amber-700 dark:text-amber-300">
+                        International card payments are coming soon. For this beta, a Kenyan M-Pesa number is required.
+                      </div>
+                    )}
+
                     <Button
                       id="pay-now-btn"
                       onClick={handlePayNow}
-                      disabled={paying}
-                      className="w-full h-14 text-base font-bold gap-2 bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg transition-all"
+                      disabled={paying || countryCode !== "+254"}
+                      className="w-full min-h-[48px] h-14 text-base font-bold gap-2 bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg transition-all active:scale-95"
                     >
                       {paying ? (
                         <>
@@ -918,6 +967,26 @@ export default function CheckoutPage() {
         onClose={() => setDuplicateModalOpen(false)}
         tourTitle={tour?.title}
       />
+
+      {stkPromptSent && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+        >
+          <div className="w-full max-w-sm rounded-3xl bg-white dark:bg-slate-900 p-6 sm:p-8 text-center shadow-2xl border border-slate-200/80 dark:border-slate-800 space-y-4">
+            <div className="mx-auto flex size-14 items-center justify-center rounded-full bg-[#0D6F73]/10 text-[#0D6F73]">
+              <Spinner className="size-7 animate-spin" />
+            </div>
+            <h3 className="text-lg font-black text-slate-900 dark:text-white">
+              Check your phone to enter your M-Pesa PIN
+            </h3>
+            <p className="text-sm text-slate-500 dark:text-slate-400">
+              Please complete the Safaricom STK prompt on your phone. This window will close automatically once payment is confirmed.
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
