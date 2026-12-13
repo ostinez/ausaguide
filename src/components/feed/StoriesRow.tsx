@@ -36,6 +36,8 @@ export function StoriesRow() {
   const [stories, setStories] = useState<StoryRecord[]>([])
   const [loading, setLoading] = useState(true)
   const [activeStory, setActiveStory] = useState<StoryRecord | null>(null)
+  const [storyProgress, setStoryProgress] = useState(0)
+  const touchStartYRef = useRef<number | null>(null)
 
   // Story Creator Modal state
   const [creatorOpen, setCreatorOpen] = useState(false)
@@ -93,6 +95,47 @@ export function StoriesRow() {
     window.addEventListener("ausaguide:open-story-creator", handler)
     return () => window.removeEventListener("ausaguide:open-story-creator", handler)
   }, [])
+
+  useEffect(() => {
+    if (!activeStory) {
+      setStoryProgress(0)
+      return
+    }
+    setStoryProgress(0)
+    const startTime = Date.now()
+    const duration = 5000
+    const timer = setInterval(() => {
+      const elapsed = Date.now() - startTime
+      const pct = Math.min(100, (elapsed / duration) * 100)
+      setStoryProgress(pct)
+      if (pct >= 100) {
+        clearInterval(timer)
+        const idx = stories.findIndex((s) => s.id === activeStory.id)
+        if (idx >= 0 && idx < stories.length - 1) {
+          setActiveStory(stories[idx + 1])
+        } else {
+          setActiveStory(null)
+        }
+      }
+    }, 50)
+    return () => clearInterval(timer)
+  }, [activeStory, stories])
+
+  const goToPrevStory = () => {
+    if (!activeStory) return
+    const idx = stories.findIndex((s) => s.id === activeStory.id)
+    if (idx > 0) setActiveStory(stories[idx - 1])
+  }
+
+  const goToNextStory = () => {
+    if (!activeStory) return
+    const idx = stories.findIndex((s) => s.id === activeStory.id)
+    if (idx >= 0 && idx < stories.length - 1) {
+      setActiveStory(stories[idx + 1])
+    } else {
+      setActiveStory(null)
+    }
+  }
 
   const handleFilePick = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -358,7 +401,32 @@ export function StoriesRow() {
           <div
             className="relative w-full max-w-[360px] aspect-[9/16] rounded-[2rem] overflow-hidden bg-slate-950 shadow-2xl border border-white/15 flex flex-col justify-between"
             onClick={(e) => e.stopPropagation()}
+            onTouchStart={(e) => {
+              touchStartYRef.current = e.touches[0]?.clientY ?? null
+            }}
+            onTouchEnd={(e) => {
+              if (touchStartYRef.current !== null) {
+                const endY = e.changedTouches[0]?.clientY ?? touchStartYRef.current
+                if (endY - touchStartYRef.current > 60) {
+                  setActiveStory(null)
+                }
+              }
+              touchStartYRef.current = null
+            }}
           >
+            {/* Tap Left / Right Navigation Zones */}
+            <button
+              type="button"
+              aria-label="Previous story"
+              onClick={goToPrevStory}
+              className="absolute inset-y-16 left-0 w-1/3 z-20 cursor-pointer"
+            />
+            <button
+              type="button"
+              aria-label="Next story"
+              onClick={goToNextStory}
+              className="absolute inset-y-16 right-0 w-2/3 z-20 cursor-pointer"
+            />
             {/* Background Media */}
             {isVideoUrl(activeStory.image_url) ? (
               <video
@@ -380,7 +448,10 @@ export function StoriesRow() {
             {/* Top Progress Bar + Author */}
             <div className="relative z-10 p-4 space-y-3 bg-gradient-to-b from-black/70 via-black/30 to-transparent">
               <div className="h-1 w-full rounded-full bg-white/30 overflow-hidden">
-                <div className="h-full w-full bg-white rounded-full animate-pulse" />
+                <div
+                  className="h-full bg-white rounded-full transition-[width] duration-75 ease-linear"
+                  style={{ width: `${storyProgress}%` }}
+                />
               </div>
 
               <div className="flex items-center justify-between gap-2">

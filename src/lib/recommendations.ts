@@ -86,6 +86,7 @@ export async function getRecommendedTours(userId?: string): Promise<Tour[]> {
         .slice(0, 12)
     }
 
+    // 3. Score and rank tours based on user interests
     // 3. Score and rank tours based on user interests & budget_style
     const scoredTours = mappedTours.map((tour: Tour) => {
       let score = (tour.rating || 4.5) * 2
