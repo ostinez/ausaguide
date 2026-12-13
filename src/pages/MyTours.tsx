@@ -48,7 +48,7 @@ export default function MyTours() {
       const [bookingsRes, wishRes] = await Promise.all([
         supabase
           .from("bookings")
-          .select("*, tour:tours(id, title, images, location_name, tour_type), host:profiles!bookings_host_id_fkey(full_name)")
+          .select("*, tour:tours(*)")
           .eq("guest_id", userId)
           .order("created_at", { ascending: false }),
         supabase

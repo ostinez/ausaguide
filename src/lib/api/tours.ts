@@ -2,33 +2,11 @@ import { supabase } from "@/lib/supabase"
 import type { Tour, Profile, TourCategory, TourType } from "@/lib/types"
 import type { ProfileRow, TourRow } from "@/lib/database.types"
 
-// Query only tours table columns (no relational join)
-export const TOUR_CARD_SELECT = `
-  id,
-  host_id,
-  title,
-  short_description,
-  price,
-  currency,
-  duration_hours,
-  max_guests,
-  location_name,
-  latitude,
-  longitude,
-  category,
-  tour_type,
-  images,
-  is_published,
-  rating,
-  review_count,
-  views,
-  physical_price,
-  virtual_price,
-  created_at
-`
+// Query all tours table columns without missing-column errors
+export const TOUR_CARD_SELECT = `*`
 
 // Safe fallback for tour cards
-export const TOUR_CARD_SELECT_SAFE = TOUR_CARD_SELECT
+export const TOUR_CARD_SELECT_SAFE = `*`
 
 // Full select for detail views and administrative editing
 export const TOUR_DETAIL_SELECT = `*`

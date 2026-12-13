@@ -233,6 +233,7 @@ function SignInForm() {
   localStorage.setItem("user_role", "admin")
   localStorage.setItem("user_id", authData.user.id)
   localStorage.setItem("onboarding_completed", "true")
+  console.log("ADMIN BYPASS TRIGGERED. REDIRECTING TO ADMIN2.")
   navigate("/admin2")
   return
  }

@@ -14,7 +14,7 @@ export default function Admin2Users() {
     setLoading(true)
     const { data, error } = await supabase
       .from("profiles")
-      .select("id, email, full_name, role, host_tier, host_type, requested_tier, verification_status, host_status, status, created_at")
+      .select("*")
       .order("created_at", { ascending: false })
     
     if (!error && data) {

@@ -1,98 +1,120 @@
-import { supabase } from "../supabase"
+import { supabase } from "../supabase";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 export interface PostLiker {
- user_id: string
- created_at?: string
- profile?: { full_name: string; avatar_url: string | null }
+  user_id: string;
+  created_at?: string;
+  profile?: { full_name: string; avatar_url: string | null };
 }
 
 export interface TripBudgetBreakdown {
- transport?: number
- food?: number
- activities?: number
- total?: number
- tag?: string
- strict_budget_tips?: string
- frustrations?: string
- worth_it_splurges?: string
+  transport?: number;
+  food?: number;
+  activities?: number;
+  total?: number;
+  tag?: string;
+  strict_budget_tips?: string;
+  frustrations?: string;
+  worth_it_splurges?: string;
 }
 
 export interface Post {
- id: string
- user_id: string
- journal_id?: string | null
- content: string
- image_url: string | null
- image_urls?: string[] | null
- budget_breakdown?: TripBudgetBreakdown | null
- created_at: string
- updated_at: string
- view_count?: number
- profiles?: { id?: string; full_name: string; avatar_url: string | null; is_verified?: boolean; role?: string; host_status?: string | null } | null
- author?: { id?: string; full_name: string; avatar_url: string | null; is_verified?: boolean; role?: string; host_tier?: string | null; host_status?: string | null }
- instagram?: string | null
- tiktok?: string | null
- facebook?: string | null
- reddit?: string | null
- likes?: PostLiker[]
- saves?: { user_id: string }[]
- comments_count?: number
+  id: string;
+  user_id: string;
+  journal_id?: string | null;
+  content: string;
+  image_url: string | null;
+  image_urls?: string[] | null;
+  budget_breakdown?: TripBudgetBreakdown | null;
+  created_at: string;
+  updated_at: string;
+  view_count?: number;
+  profiles?: {
+    id?: string;
+    full_name: string;
+    avatar_url: string | null;
+    is_verified?: boolean;
+    role?: string;
+    host_status?: string | null;
+  } | null;
+  author?: {
+    id?: string;
+    full_name: string;
+    avatar_url: string | null;
+    is_verified?: boolean;
+    role?: string;
+    host_tier?: string | null;
+    host_status?: string | null;
+  };
+  instagram?: string | null;
+  tiktok?: string | null;
+  facebook?: string | null;
+  reddit?: string | null;
+  likes?: PostLiker[];
+  saves?: { user_id: string }[];
+  comments_count?: number;
 }
 
 export interface Comment {
- id: string
- post_id: string
- user_id: string
- content: string
- created_at: string
- likes_count?: number
- liked_by_me?: boolean
- author?: {
-   id?: string
-   full_name: string
-   avatar_url: string | null
-   role?: string
-   host_tier?: string | null
- }
+  id: string;
+  post_id: string;
+  user_id: string;
+  content: string;
+  created_at: string;
+  likes_count?: number;
+  liked_by_me?: boolean;
+  author?: {
+    id?: string;
+    full_name: string;
+    avatar_url: string | null;
+    role?: string;
+    host_tier?: string | null;
+  };
 }
 
 export interface Journal {
- id: string
- user_id: string
- title: string
- content: string
- image_url: string | null
- created_at: string
- updated_at: string
- view_count?: number
- author?: { full_name: string; avatar_url: string | null }
- instagram?: string | null
- tiktok?: string | null
- facebook?: string | null
- reddit?: string | null
+  id: string;
+  user_id: string;
+  title: string;
+  content: string;
+  image_url: string | null;
+  created_at: string;
+  updated_at: string;
+  view_count?: number;
+  author?: { full_name: string; avatar_url: string | null };
+  instagram?: string | null;
+  tiktok?: string | null;
+  facebook?: string | null;
+  reddit?: string | null;
 }
 
 // ─── Posts ────────────────────────────────────────────────────────────────────
 export async function fetchPosts(offset = 0, limit = 20): Promise<Post[]> {
-  const from = offset
-  const to = offset + limit - 1
+  const from = offset;
+  const to = offset + limit - 1;
 
   // Layer 1: Try rich query with related tables
   try {
     const { data, error } = await supabase
       .from("posts")
-      .select("*, profiles!posts_user_id_fkey(id, full_name, avatar_url, is_verified), likes(user_id, created_at, profile:profiles(full_name, avatar_url)), saves(user_id), comments(id)")
+      .select(
+        "*, profiles!posts_user_id_fkey(id, full_name, avatar_url, is_verified), likes(user_id, created_at, profile:profiles(full_name, avatar_url)), saves(user_id), comments(id)",
+      )
       .order("created_at", { ascending: false })
-      .range(from, to)
+      .range(from, to);
 
     if (!error && data) {
       return data.map((row: any) => {
-        const joinedProfile = Array.isArray(row.profiles) ? row.profiles[0] : row.profiles
+        const joinedProfile = Array.isArray(row.profiles)
+          ? row.profiles[0]
+          : row.profiles;
         return {
           ...row,
           profiles: joinedProfile ?? null,
-          author: joinedProfile ?? { full_name: "Anonymous Traveler", avatar_url: null },
+          author: joinedProfile ?? {
+            full_name: "Anonymous Traveler",
+            avatar_url: null,
+          },
           likes: (row.likes || []).map((l: any) => ({
             user_id: l.user_id,
             created_at: l.created_at,
@@ -101,52 +123,67 @@ export async function fetchPosts(offset = 0, limit = 20): Promise<Post[]> {
           saves: row.saves || [],
           comments_count: (row.comments || []).length,
           view_count: row.view_count ?? 0,
-        }
-      })
+        };
+      });
     }
     if (error) {
-      console.warn("[fetchPosts] Primary rich query failed, attempting safe fallback:", error.message)
+      console.warn(
+        "[fetchPosts] Primary rich query failed, attempting safe fallback:",
+        error.message,
+      );
     }
   } catch (err) {
-    console.warn("[fetchPosts] Primary rich query exception:", err)
+    console.warn("[fetchPosts] Primary rich query exception:", err);
   }
 
   // Layer 2: Safe query with author profile only (skips nested likes/saves/comments)
   try {
     const { data, error } = await supabase
       .from("posts")
-      .select("*, profiles!posts_user_id_fkey(id, full_name, avatar_url, is_verified)")
+      .select(
+        "*, profiles!posts_user_id_fkey(id, full_name, avatar_url, is_verified)",
+      )
       .order("created_at", { ascending: false })
-      .range(from, to)
+      .range(from, to);
 
     if (!error && data) {
       return data.map((row: any) => {
-        const joinedProfile = Array.isArray(row.profiles) ? row.profiles[0] : row.profiles
+        const joinedProfile = Array.isArray(row.profiles)
+          ? row.profiles[0]
+          : row.profiles;
         return {
           ...row,
           profiles: joinedProfile ?? null,
-          author: joinedProfile ?? { full_name: "Anonymous Traveler", avatar_url: null },
+          author: joinedProfile ?? {
+            full_name: "Anonymous Traveler",
+            avatar_url: null,
+          },
           likes: [],
           saves: [],
           comments_count: 0,
           view_count: row.view_count ?? 0,
-        }
-      })
+        };
+      });
     }
     if (error) {
-      console.warn("[fetchPosts] Secondary query failed, attempting raw query:", error.message)
+      console.warn(
+        "[fetchPosts] Secondary query failed, attempting raw query:",
+        error.message,
+      );
     }
   } catch (err) {
-    console.warn("[fetchPosts] Secondary query exception:", err)
+    console.warn("[fetchPosts] Secondary query exception:", err);
   }
 
   // Layer 3: Raw posts query (no joins)
   try {
     const { data, error } = await supabase
       .from("posts")
-      .select("id, user_id, content, image_url, image_urls, view_count, instagram, tiktok, facebook, reddit, created_at, updated_at")
+      .select(
+        "id, user_id, content, image_url, image_urls, view_count, instagram, tiktok, facebook, reddit, created_at, updated_at",
+      )
       .order("created_at", { ascending: false })
-      .range(from, to)
+      .range(from, to);
 
     if (!error && data) {
       return data.map((row: any) => ({
@@ -157,223 +194,262 @@ export async function fetchPosts(offset = 0, limit = 20): Promise<Post[]> {
         saves: [],
         comments_count: 0,
         view_count: row.view_count ?? 0,
-      }))
+      }));
     }
   } catch (err) {
-    console.error("[fetchPosts] Raw posts query failed:", err)
+    console.error("[fetchPosts] Raw posts query failed:", err);
   }
 
-  return []
+  return [];
 }
 
 export async function fetchPostLikers(postId: string): Promise<PostLiker[]> {
- const { data, error } = await supabase
- .from("likes")
- .select("user_id, created_at, profile:profiles(full_name, avatar_url)")
- .eq("post_id", postId)
- .order("created_at", { ascending: false })
- if (error) throw error
- return (data ?? []).map((l: any) => ({
- user_id: l.user_id,
- created_at: l.created_at,
- profile: Array.isArray(l.profile) ? l.profile[0] : l.profile,
- }))
+  const { data, error } = await supabase
+    .from("likes")
+    .select("user_id, created_at, profile:profiles(full_name, avatar_url)")
+    .eq("post_id", postId)
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return (data ?? []).map((l: any) => ({
+    user_id: l.user_id,
+    created_at: l.created_at,
+    profile: Array.isArray(l.profile) ? l.profile[0] : l.profile,
+  }));
 }
 
 export async function createPost(
- userId: string,
- content: string,
- imageUrls?: string[],
- _socials?: { instagram?: string | null; tiktok?: string | null; facebook?: string | null; reddit?: string | null }
+  userId: string,
+  content: string,
+  imageUrls?: string[],
+  _socials?: {
+    instagram?: string | null;
+    tiktok?: string | null;
+    facebook?: string | null;
+    reddit?: string | null;
+  },
 ): Promise<Post> {
- const firstImage = imageUrls && imageUrls.length > 0 ? imageUrls[0] : null
- const payload = {
-  user_id: userId,
-  content,
-  image_url: firstImage,
- }
- console.log("POST PAYLOAD:", payload)
- const { data, error } = await supabase
-  .from("posts")
-  .insert(payload)
- .select("*")
- .single()
- if (error) throw error
+  const firstImage = imageUrls && imageUrls.length > 0 ? imageUrls[0] : null;
+  const payload = {
+    user_id: userId,
+    content,
+    image_url: firstImage,
+  };
+  console.log("POST PAYLOAD:", payload);
+  const { data, error } = await supabase
+    .from("posts")
+    .insert(payload)
+    .select("*")
+    .single();
+  if (error) throw error;
 
- const { data: userProfile } = await supabase
-  .from("profiles")
-  .select("id, full_name, avatar_url, is_verified, role, host_status")
-  .eq("id", userId)
-  .maybeSingle()
+  const { data: userProfile } = await supabase
+    .from("profiles")
+    .select("id, full_name, avatar_url, is_verified, role, host_status")
+    .eq("id", userId)
+    .maybeSingle();
 
- return {
-  ...(data as any),
-  profiles: userProfile ?? null,
-  author: userProfile ?? { full_name: "Anonymous Traveler", avatar_url: null },
- }
+  return {
+    ...(data as any),
+    profiles: userProfile ?? null,
+    author: userProfile ?? {
+      full_name: "Anonymous Traveler",
+      avatar_url: null,
+    },
+  };
 }
 
 export async function updatePost(
- id: string,
- content: string,
- imageUrl?: string | null,
- socials?: { instagram?: string | null; tiktok?: string | null; facebook?: string | null; reddit?: string | null }
+  id: string,
+  content: string,
+  imageUrl?: string | null,
+  socials?: {
+    instagram?: string | null;
+    tiktok?: string | null;
+    facebook?: string | null;
+    reddit?: string | null;
+  },
 ): Promise<void> {
- const { error } = await supabase
- .from("posts")
- .update({ 
- content, 
- image_url: imageUrl ?? null, 
- instagram: socials?.instagram || null,
- tiktok: socials?.tiktok || null,
- facebook: socials?.facebook || null,
- reddit: socials?.reddit || null,
- updated_at: new Date().toISOString() 
- })
- .eq("id", id)
- if (error) throw error
+  const { error } = await supabase
+    .from("posts")
+    .update({
+      content,
+      image_url: imageUrl ?? null,
+      instagram: socials?.instagram || null,
+      tiktok: socials?.tiktok || null,
+      facebook: socials?.facebook || null,
+      reddit: socials?.reddit || null,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", id);
+  if (error) throw error;
 }
 
 export async function deletePost(id: string): Promise<void> {
- const { error } = await supabase.from("posts").delete().eq("id", id)
- if (error) throw error
+  const { error } = await supabase.from("posts").delete().eq("id", id);
+  if (error) throw error;
 }
 
 // ─── Journals ────────────────────────────────────────────────────────────────
 export async function fetchJournals(userId?: string): Promise<Journal[]> {
- let query = supabase
- .from("journals")
- .select("*, author:profiles(full_name, avatar_url)")
- .order("created_at", { ascending: false })
- if (userId) query = query.eq("user_id", userId)
- const { data, error } = await query
- if (error) throw error
- return (data ?? []).map((row: any) => ({
- ...row,
- author: Array.isArray(row.author) ? row.author[0] : row.author,
- }))
+  let query = supabase
+    .from("journals")
+    .select("*, author:profiles(full_name, avatar_url)")
+    .order("created_at", { ascending: false });
+  if (userId) query = query.eq("user_id", userId);
+  const { data, error } = await query;
+  if (error) throw error;
+  return (data ?? []).map((row: any) => ({
+    ...row,
+    author: Array.isArray(row.author) ? row.author[0] : row.author,
+  }));
 }
 
 export async function createJournal(
- userId: string,
- title: string,
- content: string,
- imageUrl?: string,
- socials?: { instagram?: string | null; tiktok?: string | null; facebook?: string | null; reddit?: string | null }
+  userId: string,
+  title: string,
+  content: string,
+  imageUrl?: string,
+  socials?: {
+    instagram?: string | null;
+    tiktok?: string | null;
+    facebook?: string | null;
+    reddit?: string | null;
+  },
 ): Promise<Journal> {
- const { data, error } = await supabase
- .from("journals")
- .insert({ 
- user_id: userId, 
- title, 
- content, 
- image_url: imageUrl ?? null,
- instagram: socials?.instagram || null,
- tiktok: socials?.tiktok || null,
- facebook: socials?.facebook || null,
- reddit: socials?.reddit || null,
- })
- .select("*, author:profiles(full_name, avatar_url)")
- .single()
- if (error) throw error
- return { ...(data as any), author: Array.isArray((data as any).author) ? (data as any).author[0] : (data as any).author }
+  const { data, error } = await supabase
+    .from("journals")
+    .insert({
+      user_id: userId,
+      title,
+      content,
+      image_url: imageUrl ?? null,
+      instagram: socials?.instagram || null,
+      tiktok: socials?.tiktok || null,
+      facebook: socials?.facebook || null,
+      reddit: socials?.reddit || null,
+    })
+    .select("*, author:profiles(full_name, avatar_url)")
+    .single();
+  if (error) throw error;
+  return {
+    ...(data as any),
+    author: Array.isArray((data as any).author)
+      ? (data as any).author[0]
+      : (data as any).author,
+  };
 }
 
 export async function updateJournal(
- id: string,
- title: string,
- content: string,
- imageUrl?: string | null,
- socials?: { instagram?: string | null; tiktok?: string | null; facebook?: string | null; reddit?: string | null }
+  id: string,
+  title: string,
+  content: string,
+  imageUrl?: string | null,
+  socials?: {
+    instagram?: string | null;
+    tiktok?: string | null;
+    facebook?: string | null;
+    reddit?: string | null;
+  },
 ): Promise<void> {
- const { error } = await supabase
- .from("journals")
- .update({ 
- title, 
- content, 
- image_url: imageUrl ?? null, 
- instagram: socials?.instagram || null,
- tiktok: socials?.tiktok || null,
- facebook: socials?.facebook || null,
- reddit: socials?.reddit || null,
- updated_at: new Date().toISOString() 
- })
- .eq("id", id)
- if (error) throw error
+  const { error } = await supabase
+    .from("journals")
+    .update({
+      title,
+      content,
+      image_url: imageUrl ?? null,
+      instagram: socials?.instagram || null,
+      tiktok: socials?.tiktok || null,
+      facebook: socials?.facebook || null,
+      reddit: socials?.reddit || null,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", id);
+  if (error) throw error;
 }
 
 export async function deleteJournal(id: string): Promise<void> {
- const { error } = await supabase.from("journals").delete().eq("id", id)
- if (error) throw error
+  const { error } = await supabase.from("journals").delete().eq("id", id);
+  if (error) throw error;
 }
 
 // ─── Likes, Follows, Saves API ──────────────────────────────────────────────
 
-export async function toggleLike(postId: string, userId: string, liked: boolean): Promise<void> {
- if (liked) {
- const { error } = await supabase
- .from("likes")
- .insert({ post_id: postId, user_id: userId })
- if (error && error.code !== "23505") throw error
- } else {
- const { error } = await supabase
- .from("likes")
- .delete()
- .eq("post_id", postId)
- .eq("user_id", userId)
- if (error) throw error
- }
+export async function toggleLike(
+  postId: string,
+  userId: string,
+  liked: boolean,
+): Promise<void> {
+  if (liked) {
+    const { error } = await supabase
+      .from("likes")
+      .insert({ post_id: postId, user_id: userId });
+    if (error && error.code !== "23505") throw error;
+  } else {
+    const { error } = await supabase
+      .from("likes")
+      .delete()
+      .eq("post_id", postId)
+      .eq("user_id", userId);
+    if (error) throw error;
+  }
 }
 
-export async function toggleSave(postId: string, userId: string, saved: boolean): Promise<void> {
- if (saved) {
- const { error } = await supabase
- .from("saves")
- .insert({ post_id: postId, user_id: userId })
- if (error && error.code !== "23505") throw error
- } else {
- const { error } = await supabase
- .from("saves")
- .delete()
- .eq("post_id", postId)
- .eq("user_id", userId)
- if (error) throw error
- }
+export async function toggleSave(
+  postId: string,
+  userId: string,
+  saved: boolean,
+): Promise<void> {
+  if (saved) {
+    const { error } = await supabase
+      .from("saves")
+      .insert({ post_id: postId, user_id: userId });
+    if (error && error.code !== "23505") throw error;
+  } else {
+    const { error } = await supabase
+      .from("saves")
+      .delete()
+      .eq("post_id", postId)
+      .eq("user_id", userId);
+    if (error) throw error;
+  }
 }
 
-export async function toggleFollow(followerId: string, followingId: string, following: boolean): Promise<void> {
+export async function toggleFollow(
+  followerId: string,
+  followingId: string,
+  following: boolean,
+): Promise<void> {
   if (following) {
-    let isPrivate = false
+    let isPrivate = false;
     try {
       const { data: targetProfile } = await supabase
         .from("profiles")
         .select("id")
         .eq("id", followingId)
-        .maybeSingle()
+        .maybeSingle();
       if (targetProfile && (targetProfile as any).is_private === true) {
-        isPrivate = true
+        isPrivate = true;
       }
     } catch {
-      isPrivate = false
+      isPrivate = false;
     }
 
-    const status = isPrivate ? "pending" : "accepted"
+    const status = isPrivate ? "pending" : "accepted";
 
     try {
-      const { error } = await supabase
-        .from("follows")
-        .upsert(
-          {
-            follower_id: followerId,
-            following_id: followingId,
-            status,
-            updated_at: new Date().toISOString(),
-          },
-          { onConflict: "follower_id,following_id" }
-        )
-      if (error && error.code !== "23505") console.warn("[toggleFollow] upsert warning:", error)
+      const { error } = await supabase.from("follows").upsert(
+        {
+          follower_id: followerId,
+          following_id: followingId,
+          status,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "follower_id,following_id" },
+      );
+      if (error && error.code !== "23505")
+        console.warn("[toggleFollow] upsert warning:", error);
     } catch (err) {
-      console.warn("[toggleFollow] follow error:", err)
+      console.warn("[toggleFollow] follow error:", err);
     }
   } else {
     try {
@@ -381,10 +457,10 @@ export async function toggleFollow(followerId: string, followingId: string, foll
         .from("follows")
         .delete()
         .eq("follower_id", followerId)
-        .eq("following_id", followingId)
-      if (error) console.warn("[toggleFollow] unfollow warning:", error)
+        .eq("following_id", followingId);
+      if (error) console.warn("[toggleFollow] unfollow warning:", error);
     } catch (err) {
-      console.warn("[toggleFollow] unfollow error:", err)
+      console.warn("[toggleFollow] unfollow error:", err);
     }
   }
 }
@@ -395,62 +471,72 @@ export async function fetchUserFollows(userId: string): Promise<string[]> {
       .from("follows")
       .select("following_id")
       .eq("follower_id", userId)
-      .eq("status", "accepted")
+      .eq("status", "accepted");
     if (error) {
-      console.warn("[fetchUserFollows] Non-fatal query error:", error.message)
-      return []
+      console.warn("[fetchUserFollows] Non-fatal query error:", error.message);
+      return [];
     }
-    return (data ?? []).map((r: any) => r.following_id)
+    return (data ?? []).map((r: any) => r.following_id);
   } catch (err) {
-    console.warn("[fetchUserFollows] Caught exception:", err)
-    return []
+    console.warn("[fetchUserFollows] Caught exception:", err);
+    return [];
   }
 }
 
-export async function trackView(targetType: "tour" | "post" | "journal" | "host", targetId: string, userId: string | null): Promise<boolean> {
- const sessionKey = `viewed_${targetType}_${targetId}`
- if (sessionStorage.getItem(sessionKey)) {
- return false // debounced once per session per target
- }
- 
- // Set session storage item to block duplicates
- sessionStorage.setItem(sessionKey, "1")
+export async function trackView(
+  targetType: "tour" | "post" | "journal" | "host",
+  targetId: string,
+  userId: string | null,
+): Promise<boolean> {
+  const sessionKey = `viewed_${targetType}_${targetId}`;
+  if (sessionStorage.getItem(sessionKey)) {
+    return false; // debounced once per session per target
+  }
 
- // Generate or get session ID
- let sessionId = sessionStorage.getItem("ausaguide_session_id")
- if (!sessionId) {
- sessionId = typeof crypto.randomUUID === 'function' 
- ? crypto.randomUUID() 
- : Math.random().toString(36).substring(2) + Date.now().toString(36)
- sessionStorage.setItem("ausaguide_session_id", sessionId)
- }
+  // Set session storage item to block duplicates
+  sessionStorage.setItem(sessionKey, "1");
 
- try {
- const { error } = await supabase
- .from("views")
- .insert({
- user_id: userId || null,
- target_type: targetType,
- target_id: targetId,
- session_id: sessionId,
- })
- if (error) {
- console.error(`Failed to track view for ${targetType} ${targetId}:`, error)
- return false
- }
- return true
- } catch (err) {
- console.error("View tracking error:", err)
- return false
- }
+  // Generate or get session ID
+  let sessionId = sessionStorage.getItem("ausaguide_session_id");
+  if (!sessionId) {
+    sessionId =
+      typeof crypto.randomUUID === "function"
+        ? crypto.randomUUID()
+        : Math.random().toString(36).substring(2) + Date.now().toString(36);
+    sessionStorage.setItem("ausaguide_session_id", sessionId);
+  }
+
+  try {
+    const { error } = await supabase.from("views").insert({
+      user_id: userId || null,
+      target_type: targetType,
+      target_id: targetId,
+      session_id: sessionId,
+    });
+    if (error) {
+      console.error(
+        `Failed to track view for ${targetType} ${targetId}:`,
+        error,
+      );
+      return false;
+    }
+    return true;
+  } catch (err) {
+    console.error("View tracking error:", err);
+    return false;
+  }
 }
 
 // ─── Comments API ──────────────────────────────────────────────────────────
 
-export async function fetchPostComments(postId: string, currentUserId?: string | null): Promise<Comment[]> {
+export async function fetchPostComments(
+  postId: string,
+  currentUserId?: string | null,
+): Promise<Comment[]> {
   const { data, error } = await supabase
     .from("comments")
-    .select(`
+    .select(
+      `
       id,
       post_id,
       user_id,
@@ -458,14 +544,15 @@ export async function fetchPostComments(postId: string, currentUserId?: string |
       created_at,
       author:profiles(id, full_name, avatar_url, role, host_tier),
       comment_likes(user_id)
-    `)
+    `,
+    )
     .eq("post_id", postId)
-    .order("created_at", { ascending: true })
+    .order("created_at", { ascending: true });
 
-  if (error) throw error
+  if (error) throw error;
 
   return (data ?? []).map((row: any) => {
-    const likes = row.comment_likes || []
+    const likes = row.comment_likes || [];
     return {
       id: row.id,
       post_id: row.post_id,
@@ -474,12 +561,18 @@ export async function fetchPostComments(postId: string, currentUserId?: string |
       created_at: row.created_at,
       author: Array.isArray(row.author) ? row.author[0] : row.author,
       likes_count: likes.length,
-      liked_by_me: currentUserId ? likes.some((l: any) => l.user_id === currentUserId) : false,
-    }
-  })
+      liked_by_me: currentUserId
+        ? likes.some((l: any) => l.user_id === currentUserId)
+        : false,
+    };
+  });
 }
 
-export async function addComment(postId: string, userId: string, content: string): Promise<Comment> {
+export async function addComment(
+  postId: string,
+  userId: string,
+  content: string,
+): Promise<Comment> {
   const { data, error } = await supabase
     .from("comments")
     .insert({
@@ -487,39 +580,47 @@ export async function addComment(postId: string, userId: string, content: string
       user_id: userId,
       content: content.trim(),
     })
-    .select(`
+    .select(
+      `
       id,
       post_id,
       user_id,
       content,
       created_at,
       author:profiles(id, full_name, avatar_url, role, host_tier)
-    `)
-    .single()
+    `,
+    )
+    .single();
 
-  if (error) throw error
+  if (error) throw error;
 
   return {
     ...(data as any),
-    author: Array.isArray((data as any).author) ? (data as any).author[0] : (data as any).author,
+    author: Array.isArray((data as any).author)
+      ? (data as any).author[0]
+      : (data as any).author,
     likes_count: 0,
     liked_by_me: false,
-  }
+  };
 }
 
-export async function toggleCommentLike(commentId: string, userId: string, liked: boolean): Promise<void> {
+export async function toggleCommentLike(
+  commentId: string,
+  userId: string,
+  liked: boolean,
+): Promise<void> {
   if (liked) {
     const { error } = await supabase
       .from("comment_likes")
-      .insert({ comment_id: commentId, user_id: userId })
-    if (error && error.code !== "23505") throw error
+      .insert({ comment_id: commentId, user_id: userId });
+    if (error && error.code !== "23505") throw error;
   } else {
     const { error } = await supabase
       .from("comment_likes")
       .delete()
       .eq("comment_id", commentId)
-      .eq("user_id", userId)
-    if (error) throw error
+      .eq("user_id", userId);
+    if (error) throw error;
   }
 }
 
@@ -527,6 +628,6 @@ export async function deleteComment(commentId: string): Promise<void> {
   const { error } = await supabase
     .from("comments")
     .delete()
-    .eq("id", commentId)
-  if (error) throw error
+    .eq("id", commentId);
+  if (error) throw error;
 }

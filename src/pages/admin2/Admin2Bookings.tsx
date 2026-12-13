@@ -14,17 +14,7 @@ export default function Admin2Bookings() {
  setLoading(true)
  const { data, error } = await supabase
  .from("bookings")
- .select(`
- id, 
- status, 
- host_id,
- host_paid,
- total_price, 
- created_at, 
- booking_date,
- profiles!bookings_guest_id_fkey(full_name), 
- tours!inner(title, profiles!inner(full_name))
- `)
+ .select("*, tour:tours(title), guest:profiles(full_name, email)")
  .order("created_at", { ascending: false })
  
  if (!error && data) {

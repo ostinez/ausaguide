@@ -261,8 +261,18 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
  }
 
  // Check roles if allowedRoles is defined
- if (allowedRoles && allowedRoles.length > 0) {
- const role = userRole as any
+ const isAdminUser = roleDebug.email?.toLowerCase() === "ausaguides@gmail.com"
+ const effectiveRole = isAdminUser ? "admin" : (userRole as any)
+
+ console.log("PROTECTED ROUTE EVALUATION:", {
+  path: window.location.pathname,
+  email: roleDebug.email,
+  userRole: effectiveRole,
+  allowedRoles: allowedRoles,
+ })
+
+ if (!isAdminUser && allowedRoles && allowedRoles.length > 0) {
+ const role = effectiveRole
 
  // TASK 1: Block pending hosts from accessing host-only features / host dashboard
  if (isPendingHost && allowedRoles.includes("host") && !allowedRoles.includes("traveler")) {

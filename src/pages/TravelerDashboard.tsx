@@ -134,7 +134,7 @@ export default function TravelerDashboard() {
           .maybeSingle(),
         supabase
           .from("bookings")
-          .select("id, status, total_price, booking_date, created_at, tour:tours(id, title, images)")
+          .select("*, tour:tours(*)")
           .eq("guest_id", activeUserId)
           .order("created_at", { ascending: false }),
         supabase

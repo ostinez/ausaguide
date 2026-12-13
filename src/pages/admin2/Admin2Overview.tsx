@@ -80,21 +80,21 @@ export default function Admin2Overview() {
   const fetchAll = async () => {
     setLoading(true)
     try {
-      const [usersRes, toursRes, bookingsRes, reqRes, traRes] = await Promise.all([
+      const [usersRes, toursRes, bookingsRes, reqRes, traRes] = await Promise.allSettled([
         supabase.from("profiles").select("id", { count: "exact", head: true }),
         supabase.from("tours").select("id", { count: "exact", head: true }),
         supabase
           .from("bookings")
           .select(`
-            id, status, payment_status, total_price,
-            host_payout_amount, host_paid, created_at, booking_date,
+            id, status, total_price,
+            created_at, booking_date,
             profiles!bookings_guest_id_fkey(full_name),
             tours!inner(title, profiles!inner(full_name))
           `)
           .order("created_at", { ascending: false }),
         supabase
           .from("host_requests" as any)
-          .select("id, user_id, status, created_at, profile:profiles(full_name, email)")
+          .select("*")
           .eq("status", "pending")
           .order("created_at", { ascending: false }),
         supabase
@@ -104,14 +104,16 @@ export default function Admin2Overview() {
           .not("tra_license_number", "is", null)
           .order("updated_at", { ascending: false }),
       ])
-      setBookings(bookingsRes.data ?? [])
-      setHostRequests((reqRes.data as any[]) ?? [])
+      setBookings(bookingsRes.status === "fulfilled" ? (bookingsRes.value.data ?? []) : [])
+      setHostRequests(reqRes.status === "fulfilled" ? ((reqRes.value.data as any[]) ?? []) : [])
       setTraRequests(
-        ((traRes.data as any[]) ?? []).filter((r) => Boolean(r.tra_license_number?.trim()))
+        traRes.status === "fulfilled"
+          ? ((traRes.value.data as any[]) ?? []).filter((r) => Boolean(r.tra_license_number?.trim()))
+          : []
       )
       setPlatformStats({
-        totalUsers: usersRes.count ?? 0,
-        totalTours: toursRes.count ?? 0,
+        totalUsers: usersRes.status === "fulfilled" ? (usersRes.value.count ?? 0) : 0,
+        totalTours: toursRes.status === "fulfilled" ? (toursRes.value.count ?? 0) : 0,
       })
     } catch (e) {
       console.error("Dashboard fetch error:", e)
