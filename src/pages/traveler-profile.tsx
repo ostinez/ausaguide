@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { useParams, Link } from "react-router-dom"
-import { MapPin, ShieldCheck, Calendar, ArrowLeft, Globe, User, BookOpen, Quote } from "lucide-react"
+import { MapPin, ShieldCheck, Calendar, ArrowLeft, Globe, User, BookOpen, Quote, Bookmark, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { SkeletonProfile } from "@/components/ui/Skeleton"
@@ -395,6 +395,195 @@ export default function TravelerProfilePage() {
  </div>
  </div>
  </div>
+ <SavedTabsSection />
  </div>
  )
+}
+
+function SavedTabsSection() {
+  const [tab, setTab] = useState<"tours" | "feed" | "journals">("tours")
+  const [savedTours, setSavedTours] = useState<any[]>([])
+  const [savedPosts, setSavedPosts] = useState<any[]>([])
+  const [savedJournals, setSavedJournals] = useState<any[]>([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    let active = true
+    async function loadSaves() {
+      try {
+        const { data: { user } } = await supabase.auth.getUser()
+        if (!user) {
+          if (active) setLoading(false)
+          return
+        }
+        const { data: saveRows } = await supabase
+          .from("saves")
+          .select("id, tour_id, post_id, journal_id, item_type")
+          .eq("user_id", user.id)
+
+        const rows = (saveRows as any[]) ?? []
+        const tourIds = rows.map((r) => r.tour_id).filter(Boolean)
+        const postIds = rows.map((r) => r.post_id).filter(Boolean)
+        const journalIds = rows.map((r) => r.journal_id).filter(Boolean)
+
+        const [tRes, pRes, jRes] = await Promise.all([
+          tourIds.length > 0
+            ? supabase.from("tours").select("id, title, price, currency, images").in("id", tourIds)
+            : Promise.resolve({ data: [] }),
+          postIds.length > 0
+            ? supabase.from("posts").select("id, content, image_url, created_at").in("id", postIds)
+            : Promise.resolve({ data: [] }),
+          journalIds.length > 0
+            ? supabase.from("journals").select("id, title, image_url, created_at").in("id", journalIds)
+            : Promise.resolve({ data: [] }),
+        ])
+
+        if (!active) return
+        setSavedTours((tRes.data as any[]) ?? [])
+        setSavedPosts((pRes.data as any[]) ?? [])
+        setSavedJournals((jRes.data as any[]) ?? [])
+      } catch (err) {
+        console.error("[SavedTabsSection] load error:", err)
+      } finally {
+        if (active) setLoading(false)
+      }
+    }
+    loadSaves()
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const handleUnsave = async (type: "tours" | "feed" | "journals", targetId: string) => {
+    if (type === "tours") setSavedTours((prev) => prev.filter((t) => t.id !== targetId))
+    if (type === "feed") setSavedPosts((prev) => prev.filter((p) => p.id !== targetId))
+    if (type === "journals") setSavedJournals((prev) => prev.filter((j) => j.id !== targetId))
+
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return
+    const col = type === "tours" ? "tour_id" : type === "feed" ? "post_id" : "journal_id"
+    await supabase.from("saves").delete().eq("user_id", user.id).eq(col, targetId)
+  }
+
+  return (
+    <div className="mx-auto max-w-4xl px-4 mt-8 pb-16">
+      <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h2 className="text-lg font-black text-slate-900 dark:text-slate-100 flex items-center gap-2">
+            <Bookmark className="size-5 text-[#0D6F73]" />
+            Saved
+          </h2>
+          <div className="inline-flex gap-1.5 rounded-full bg-[#FAF9F6] dark:bg-slate-950 p-1 border border-slate-200 dark:border-slate-800">
+            {(["tours", "feed", "journals"] as const).map((t) => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => setTab(t)}
+                className={`min-h-[40px] px-4 rounded-full text-xs font-bold capitalize transition-all active:scale-95 cursor-pointer ${
+                  tab === t
+                    ? "bg-[#0D6F73] text-white"
+                    : "text-slate-600 dark:text-slate-300 hover:text-slate-900"
+                }`}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {loading ? (
+          <p className="text-sm text-slate-500">Loading saved items...</p>
+        ) : tab === "tours" ? (
+          savedTours.length === 0 ? (
+            <div className="text-center py-8 space-y-3">
+              <p className="text-sm text-slate-500">No saved tours yet.</p>
+              <Link
+                to="/tours"
+                className="min-h-[48px] px-6 rounded-full bg-[#0D6F73] text-white text-xs font-bold inline-flex items-center justify-center active:scale-95"
+              >
+                Explore Tours
+              </Link>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {savedTours.map((t) => (
+                <div key={t.id} className="rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex items-center justify-between gap-3">
+                  <Link to={`/tours/${t.id}`} className="min-w-0 flex-1">
+                    <p className="font-bold text-sm text-slate-900 dark:text-slate-100 truncate">{t.title}</p>
+                    <p className="text-xs text-[#0D6F73] font-semibold">KES {Number(t.price ?? 0).toLocaleString()}</p>
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => handleUnsave("tours", t.id)}
+                    aria-label="Unsave tour"
+                    className="min-h-[48px] px-3 rounded-full text-slate-400 hover:text-red-500 active:scale-95 cursor-pointer"
+                  >
+                    <Trash2 className="size-4" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )
+        ) : tab === "feed" ? (
+          savedPosts.length === 0 ? (
+            <div className="text-center py-8 space-y-3">
+              <p className="text-sm text-slate-500">No saved feed posts yet.</p>
+              <Link
+                to="/feed"
+                className="min-h-[48px] px-6 rounded-full bg-[#0D6F73] text-white text-xs font-bold inline-flex items-center justify-center active:scale-95"
+              >
+                Browse Feed
+              </Link>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {savedPosts.map((p) => (
+                <div key={p.id} className="rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex items-center justify-between gap-3">
+                  <Link to={`/feed/post/${p.id}`} className="min-w-0 flex-1">
+                    <p className="text-sm text-slate-800 dark:text-slate-100 line-clamp-2">{p.content}</p>
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => handleUnsave("feed", p.id)}
+                    aria-label="Unsave post"
+                    className="min-h-[48px] px-3 rounded-full text-slate-400 hover:text-red-500 active:scale-95 cursor-pointer"
+                  >
+                    <Trash2 className="size-4" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )
+        ) : savedJournals.length === 0 ? (
+          <div className="text-center py-8 space-y-3">
+            <p className="text-sm text-slate-500">No saved journals yet.</p>
+            <Link
+              to="/journal"
+              className="min-h-[48px] px-6 rounded-full bg-[#0D6F73] text-white text-xs font-bold inline-flex items-center justify-center active:scale-95"
+            >
+              Read Journals
+            </Link>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {savedJournals.map((j) => (
+              <div key={j.id} className="rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex items-center justify-between gap-3">
+                <Link to={`/journal/${j.id}`} className="min-w-0 flex-1">
+                  <p className="font-bold text-sm text-slate-900 dark:text-slate-100 truncate">{j.title}</p>
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => handleUnsave("journals", j.id)}
+                  aria-label="Unsave journal"
+                  className="min-h-[48px] px-3 rounded-full text-slate-400 hover:text-red-500 active:scale-95 cursor-pointer"
+                >
+                  <Trash2 className="size-4" />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  )
 }

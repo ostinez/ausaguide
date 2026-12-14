@@ -294,8 +294,18 @@ export async function fetchJournals(userId?: string): Promise<Journal[]> {
   let query = supabase
     .from("journals")
     .select("*, author:profiles(full_name, avatar_url)")
+    .not("user_id", "is", null)
+    .not(
+      "title",
+      "in",
+      '("The Maasai Mara Chronicles","Diani Coastal Tides","Nairobi Wild & Urban")',
+    )
     .order("created_at", { ascending: false });
-  if (userId) query = query.eq("user_id", userId);
+  if (userId) {
+    query = query.eq("user_id", userId);
+  } else {
+    query = query.eq("is_public", true);
+  }
   const { data, error } = await query;
   if (error) throw error;
   return (data ?? []).map((row: any) => ({
