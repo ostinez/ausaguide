@@ -362,7 +362,7 @@ export const PostCard = memo(function PostCard({
       setComments((prev) => prev.filter((c) => c.id !== tempId))
       setCommentCount((prev) => Math.max(0, prev - 1))
       setCommentInput(text)
-      toast.error(err?.message || "Could not post comment.")
+      toast.error("Could not post comment.")
     } finally {
       setSubmittingComment(false)
     }
@@ -474,7 +474,7 @@ export const PostCard = memo(function PostCard({
 
   const handleCopyLink = async () => {
     try {
-      const shareUrl = `${window.location.origin}/feed?post=${post.id}`
+      const shareUrl = `${window.location.origin}/feed/post/${post.id}`
       await navigator.clipboard.writeText(shareUrl)
       setLinkCopied(true)
       toast.success("Post link copied!")

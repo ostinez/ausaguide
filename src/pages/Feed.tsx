@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { useParams } from "react-router-dom"
 import {
   MessageSquarePlus,
   Compass,
@@ -45,6 +46,7 @@ function getInitials(name: string) {
 }
 
 export default function Feed() {
+  const { postId: highlightedPostId } = useParams<{ postId?: string }>()
   const [posts, setPosts] = useState<Post[]>([])
   const [loading, setLoading] = useState(true)
   const [loadingMore, setLoadingMore] = useState(false)
@@ -99,6 +101,14 @@ export default function Feed() {
     window.addEventListener("ausaguide:post-created", handlePostCreated)
     return () => window.removeEventListener("ausaguide:post-created", handlePostCreated)
   }, [])
+
+  useEffect(() => {
+    if (!highlightedPostId || loading || posts.length === 0) return
+    const el = document.getElementById(`post-${highlightedPostId}`)
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "center" })
+    }
+  }, [highlightedPostId, loading, posts])
 
   const handleLoadMore = async () => {
     if (loadingMore || !hasMore) return
@@ -327,7 +337,11 @@ export default function Feed() {
           {posts.map((post, index) => (
             <div
               key={post.id}
-              className={index < 8 ? "stagger-item" : undefined}
+              id={`post-${post.id}`}
+              className={cn(
+                index < 8 ? "stagger-item" : undefined,
+                highlightedPostId === post.id && "ring-2 ring-[#0D6F73] rounded-3xl"
+              )}
               style={index < 8 ? { animationDelay: `${index * 60}ms` } : undefined}
             >
               <PostCard

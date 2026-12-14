@@ -65,12 +65,14 @@ export default function Onboarding() {
           phone: fullPhone,
           referral_source: referralSource,
           budget_style: budgetStyle,
+          onboarding_completed: true,
         } as any)
         .eq("id", user.id)
 
       if (error) throw error
 
       localStorage.setItem("user_country_code", countryCode)
+      localStorage.setItem("onboarding_completed", "true")
       toast.success("Preferences saved!")
       navigate("/dashboard", { replace: true })
     } catch (err: any) {

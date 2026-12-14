@@ -263,8 +263,15 @@ function SignInForm() {
   profile = newProfile
  }
 
+ if (!profile || profile.onboarding_completed !== true) {
+  localStorage.setItem("user_id", authData.user.id)
+  if (profile?.role) localStorage.setItem("user_role", profile.role)
+  navigate("/onboarding")
+  return
+ }
+
  const resolvedRole =
-  profile?.role ||
+  profile.role ||
   (cachedRole === "admin" ? "admin" : cachedRole) ||
   metadataRole ||
   "traveler"
@@ -1063,6 +1070,11 @@ export default function AuthPage() {
  localStorage.setItem("onboarding_completed", "true")
  } else {
  localStorage.removeItem("user_role")
+ }
+
+ if (!profile || (profile as any).onboarding_completed !== true) {
+  navigate("/onboarding", { replace: true })
+  return
  }
 
  if (role === "admin") navigate("/admin2", { replace: true })

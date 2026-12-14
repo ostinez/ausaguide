@@ -8,7 +8,8 @@ import { uploadImage } from "@/lib/storage"
 interface StoryRecord {
   id: string
   user_id: string
-  image_url: string
+  media_url?: string | null
+  image_url?: string | null
   caption?: string | null
   created_at: string
   expires_at: string
@@ -53,7 +54,7 @@ export function StoriesRow() {
       const nowIso = new Date().toISOString()
       const { data, error } = await supabase
         .from("stories")
-        .select("id, user_id, image_url, created_at, expires_at, profile:profiles(full_name, avatar_url)")
+        .select("id, user_id, media_url, image_url, created_at, expires_at, profile:profiles(full_name, avatar_url)")
         .gt("expires_at", nowIso)
         .order("created_at", { ascending: false })
 
@@ -66,10 +67,15 @@ export function StoriesRow() {
         // ignore
       }
       setStories(
-        rawStories.map((s) => ({
-          ...s,
-          caption: s.caption ?? savedCaptions[s.image_url] ?? null,
-        }))
+        rawStories.map((s) => {
+          const media = s.media_url || s.image_url || ""
+          return {
+            ...s,
+            media_url: media,
+            image_url: media,
+            caption: s.caption ?? (media ? savedCaptions[media] : null) ?? null,
+          }
+        })
       )
     } catch (err) {
       console.error("Failed to load stories:", err)
@@ -176,6 +182,7 @@ export function StoriesRow() {
 
       const storyPayload = {
         user_id: session.user.id,
+        media_url: mediaUrl,
         image_url: mediaUrl,
         expires_at: expiresAt,
       }
@@ -184,7 +191,7 @@ export function StoriesRow() {
       const { data, error } = await supabase
         .from("stories")
         .insert(storyPayload)
-        .select("id, user_id, image_url, created_at, expires_at")
+        .select("id, user_id, media_url, image_url, created_at, expires_at")
         .single()
 
       if (error) throw error
@@ -428,9 +435,9 @@ export function StoriesRow() {
               className="absolute inset-y-16 right-0 w-2/3 z-20 cursor-pointer"
             />
             {/* Background Media */}
-            {isVideoUrl(activeStory.image_url) ? (
+            {isVideoUrl(activeStory.media_url || activeStory.image_url || "") ? (
               <video
-                src={activeStory.image_url}
+                src={activeStory.media_url || activeStory.image_url || ""}
                 autoPlay
                 loop
                 playsInline
@@ -439,7 +446,7 @@ export function StoriesRow() {
               />
             ) : (
               <img
-                src={activeStory.image_url}
+                src={activeStory.media_url || activeStory.image_url || ""}
                 alt={activeStory.profile?.full_name || "Story"}
                 className="absolute inset-0 h-full w-full object-cover"
               />

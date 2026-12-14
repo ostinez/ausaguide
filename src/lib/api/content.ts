@@ -323,6 +323,7 @@ export async function createJournal(
       title,
       content,
       image_url: imageUrl ?? null,
+      is_public: true,
       instagram: socials?.instagram || null,
       tiktok: socials?.tiktok || null,
       facebook: socials?.facebook || null,
@@ -539,10 +540,10 @@ export async function fetchPostComments(
       `
       id,
       post_id,
-      user_id,
+      author_id,
       content,
       created_at,
-      author:profiles(id, full_name, avatar_url, role, host_tier),
+      author:profiles!comments_author_id_fkey(id, full_name, avatar_url, role, host_status),
       comment_likes(user_id)
     `,
     )
@@ -556,7 +557,7 @@ export async function fetchPostComments(
     return {
       id: row.id,
       post_id: row.post_id,
-      user_id: row.user_id,
+      user_id: row.author_id,
       content: row.content,
       created_at: row.created_at,
       author: Array.isArray(row.author) ? row.author[0] : row.author,
@@ -577,17 +578,18 @@ export async function addComment(
     .from("comments")
     .insert({
       post_id: postId,
-      user_id: userId,
+      author_id: userId,
       content: content.trim(),
+      parent_id: null,
     })
     .select(
       `
       id,
       post_id,
-      user_id,
+      author_id,
       content,
       created_at,
-      author:profiles(id, full_name, avatar_url, role, host_tier)
+      author:profiles!comments_author_id_fkey(id, full_name, avatar_url, role, host_status)
     `,
     )
     .single();
@@ -596,6 +598,7 @@ export async function addComment(
 
   return {
     ...(data as any),
+    user_id: (data as any).author_id,
     author: Array.isArray((data as any).author)
       ? (data as any).author[0]
       : (data as any).author,

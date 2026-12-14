@@ -214,6 +214,7 @@ export default function App() {
             {/* Shared Routes (Render HostLayout for Hosts, TravelerLayout for Travelers) */}
             <Route element={<RoleAwareLayout />}>
               <Route path="/feed" element={<FeedPage />} />
+              <Route path="/feed/post/:postId" element={<FeedPage />} />
               <Route path="/profile" element={<Navigate to="/settings" replace />} />
               <Route path="/settings" element={<RoleAwareSettings />} />
               <Route path="/profile/edit" element={<RoleAwareSettings />} />

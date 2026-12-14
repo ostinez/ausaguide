@@ -15,6 +15,7 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
  const [authenticated, setAuthenticated] = useState(false)
  const [userRole, setUserRole] = useState<string | null>(null)
  const [isPendingHost, setIsPendingHost] = useState(false)
+ const [needsOnboarding, setNeedsOnboarding] = useState(false)
  const [hasAgreedToTerms, setHasAgreedToTerms] = useState(true)
  const [currentUserId, setCurrentUserId] = useState<string>("")
  const [roleDebug, setRoleDebug] = useState<{
@@ -210,10 +211,13 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
   localStorage.setItem("user_role", profile.role)
  }
 
+ const computedNeedsOnboarding = Boolean(profile && profile.onboarding_completed !== true)
+
  if (active) {
  setAuthenticated(true)
  setUserRole(resolvedRole)
  setIsPendingHost(isPending)
+ setNeedsOnboarding(computedNeedsOnboarding)
  setHasAgreedToTerms(agreedToTerms)
  setRoleDebug({
   email: resolvedUser.email ?? null,
@@ -246,6 +250,10 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
 
  if (!authenticated) {
  return <Navigate to="/auth" replace />
+ }
+
+ if (needsOnboarding && location.pathname !== "/onboarding") {
+ return <Navigate to="/onboarding" replace />
  }
 
  // TASK 4: T&C Gate strictly blocks dashboard and protected area access until user agrees
