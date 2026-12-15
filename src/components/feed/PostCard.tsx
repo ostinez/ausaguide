@@ -826,8 +826,8 @@ export const PostCard = memo(function PostCard({
                   const dots = el.parentElement?.querySelectorAll("[data-carousel-dot]")
                   dots?.forEach((dot, dIdx) => {
                     dot.className = dIdx === idx
-                      ? "h-1.5 w-4 rounded-full bg-[#0D6F73] transition-all cursor-pointer"
-                      : "h-1.5 w-1.5 rounded-full bg-slate-300 dark:bg-slate-700 transition-all cursor-pointer"
+                      ? "h-1.5 w-5 rounded-full bg-[#0D6F73] transition-all"
+                      : "h-1.5 w-1.5 rounded-full bg-slate-300 dark:bg-slate-600 transition-all"
                   })
                 }}
               >
@@ -873,23 +873,27 @@ export const PostCard = memo(function PostCard({
               >
                 1 / {urls.length}
               </span>
-              <div className="flex items-center justify-center gap-1.5 mt-2">
+              <div className="flex items-center justify-center gap-1.5 mt-3">
                 {urls.map((_, idx) => (
                   <button
                     key={idx}
                     type="button"
                     aria-label={`Go to image ${idx + 1}`}
-                    data-carousel-dot
                     onClick={(e) => {
                       const track = e.currentTarget.closest(".relative")?.querySelector("[data-carousel-track]") as HTMLElement | null
                       track?.scrollTo({ left: idx * track.clientWidth, behavior: "smooth" })
                     }}
-                    className={
-                      idx === 0
-                        ? "h-1.5 w-4 rounded-full bg-[#0D6F73] transition-all cursor-pointer"
-                        : "h-1.5 w-1.5 rounded-full bg-slate-300 dark:bg-slate-700 transition-all cursor-pointer"
-                    }
-                  />
+                    className="p-2 -m-1.5 grid place-items-center cursor-pointer"
+                  >
+                    <span
+                      data-carousel-dot
+                      className={
+                        idx === 0
+                          ? "h-1.5 w-5 rounded-full bg-[#0D6F73] transition-all"
+                          : "h-1.5 w-1.5 rounded-full bg-slate-300 dark:bg-slate-600 transition-all"
+                      }
+                    />
+                  </button>
                 ))}
               </div>
             </div>

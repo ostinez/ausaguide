@@ -428,20 +428,43 @@ export function SavedTabsSection() {
 
         const [tRes, pRes, jRes] = await Promise.all([
           tourIds.length > 0
-            ? supabase.from("tours").select("id, title, price, currency, images").in("id", tourIds)
+            ? supabase.from("tours").select("id, title, price, currency, images, location_name, category, host_id").in("id", tourIds)
             : Promise.resolve({ data: [] }),
           postIds.length > 0
-            ? supabase.from("posts").select("id, content, image_url, created_at").in("id", postIds)
+            ? supabase.from("posts").select("id, content, image_url, image_urls, media_urls, user_id, created_at").in("id", postIds)
             : Promise.resolve({ data: [] }),
           journalIds.length > 0
-            ? supabase.from("journals").select("id, title, image_url, created_at").in("id", journalIds)
+            ? supabase.from("journals").select("id, title, content, image_url, user_id, created_at").in("id", journalIds)
             : Promise.resolve({ data: [] }),
         ])
 
+        const toursData = (tRes.data as any[]) ?? []
+        const postsData = (pRes.data as any[]) ?? []
+        const journalsData = (jRes.data as any[]) ?? []
+
+        const profileIds = Array.from(
+          new Set([
+            ...toursData.map((t) => t.host_id).filter(Boolean),
+            ...postsData.map((p) => p.user_id).filter(Boolean),
+            ...journalsData.map((j) => j.user_id).filter(Boolean),
+          ])
+        ) as string[]
+
+        const profileMap = new Map<string, any>()
+        if (profileIds.length > 0) {
+          const { data: profilesData } = await supabase
+            .from("profiles")
+            .select("id, full_name, avatar_url, role, host_status")
+            .in("id", profileIds)
+          for (const prof of profilesData ?? []) {
+            profileMap.set(prof.id, prof)
+          }
+        }
+
         if (!active) return
-        setSavedTours((tRes.data as any[]) ?? [])
-        setSavedPosts((pRes.data as any[]) ?? [])
-        setSavedJournals((jRes.data as any[]) ?? [])
+        setSavedTours(toursData.map((t) => ({ ...t, author: profileMap.get(t.host_id) ?? null })))
+        setSavedPosts(postsData.map((p) => ({ ...p, author: profileMap.get(p.user_id) ?? null })))
+        setSavedJournals(journalsData.map((j) => ({ ...j, author: profileMap.get(j.user_id) ?? null })))
       } catch (err) {
         console.error("[SavedTabsSection] load error:", err)
       } finally {

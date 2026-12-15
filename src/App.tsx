@@ -198,9 +198,9 @@ export default function App() {
 
           {/* Traveler Workspace (Option C Sidebar + MobileNav) */}
           <Route element={<ProtectedRoute allowedRoles={["traveler", "host", "admin"]} />}>
-            <Route path="/saved" element={<SavedPage />} />
             <Route path="/host-onboarding" element={<HostOnboardingPage />} />
             <Route element={<TravelerLayout />}>
+              <Route path="/saved" element={<SavedPage />} />
               <Route path="/dashboard" element={<DashboardPage />} />
               <Route path="/tours" element={<ToursPage />} />
               <Route path="/financials" element={<FinancialsPage />} />
