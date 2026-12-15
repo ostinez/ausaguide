@@ -30,27 +30,15 @@ export default function Admin2Users() {
   const handleRoleChange = async (userId: string, newRole: string) => {
     setUpdatingId(userId)
     try {
-      const updates: Record<string, any> = { role: newRole }
+      let updates: Record<string, any> = { role: newRole }
       if (newRole === "host") {
-        updates.status = "active"
-        updates.verification_status = "verified"
-        updates.is_verified = true
-        // Set local_host if no tier set
-        const currentUser = users.find(u => u.id === userId)
-        if (!currentUser?.host_tier) {
-          updates.host_tier = "local_host"
-          updates.host_type = "local"
-          updates.requested_tier = "local"
-        }
+        updates = { role: "host", host_status: "certified_guide", is_verified: true }
       } else if (newRole === "pending_guide") {
-        updates.status = "pending"
-        updates.verification_status = "verified"
-        updates.host_tier = "certified_guide"
-        updates.requested_tier = "certified_guide"
+        updates = { role: "host", host_status: "local_host", is_verified: false }
       } else if (newRole === "traveler") {
-        updates.status = "active"
+        updates = { role: "traveler", host_status: "none", is_verified: false }
       } else if (newRole === "admin") {
-        updates.status = "active"
+        updates = { role: "admin", host_status: "certified_guide", is_verified: true }
       }
 
       const { error } = await supabase
@@ -60,8 +48,9 @@ export default function Admin2Users() {
 
       if (error) throw error
 
-      setUsers(prev => prev.map(u => u.id === userId ? { ...u, ...updates, role: newRole } : u))
-      toast.success(`User role changed to ${newRole}!`)
+      setUsers(prev => prev.map(u => u.id === userId ? { ...u, ...updates } : u))
+      toast.success("Role updated")
+      fetchUsers()
     } catch (error: any) {
       console.error("Failed to update role:", error)
       toast.error(`Failed to update user role: ${error.message}`)
@@ -96,7 +85,7 @@ export default function Admin2Users() {
   }
 
   function renderTierBadge(user: any) {
-    const tier = (user.requested_tier || user.host_type || user.host_tier || "").toLowerCase()
+    const tier = (user.host_status || user.requested_tier || user.host_type || "").toLowerCase()
     if (tier === "certified_guide" || tier === "guide") {
       return (
         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-purple-500/10 text-purple-300 border border-purple-500/25">
@@ -130,7 +119,7 @@ export default function Admin2Users() {
     const nameMatch = (u.full_name?.toLowerCase() || "").includes(q)
     const emailMatch = (u.email?.toLowerCase() || "").includes(q)
     const roleMatch = (u.role?.toLowerCase() || "").includes(q)
-    const tier = (u.requested_tier || u.host_type || u.host_tier || "").toLowerCase()
+    const tier = (u.host_status || u.requested_tier || u.host_type || "").toLowerCase()
     const tierMatch = tier.includes(q)
     return nameMatch || emailMatch || roleMatch || tierMatch
   })

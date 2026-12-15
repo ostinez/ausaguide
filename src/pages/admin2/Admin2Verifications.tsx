@@ -25,7 +25,7 @@ export default function Admin2Verifications() {
  const { data, error } = await supabase
  .from("profiles")
  .select("*")
- .or("role.in.(host,pending_guide),host_type.not.is.null,host_tier.not.is.null,requested_tier.not.is.null,license_status.eq.pending,verification_status.eq.pending_review")
+ .or("role.in.(host,pending_guide),host_status.not.is.null,license_status.eq.pending,verification_status.eq.pending_review")
  .order("created_at", { ascending: false })
  
  if (!error && data) {

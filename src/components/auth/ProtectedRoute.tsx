@@ -264,6 +264,12 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
  return <Navigate to="/onboarding" replace />
  }
 
+ if (!needsOnboarding && location.pathname === "/onboarding") {
+  if (isAdminUser || userRole === "admin") return <Navigate to="/admin2" replace />
+  if (userRole === "host") return <Navigate to="/host/dashboard" replace />
+  return <Navigate to="/dashboard" replace />
+ }
+
  // Only show standalone Terms gate for legacy non-admin users who completed onboarding without terms_accepted
  if (!isAdminUser && !needsOnboarding && !hasAgreedToTerms && location.pathname !== "/onboarding") {
   return (

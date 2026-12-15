@@ -297,18 +297,17 @@ export default function OnboardingPage() {
         avatar_url: draft.avatarUrl || null,
         phone: formattedPhone,
         role: draft.role,
+        host_status: draft.role === "host" ? draft.hostStatus : "none",
+        tra_license_number:
+          draft.role === "host" && draft.hostStatus === "certified_guide"
+            ? draft.traLicenseNumber.trim()
+            : null,
         travel_interests: draft.travelInterests,
         budget_style: draft.budgetStyle || null,
         referral_source: draft.referralSource || null,
         terms_accepted: true,
         onboarding_completed: true,
         traveler_onboarding_completed: true,
-      }
-
-      if (draft.role === "host") {
-        payload.host_status = draft.hostStatus
-        payload.tra_license_number =
-          draft.hostStatus === "certified_guide" ? draft.traLicenseNumber.trim() : null
       }
 
       const { error } = await withTimeout(
