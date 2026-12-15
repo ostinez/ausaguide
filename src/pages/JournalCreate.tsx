@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react"
-import { Link, useNavigate } from "react-router-dom"
-import { ArrowLeft, BookOpen, Loader2, Plus, Trash2 } from "lucide-react"
+import { Link, useNavigate, useSearchParams } from "react-router-dom"
+import { ArrowLeft, BookOpen, Loader2, Plus, Save, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 import CoverImageUploader from "@/components/ui/CoverImageUploader"
+import { CreatePostModal } from "@/components/feed/CreatePostModal"
 import { supabase } from "@/lib/supabase"
 
 const JOURNAL_DRAFT_KEY = "ausaguide_journal_draft"
@@ -15,6 +16,8 @@ interface ChapterDraft {
 
 export default function JournalCreate() {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const editId = searchParams.get("id")
   const [coverImage, setCoverImage] = useState<string | null>(null)
   const [title, setTitle] = useState("")
   const [summary, setSummary] = useState("")
@@ -22,6 +25,46 @@ export default function JournalCreate() {
     { id: "ch-1", title: "Chapter 1", body: "" },
   ])
   const [publishing, setPublishing] = useState(false)
+  const [publishedJournalId, setPublishedJournalId] = useState<string | null>(null)
+  const [showAttachPrompt, setShowAttachPrompt] = useState(false)
+  const [userPosts, setUserPosts] = useState<{ id: string; content: string }[]>([])
+  const [createPostOpen, setCreatePostOpen] = useState(false)
+
+  useEffect(() => {
+    if (!editId) return
+    let active = true
+    async function loadExisting() {
+      const { data } = await supabase
+        .from("journals")
+        .select("id, title, content, image_url")
+        .eq("id", editId)
+        .maybeSingle()
+      if (!active || !data) return
+      setTitle(data.title || "")
+      setCoverImage(data.image_url || null)
+      if (data.content) {
+        try {
+          const parsed = JSON.parse(data.content)
+          if (parsed.summary) setSummary(parsed.summary)
+          if (Array.isArray(parsed.chapters) && parsed.chapters.length > 0) {
+            setChapters(
+              parsed.chapters.map((ch: any, idx: number) => ({
+                id: `ch-${idx + 1}`,
+                title: ch.title || `Chapter ${idx + 1}`,
+                body: ch.body || "",
+              }))
+            )
+          }
+        } catch {
+          setChapters([{ id: "ch-1", title: "Chapter 1", body: data.content }])
+        }
+      }
+    }
+    loadExisting()
+    return () => {
+      active = false
+    }
+  }, [editId])
 
   // Restore draft on mount
   useEffect(() => {
@@ -78,20 +121,18 @@ export default function JournalCreate() {
     )
   }
 
-  const handlePublishStory = async (e: React.FormEvent) => {
-    e.preventDefault()
-
+  const saveJournal = async (isPublic: boolean) => {
     if (!title.trim()) {
       toast.error("Please enter a journal title.")
       return
     }
-    if (chapters.every((ch) => !ch.body.trim())) {
+    if (isPublic && chapters.every((ch) => !ch.body.trim())) {
       toast.error("Please write at least one chapter before publishing.")
       return
     }
 
     setPublishing(true)
-    const toastId = toast.loading("Publishing your story...")
+    const toastId = toast.loading(isPublic ? "Publishing your journal..." : "Saving draft...")
     try {
       const {
         data: { user },
@@ -99,7 +140,7 @@ export default function JournalCreate() {
 
       const userId = user?.id || localStorage.getItem("user_id")
       if (!userId) {
-        toast.error("Please sign in to publish a journal story.", { id: toastId })
+        toast.error("Please sign in to save a journal.", { id: toastId })
         navigate("/auth")
         return
       }
@@ -119,15 +160,39 @@ export default function JournalCreate() {
         })),
       })
 
-      const { error } = await supabase.from("journals").insert({
-        user_id: userId,
-        title: title.trim(),
-        content: serializedContent,
-        image_url: coverImage,
-        is_public: true,
-      })
+      let savedId = editId
+      if (editId) {
+        const { error } = await supabase
+          .from("journals")
+          .update({
+            title: title.trim(),
+            content: serializedContent,
+            image_url: coverImage,
+            is_public: isPublic,
+          })
+          .eq("id", editId)
+        if (error) throw error
+      } else {
+        const { data: inserted, error } = await supabase
+          .from("journals")
+          .insert({
+            user_id: userId,
+            title: title.trim(),
+            content: serializedContent,
+            image_url: coverImage,
+            is_public: isPublic,
+          })
+          .select("id")
+          .single()
+        if (error) throw error
+        savedId = inserted?.id ?? null
+      }
 
-      if (error) throw error
+      if (!isPublic) {
+        toast.success("Draft saved", { id: toastId })
+        navigate("/journal")
+        return
+      }
 
       try {
         localStorage.removeItem(JOURNAL_DRAFT_KEY)
@@ -136,16 +201,34 @@ export default function JournalCreate() {
       }
 
       window.dispatchEvent(new CustomEvent("ausaguide:journal-published"))
-      toast.success("Story published to your Travel Journal!", { id: toastId })
-      navigate("/journal")
+      toast.success("Journal published", { id: toastId })
+
+      if (savedId) {
+        setPublishedJournalId(savedId)
+        const { data: postsData } = await supabase
+          .from("posts")
+          .select("id, content")
+          .eq("user_id", userId)
+          .order("created_at", { ascending: false })
+          .limit(5)
+        setUserPosts((postsData as any[]) ?? [])
+        setShowAttachPrompt(true)
+      } else {
+        navigate("/journal")
+      }
     } catch (err: any) {
-      console.error("Failed to publish journal:", err)
-      toast.error(err?.message || "Failed to publish story. Please try again.", {
+      console.error("Failed to save journal:", err)
+      toast.error(err?.message || "Failed to save journal. Please try again.", {
         id: toastId,
       })
     } finally {
       setPublishing(false)
     }
+  }
+
+  const handlePublishStory = async (e: React.FormEvent) => {
+    e.preventDefault()
+    await saveJournal(true)
   }
 
   return (
@@ -316,6 +399,15 @@ export default function JournalCreate() {
             Cancel
           </Link>
           <button
+            type="button"
+            disabled={publishing}
+            onClick={() => saveJournal(false)}
+            className="w-full sm:w-auto min-h-[48px] px-6 rounded-full border border-slate-300 dark:border-white/10 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-sm font-bold inline-flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer active:scale-95 transition-transform"
+          >
+            <Save className="size-4" />
+            <span>Save Draft</span>
+          </button>
+          <button
             type="submit"
             disabled={publishing}
             className="w-full sm:w-auto min-h-[48px] px-8 rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-sm font-bold inline-flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer active:scale-95 transition-transform"
@@ -328,12 +420,77 @@ export default function JournalCreate() {
             ) : (
               <>
                 <BookOpen className="size-4" />
-                <span>Publish Story</span>
+                <span>Publish Journal</span>
               </>
             )}
           </button>
         </div>
       </form>
+
+      {showAttachPrompt && publishedJournalId && (
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+          <div className="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-white/10 space-y-4">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+              Attach to a Feed Post
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Link this journal to an existing post or create a new post with it preselected.
+            </p>
+            {userPosts.length > 0 && (
+              <div className="space-y-2 max-h-44 overflow-y-auto">
+                {userPosts.map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={async () => {
+                      const { error } = await supabase
+                        .from("post_journals")
+                        .insert({ post_id: p.id, journal_id: publishedJournalId })
+                      if (error) {
+                        toast.error("Could not attach to post.")
+                        return
+                      }
+                      toast.success("Attached to post!")
+                      navigate(`/journal/${publishedJournalId}`)
+                    }}
+                    className="w-full text-left rounded-2xl border border-slate-200 dark:border-white/10 p-3 text-xs text-slate-700 dark:text-slate-200 hover:border-[#0D6F73] transition-colors cursor-pointer"
+                  >
+                    <p className="line-clamp-2">{p.content}</p>
+                  </button>
+                ))}
+              </div>
+            )}
+            <div className="flex flex-col sm:flex-row gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowAttachPrompt(false)
+                  setCreatePostOpen(true)
+                }}
+                className="flex-1 min-h-[48px] rounded-full bg-[#0D6F73] text-white text-xs font-bold active:scale-95 transition-transform cursor-pointer"
+              >
+                Create New Post
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate(`/journal/${publishedJournalId}`)}
+                className="flex-1 min-h-[48px] rounded-full border border-slate-200 dark:border-white/10 text-xs font-bold active:scale-95 transition-transform cursor-pointer"
+              >
+                Skip & Read
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <CreatePostModal
+        open={createPostOpen}
+        onClose={() => {
+          setCreatePostOpen(false)
+          if (publishedJournalId) navigate(`/journal/${publishedJournalId}`)
+        }}
+        initialJournalId={publishedJournalId}
+      />
     </div>
   )
 }

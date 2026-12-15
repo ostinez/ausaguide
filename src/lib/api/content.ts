@@ -227,15 +227,24 @@ export async function createPost(
     facebook?: string | null;
     reddit?: string | null;
   },
+  budgetBreakdown?: {
+    transport?: number;
+    food?: number;
+    activities?: number;
+    total?: number;
+  } | null,
 ): Promise<Post> {
   const uploadedUrls = imageUrls && imageUrls.length > 0 ? imageUrls : [];
-  const payload = {
+  const payload: Record<string, any> = {
     user_id: userId,
     content,
     image_url: uploadedUrls[0] ?? null,
     image_urls: uploadedUrls,
     media_urls: uploadedUrls,
   };
+  if (budgetBreakdown) {
+    payload.budget_breakdown = budgetBreakdown;
+  }
   console.log("POST PAYLOAD:", payload);
   const { data, error } = await supabase
     .from("posts")
@@ -544,11 +553,11 @@ export async function trackView(
 
 export async function fetchPostComments(
   postId: string,
-  _currentUserId?: string | null,
+  currentUserId?: string | null,
 ): Promise<Comment[]> {
   const { data, error } = await supabase
     .from("comments")
-    .select("id, post_id, author_id, content, parent_id, created_at")
+    .select("id, post_id, author_id, content, parent_id, created_at, likes_count")
     .eq("post_id", postId)
     .order("created_at", { ascending: true });
 
@@ -557,6 +566,7 @@ export async function fetchPostComments(
   const rows = data ?? [];
   if (rows.length === 0) return [];
 
+  const commentIds = rows.map((r: any) => r.id).filter(Boolean) as string[];
   const authorIds = Array.from(
     new Set(rows.map((r: any) => r.author_id).filter(Boolean)),
   ) as string[];
@@ -572,6 +582,18 @@ export async function fetchPostComments(
     }
   }
 
+  const likedCommentIds = new Set<string>();
+  if (currentUserId && commentIds.length > 0) {
+    const { data: likesData } = await supabase
+      .from("comment_likes")
+      .select("comment_id")
+      .in("comment_id", commentIds)
+      .eq("user_id", currentUserId);
+    for (const l of likesData ?? []) {
+      likedCommentIds.add((l as any).comment_id);
+    }
+  }
+
   return rows.map((row: any) => ({
     id: row.id,
     post_id: row.post_id,
@@ -579,8 +601,8 @@ export async function fetchPostComments(
     content: row.content,
     created_at: row.created_at,
     author: profileMap.get(row.author_id) ?? undefined,
-    likes_count: 0,
-    liked_by_me: false,
+    likes_count: Number(row.likes_count ?? 0),
+    liked_by_me: likedCommentIds.has(row.id),
   }));
 }
 
@@ -618,12 +640,28 @@ export async function addComment(
 }
 
 export async function toggleCommentLike(
-  _commentId: string,
-  _userId: string,
-  _liked: boolean,
+  commentId: string,
+  userId: string,
+  liked: boolean,
 ): Promise<void> {
-  // comment_likes table is not present in schema; no-op
-  return
+  try {
+    if (liked) {
+      const { error } = await supabase
+        .from("comment_likes")
+        .insert({ comment_id: commentId, user_id: userId });
+      if (error && error.code !== "23505") throw error;
+    } else {
+      const { error } = await supabase
+        .from("comment_likes")
+        .delete()
+        .eq("comment_id", commentId)
+        .eq("user_id", userId);
+      if (error) throw error;
+    }
+  } catch (err) {
+    console.error("toggleCommentLike error:", err);
+    throw err;
+  }
 }
 
 export async function deleteComment(commentId: string): Promise<void> {

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
-import { ImagePlus, Loader2, Wallet, X } from "lucide-react"
+import { BookOpen, ImagePlus, Loader2, Plus, Wallet, X } from "lucide-react"
+import { Link } from "react-router-dom"
 import { toast } from "sonner"
 import { supabase } from "@/lib/supabase"
 import { createPost, type Post } from "@/lib/api/content"
@@ -11,11 +12,12 @@ interface CreatePostModalProps {
   open: boolean
   onClose: () => void
   onPostCreated?: (post: Post) => void
+  initialJournalId?: string | null
 }
 
 const POST_DRAFT_KEY = "ausaguide_feed_post_draft"
 
-export function CreatePostModal({ open, onClose, onPostCreated }: CreatePostModalProps) {
+export function CreatePostModal({ open, onClose, onPostCreated, initialJournalId }: CreatePostModalProps) {
   const [content, setContent] = useState("")
   const [photoUrls, setPhotoUrls] = useState<string[]>([])
   const [uploadingPhotos, setUploadingPhotos] = useState(false)
@@ -23,6 +25,8 @@ export function CreatePostModal({ open, onClose, onPostCreated }: CreatePostModa
   const [transportBudget, setTransportBudget] = useState("")
   const [foodBudget, setFoodBudget] = useState("")
   const [activitiesBudget, setActivitiesBudget] = useState("")
+  const [userJournals, setUserJournals] = useState<{ id: string; title: string; is_public: boolean | null }[]>([])
+  const [selectedJournalIds, setSelectedJournalIds] = useState<string[]>(initialJournalId ? [initialJournalId] : [])
   const [submitting, setSubmitting] = useState(false)
   const fileInputRef = useRef<HTMLInputElement | null>(null)
 
@@ -36,6 +40,30 @@ export function CreatePostModal({ open, onClose, onPostCreated }: CreatePostModa
       document.body.classList.remove("modal-open")
     }
   }, [open])
+
+  useEffect(() => {
+    if (!open) return
+    if (initialJournalId) {
+      setSelectedJournalIds((prev) => (prev.includes(initialJournalId) ? prev : [...prev, initialJournalId]))
+    }
+    let active = true
+    async function loadJournals() {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user || !active) return
+      const { data } = await supabase
+        .from("journals")
+        .select("id, title, is_public")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false })
+      if (active && data) {
+        setUserJournals(data as any[])
+      }
+    }
+    loadJournals()
+    return () => {
+      active = false
+    }
+  }, [open, initialJournalId])
 
   useEffect(() => {
     if (!open) return
@@ -66,6 +94,30 @@ export function CreatePostModal({ open, onClose, onPostCreated }: CreatePostModa
       document.body.classList.remove("modal-open")
     }
   }, [open])
+
+  useEffect(() => {
+    if (!open) return
+    if (initialJournalId) {
+      setSelectedJournalIds((prev) => (prev.includes(initialJournalId) ? prev : [...prev, initialJournalId]))
+    }
+    let active = true
+    async function loadJournals() {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user || !active) return
+      const { data } = await supabase
+        .from("journals")
+        .select("id, title, is_public")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false })
+      if (active && data) {
+        setUserJournals(data as any[])
+      }
+    }
+    loadJournals()
+    return () => {
+      active = false
+    }
+  }, [open, initialJournalId])
 
   useEffect(() => {
     if (!open) return
@@ -149,19 +201,28 @@ export function CreatePostModal({ open, onClose, onPostCreated }: CreatePostModa
         return
       }
 
-      let finalContent = content.trim()
-      if (showBudget && (transportBudget || foodBudget || activitiesBudget)) {
-        const lines = [
-          transportBudget ? `Transport: KSh ${transportBudget}` : null,
-          foodBudget ? `Food: KSh ${foodBudget}` : null,
-          activitiesBudget ? `Activities: KSh ${activitiesBudget}` : null,
-        ].filter(Boolean)
-        if (lines.length > 0) {
-          finalContent = `${finalContent}\n\nTrip Budget Breakdown:\n${lines.join(" · ")}`
+      const tVal = Number(transportBudget) || 0
+      const fVal = Number(foodBudget) || 0
+      const aVal = Number(activitiesBudget) || 0
+      const totalVal = tVal + fVal + aVal
+      const budgetBreakdown =
+        showBudget && totalVal > 0
+          ? { transport: tVal, food: fVal, activities: aVal, total: totalVal }
+          : null
+
+      const created = await createPost(userId, content.trim(), photoUrls, undefined, budgetBreakdown)
+      if (selectedJournalIds.length > 0 && created?.id) {
+        try {
+          const rows = selectedJournalIds.map((journalId) => ({
+            post_id: created.id,
+            journal_id: journalId,
+          }))
+          const { error: linkErr } = await supabase.from("post_journals").insert(rows)
+          if (linkErr) console.error("post_journals insert error:", linkErr)
+        } catch (linkErr) {
+          console.error("post_journals insert error:", linkErr)
         }
       }
-
-      const created = await createPost(userId, finalContent, photoUrls)
       onPostCreated?.(created)
       window.dispatchEvent(new CustomEvent("ausaguide:post-created", { detail: created }))
       toast.success("Posted to Community Feed!")
@@ -295,32 +356,120 @@ export function CreatePostModal({ open, onClose, onPostCreated }: CreatePostModa
             </button>
           </div>
 
-          {showBudget && (
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
-              <input
-                type="number"
-                min="0"
-                value={transportBudget}
-                onChange={(e) => setTransportBudget(e.target.value)}
-                placeholder="Transport (KES)"
-                className="h-11 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-xs text-slate-900 dark:text-white"
-              />
-              <input
-                type="number"
-                min="0"
-                value={foodBudget}
-                onChange={(e) => setFoodBudget(e.target.value)}
-                placeholder="Food (KES)"
-                className="h-11 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-xs text-slate-900 dark:text-white"
-              />
-              <input
-                type="number"
-                min="0"
-                value={activitiesBudget}
-                onChange={(e) => setActivitiesBudget(e.target.value)}
-                placeholder="Activities (KES)"
-                className="h-11 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-xs text-slate-900 dark:text-white"
-              />
+          {showBudget && (() => {
+            const tVal = Number(transportBudget) || 0
+            const fVal = Number(foodBudget) || 0
+            const aVal = Number(activitiesBudget) || 0
+            const runningTotal = tVal + fVal + aVal
+            const pct = (v: number) => (runningTotal > 0 ? Math.round((v / runningTotal) * 100) : 0)
+            return (
+              <div className="space-y-2.5 pt-1">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                      <span>Transport</span>
+                      <span className="tabular-nums text-[#0D6F73] dark:text-teal-400">{pct(tVal)}%</span>
+                    </div>
+                    <input
+                      type="number"
+                      min="0"
+                      value={transportBudget}
+                      onChange={(e) => setTransportBudget(e.target.value)}
+                      placeholder="KES 0"
+                      className="w-full h-11 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 px-3 text-xs tabular-nums text-slate-900 dark:text-white"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                      <span>Food</span>
+                      <span className="tabular-nums text-[#0D6F73] dark:text-teal-400">{pct(fVal)}%</span>
+                    </div>
+                    <input
+                      type="number"
+                      min="0"
+                      value={foodBudget}
+                      onChange={(e) => setFoodBudget(e.target.value)}
+                      placeholder="KES 0"
+                      className="w-full h-11 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 px-3 text-xs tabular-nums text-slate-900 dark:text-white"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                      <span>Activities</span>
+                      <span className="tabular-nums text-[#0D6F73] dark:text-teal-400">{pct(aVal)}%</span>
+                    </div>
+                    <input
+                      type="number"
+                      min="0"
+                      value={activitiesBudget}
+                      onChange={(e) => setActivitiesBudget(e.target.value)}
+                      placeholder="KES 0"
+                      className="w-full h-11 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 px-3 text-xs tabular-nums text-slate-900 dark:text-white"
+                    />
+                  </div>
+                </div>
+                <div className="flex items-center justify-between pt-2 border-t border-slate-200/70 dark:border-white/10 text-xs font-bold">
+                  <span className="text-slate-600 dark:text-slate-300">Total</span>
+                  <span className="tabular-nums text-slate-900 dark:text-white">
+                    KSh {runningTotal.toLocaleString()}
+                  </span>
+                </div>
+              </div>
+            )
+          })()}
+        </div>
+
+        {/* Link Journals — Full Story */}
+        <div className="rounded-2xl border border-slate-200 dark:border-white/10 bg-[#FAF9F6] dark:bg-slate-800/50 p-4 space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <BookOpen className="size-4 text-[#0D6F73] dark:text-teal-400" />
+              <span className="text-xs font-bold text-slate-900 dark:text-white">
+                Link Journals — Full Story
+              </span>
+            </div>
+            <Link
+              to="/journal/create"
+              onClick={() => onClose()}
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#0D6F73] dark:text-teal-400 hover:underline"
+            >
+              <Plus className="size-3.5" />
+              <span>Write new journal</span>
+            </Link>
+          </div>
+          {userJournals.length === 0 ? (
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              No journals yet. Write one to link it to your post.
+            </p>
+          ) : (
+            <div className="flex flex-wrap gap-2 max-h-28 overflow-y-auto">
+              {userJournals.map((j) => {
+                const selected = selectedJournalIds.includes(j.id)
+                return (
+                  <button
+                    key={j.id}
+                    type="button"
+                    onClick={() =>
+                      setSelectedJournalIds((prev) =>
+                        selected ? prev.filter((id) => id !== j.id) : [...prev, j.id]
+                      )
+                    }
+                    className={cn(
+                      "inline-flex items-center gap-1.5 rounded-full px-3 min-h-[36px] text-xs font-semibold border transition-all active:scale-95 cursor-pointer",
+                      selected
+                        ? "bg-[#0D6F73] text-white border-[#0D6F73]"
+                        : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-white/10"
+                    )}
+                  >
+                    <span className="truncate max-w-[160px]">{j.title}</span>
+                    {j.is_public === false && (
+                      <span className="rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300 px-1.5 py-0.5 text-[10px] font-bold">
+                        Draft
+                      </span>
+                    )}
+                  </button>
+                )
+              })}
             </div>
           )}
         </div>

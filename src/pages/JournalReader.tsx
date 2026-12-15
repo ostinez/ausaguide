@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { Link, useParams } from "react-router-dom"
-import { ArrowLeft, BookOpen, Eye, ChevronLeft, ChevronRight, Loader2 } from "lucide-react"
+import { ArrowLeft, BookOpen, Eye, ChevronLeft, ChevronRight, Loader2, Link2, Lock, MessageSquare } from "lucide-react"
+import { toast } from "sonner"
 import { supabase } from "@/lib/supabase"
 import { cn } from "@/lib/utils"
 
@@ -76,6 +77,9 @@ export default function JournalReader() {
   const { id } = useParams<{ id: string }>()
   const [journal, setJournal] = useState<JournalRecord | null>(null)
   const [authorName, setAuthorName] = useState<string>("AusaGuide Traveler")
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null)
+  const [discussedPosts, setDiscussedPosts] = useState<{ id: string; content: string }[]>([])
+  const [publishingDraft, setPublishingDraft] = useState(false)
   const [loading, setLoading] = useState(true)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [chapterIndex, setChapterIndex] = useState(0)
@@ -117,9 +121,32 @@ export default function JournalReader() {
           return
         }
 
+        const { data: { user } } = await supabase.auth.getUser()
+        if (active) setCurrentUserId(user?.id ?? null)
+
         if (active) {
           setJournal(data as JournalRecord)
           setChapterIndex(0)
+        }
+
+        // Fetch reverse links from post_journals
+        try {
+          const { data: links } = await supabase
+            .from("post_journals")
+            .select("post_id")
+            .eq("journal_id", id)
+          const postIds = (links ?? []).map((l: any) => l.post_id).filter(Boolean)
+          if (postIds.length > 0) {
+            const { data: postsData } = await supabase
+              .from("posts")
+              .select("id, content")
+              .in("id", postIds)
+            if (active && postsData) {
+              setDiscussedPosts(postsData as any[])
+            }
+          }
+        } catch {
+          // non-fatal
         }
 
         if (data.user_id) {
@@ -179,6 +206,31 @@ export default function JournalReader() {
     )
   }
 
+  if (journal.is_public === false && currentUserId !== journal.user_id) {
+    return (
+      <div className="max-w-xl mx-auto py-16 px-4">
+        <div className="bg-white dark:bg-slate-900 rounded-3xl p-8 text-center border border-slate-200/80 dark:border-white/10 space-y-4">
+          <Lock className="size-10 mx-auto text-amber-500" />
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
+            Draft Journal
+          </h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            This journal is currently a draft and hasn&apos;t been published yet.
+          </p>
+          <Link
+            to="/journal"
+            className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-sm font-bold active:scale-95 transition-all"
+          >
+            <ArrowLeft className="size-4" />
+            <span>Back to Library</span>
+          </Link>
+        </div>
+      </div>
+    )
+  }
+
+  const isOwnerDraft = journal.is_public === false && currentUserId === journal.user_id
+
   const { summary, chapters } = parseJournalChapters(journal.content)
   const safeIndex = Math.min(chapterIndex, Math.max(0, chapters.length - 1))
   const chapter = chapters[safeIndex] ?? { title: "Chapter 1", body: [""] }
@@ -197,9 +249,46 @@ export default function JournalReader() {
           <span>Back to Library</span>
         </Link>
 
-        <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-          Chapter {safeIndex + 1} of {chapters.length}
-        </span>
+        <div className="flex items-center gap-2">
+          {isOwnerDraft && (
+            <button
+              type="button"
+              disabled={publishingDraft}
+              onClick={async () => {
+                setPublishingDraft(true)
+                const { error } = await supabase
+                  .from("journals")
+                  .update({ is_public: true })
+                  .eq("id", journal.id)
+                setPublishingDraft(false)
+                if (error) {
+                  toast.error("Could not publish draft.")
+                  return
+                }
+                setJournal((prev) => (prev ? { ...prev, is_public: true } : prev))
+                toast.success("Journal published")
+              }}
+              className="inline-flex items-center gap-1.5 min-h-[48px] px-4 rounded-full bg-[#0D6F73] text-white text-xs font-bold active:scale-95 transition-all cursor-pointer"
+            >
+              <span>{publishingDraft ? "Publishing..." : "Publish"}</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={async () => {
+              const url = `${window.location.origin}/journal/${journal.id}`
+              await navigator.clipboard.writeText(url)
+              toast.success("Journal link copied!")
+            }}
+            className="inline-flex items-center gap-1.5 min-h-[48px] px-4 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-xs font-bold text-slate-700 dark:text-slate-200 hover:border-[#0D6F73] active:scale-95 transition-all cursor-pointer"
+          >
+            <Link2 className="size-4" />
+            <span>Copy Link</span>
+          </button>
+          <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+            Chapter {safeIndex + 1} of {chapters.length}
+          </span>
+        </div>
       </div>
 
       {/* Reader Card */}
@@ -262,6 +351,11 @@ export default function JournalReader() {
               <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#0D6F73] dark:text-teal-400">
                 <BookOpen className="size-3.5" />
                 {chapter.title}
+                {isOwnerDraft && (
+                  <span className="ml-2 rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300 px-2.5 py-0.5 text-[10px] font-bold normal-case">
+                    Preview (Draft)
+                  </span>
+                )}
               </span>
               <h1 className="font-serif text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white leading-tight">
                 {journal.title}
@@ -302,6 +396,26 @@ export default function JournalReader() {
           </div>
         </article>
       </div>
+
+      {discussedPosts.length > 0 && (
+        <section className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200/80 dark:border-white/10 space-y-3">
+          <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
+            <MessageSquare className="size-4 text-[#0D6F73]" />
+            <span>Discussed on Feed</span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {discussedPosts.map((p) => (
+              <Link
+                key={p.id}
+                to={`/feed/post/${p.id}`}
+                className="rounded-2xl border border-slate-200/80 dark:border-white/10 bg-[#FAF9F6] dark:bg-slate-800/40 p-4 text-xs text-slate-700 dark:text-slate-200 hover:border-[#0D6F73] transition-colors"
+              >
+                <p className="line-clamp-2">{p.content}</p>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   )
 }

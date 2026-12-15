@@ -16,9 +16,9 @@ import {
   Link2,
   BookOpen,
   Copy,
-  Lightbulb,
-  AlertCircle,
-  Sparkles,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
@@ -425,6 +425,49 @@ export const PostCard = memo(function PostCard({
   const liked = currentUserId ? likesList.some((l) => l.user_id === currentUserId) : false
   const saved = currentUserId ? savesList.some((s) => s.user_id === currentUserId) : false
 
+  const [linkedJournals, setLinkedJournals] = useState<
+    { id: string; title: string; user_id: string | null; is_public: boolean | null }[]
+  >([])
+
+  useEffect(() => {
+    let active = true
+    async function loadLinkedJournals() {
+      try {
+        const { data: links } = await supabase
+          .from("post_journals")
+          .select("journal_id")
+          .eq("post_id", post.id)
+
+        const ids = Array.from(
+          new Set([
+            ...((links ?? []).map((l: any) => l.journal_id).filter(Boolean)),
+            ...(post.journal_id ? [post.journal_id] : []),
+          ])
+        ) as string[]
+
+        if (ids.length === 0) return
+
+        const { data: journalsData } = await supabase
+          .from("journals")
+          .select("id, title, user_id, is_public")
+          .in("id", ids)
+
+        if (active && journalsData) {
+          const visible = (journalsData as any[]).filter(
+            (j) => j.is_public !== false || j.user_id === currentUserId
+          )
+          setLinkedJournals(visible)
+        }
+      } catch {
+        // non-fatal
+      }
+    }
+    loadLinkedJournals()
+    return () => {
+      active = false
+    }
+  }, [post.id, post.journal_id, currentUserId])
+
   const handleLike = async () => {
     if (!currentUserId) {
       toast.error("Please sign in to like posts.")
@@ -637,129 +680,92 @@ export const PostCard = memo(function PostCard({
         </div>
       ) : (
         <div className="space-y-3">
-          <p className="text-sm text-slate-900 dark:text-slate-100 leading-relaxed whitespace-pre-wrap">{post.content}</p>
-          {post.journal_id && (
-            <div>
-              <Link
-                to={`/journal/${post.journal_id}`}
-                className="inline-flex items-center gap-2 min-h-[48px] px-5 rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-xs font-bold transition-colors"
-              >
-                <BookOpen className="size-4" />
-                <span>Read the full story in my Journal</span>
-              </Link>
+          <p className="text-sm text-slate-900 dark:text-slate-100 leading-relaxed whitespace-pre-wrap">
+            {post.content.replace(/\n*Trip Budget Breakdown:\n[\s\S]*$/i, "").trim()}
+          </p>
+          {linkedJournals.length > 0 && (
+            <div className="flex items-center gap-2 overflow-x-auto scrollbar-none pt-1">
+              {linkedJournals.map((j) => (
+                <Link
+                  key={j.id}
+                  to={`/journal/${j.id}`}
+                  className="inline-flex items-center gap-2 shrink-0 min-h-[48px] px-4 rounded-full bg-[#0D6F73]/10 dark:bg-[#0D6F73]/20 hover:bg-[#0D6F73]/20 text-[#0D6F73] dark:text-teal-300 border border-[#0D6F73]/20 text-xs font-bold active:scale-95 transition-all"
+                >
+                  <BookOpen className="size-4 shrink-0" />
+                  <span className="truncate max-w-[200px]">Full story · {j.title}</span>
+                  {j.is_public === false && (
+                    <span className="rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300 px-2 py-0.5 text-[10px] font-bold">
+                      Draft
+                    </span>
+                  )}
+                  <span aria-hidden="true">→</span>
+                </Link>
+              ))}
             </div>
           )}
         </div>
       )}
 
-      {/* ─── Trip Budget Breakdown (JSONB) ─── */}
+      {/* ─── Trip Budget Breakdown (Compact Collapsible Disclosure) ─── */}
       {post.budget_breakdown &&
         (post.budget_breakdown.transport != null ||
           post.budget_breakdown.food != null ||
           post.budget_breakdown.activities != null ||
-          post.budget_breakdown.total != null ||
-          post.budget_breakdown.strict_budget_tips ||
-          post.budget_breakdown.frustrations ||
-          post.budget_breakdown.worth_it_splurges) && (
-          <div className="bg-slate-50 rounded-2xl p-4 space-y-3 border border-slate-200/70">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                TRIP BUDGET BREAKDOWN
-              </span>
-            </div>
+          post.budget_breakdown.total != null) && (() => {
+          const b = post.budget_breakdown!
+          const sectors = [
+            { label: "Transport", amount: Number(b.transport) || 0 },
+            { label: "Food", amount: Number(b.food) || 0 },
+            { label: "Activities", amount: Number(b.activities) || 0 },
+          ].filter((s) => s.amount > 0)
+          const computedTotal =
+            b.total != null ? Number(b.total) : sectors.reduce((sum, s) => sum + s.amount, 0)
+          if (sectors.length === 0 && computedTotal <= 0) return null
 
-            <div className="space-y-2 text-xs">
-              {post.budget_breakdown.transport != null && (
-                <div className="flex items-center justify-between">
-                  <span className="text-slate-500">Transport</span>
-                  <span className="font-semibold text-slate-900">
-                    KSh {Number(post.budget_breakdown.transport).toLocaleString()}
+          return (
+            <details className="group rounded-2xl border border-slate-200/70 dark:border-white/10 bg-slate-50 dark:bg-slate-800/40 px-4">
+              <summary className="list-none cursor-pointer min-h-[48px] flex items-center justify-between gap-2 text-xs select-none">
+                <div className="flex items-center gap-2 font-semibold text-slate-900 dark:text-white">
+                  <span>Trip Budget</span>
+                  <span className="text-slate-400">·</span>
+                  <span className="tabular-nums text-[#0D6F73] dark:text-teal-400 font-bold">
+                    KSh {computedTotal.toLocaleString()}
                   </span>
                 </div>
-              )}
-              {post.budget_breakdown.food != null && (
-                <div className="flex items-center justify-between">
-                  <span className="text-slate-500">Food</span>
-                  <span className="font-semibold text-slate-900">
-                    KSh {Number(post.budget_breakdown.food).toLocaleString()}
-                  </span>
+                <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
+                  <span className="tabular-nums">{sectors.length} {sectors.length === 1 ? "sector" : "sectors"}</span>
+                  <ChevronDown className="size-4 transition-transform duration-200 group-open:rotate-180" />
                 </div>
-              )}
-              {post.budget_breakdown.activities != null && (
-                <div className="flex items-center justify-between">
-                  <span className="text-slate-500">Activities</span>
-                  <span className="font-semibold text-slate-900">
-                    KSh {Number(post.budget_breakdown.activities).toLocaleString()}
-                  </span>
-                </div>
-              )}
-              {post.budget_breakdown.total != null && (
-                <div className="flex items-center justify-between pt-2 border-t border-slate-200/80">
-                  <span className="font-bold text-slate-700">Total</span>
-                  <span className="font-black text-[#0D6F73]">
-                    KSh {Number(post.budget_breakdown.total).toLocaleString()}
-                  </span>
-                </div>
-              )}
-            </div>
-
-            {(post.budget_breakdown.strict_budget_tips ||
-              post.budget_breakdown.frustrations ||
-              post.budget_breakdown.worth_it_splurges) && (
-              <div className="space-y-3 mt-4 pt-4 border-t border-slate-200/60">
-                {post.budget_breakdown.strict_budget_tips && (
-                  <div className="flex items-start gap-2.5">
-                    <Lightbulb className="size-4 text-amber-500 shrink-0 mt-0.5" />
-                    <div className="space-y-0.5">
-                      <p className="text-xs font-bold text-slate-900">
-                        What a strict budget gets you
-                      </p>
-                      <p className="text-sm text-slate-600 leading-relaxed">
-                        {post.budget_breakdown.strict_budget_tips}
-                      </p>
+              </summary>
+              <div className="pb-4 pt-2 border-t border-slate-200/70 dark:border-white/10 space-y-2.5 text-xs">
+                {sectors.map((s) => {
+                  const pct = computedTotal > 0 ? Math.round((s.amount / computedTotal) * 100) : 0
+                  return (
+                    <div key={s.label} className="space-y-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-slate-600 dark:text-slate-300 font-medium">{s.label}</span>
+                        <div className="flex items-center gap-2 tabular-nums">
+                          <span className="font-semibold text-slate-900 dark:text-white">
+                            KSh {s.amount.toLocaleString()}
+                          </span>
+                          <span className="text-slate-500 dark:text-slate-400 w-9 text-right">
+                            {pct}%
+                          </span>
+                        </div>
+                      </div>
+                      <div className="h-1.5 w-full rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-[#0D6F73] transition-all duration-300"
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
                     </div>
-                  </div>
-                )}
-
-                {post.budget_breakdown.frustrations && (
-                  <div className="flex items-start gap-2.5">
-                    <AlertCircle className="size-4 text-red-500 shrink-0 mt-0.5" />
-                    <div className="space-y-0.5">
-                      <p className="text-xs font-bold text-slate-900">
-                        Where I went over budget
-                      </p>
-                      <p className="text-sm text-slate-600 leading-relaxed">
-                        {post.budget_breakdown.frustrations}
-                      </p>
-                    </div>
-                  </div>
-                )}
-
-                {post.budget_breakdown.worth_it_splurges && (
-                  <div className="flex items-start gap-2.5">
-                    <Sparkles className="size-4 text-[#0D6F73] shrink-0 mt-0.5" />
-                    <div className="space-y-0.5">
-                      <p className="text-xs font-bold text-slate-900">
-                        Worth the splurge
-                      </p>
-                      <p className="text-sm text-slate-600 leading-relaxed">
-                        {post.budget_breakdown.worth_it_splurges}
-                      </p>
-                    </div>
-                  </div>
-                )}
+                  )
+                })}
               </div>
-            )}
-
-            {post.budget_breakdown.tag && (
-              <div className="pt-1">
-                <span className="inline-block rounded-full bg-green-100 text-green-700 px-2.5 py-0.5 text-[11px] font-bold">
-                  {post.budget_breakdown.tag}
-                </span>
-              </div>
-            )}
-          </div>
-        )}
+            </details>
+          )
+        })()}
 
       {/* ─── Images Carousel ─── */}
       {(() => {
@@ -793,8 +799,23 @@ export const PostCard = memo(function PostCard({
 
         return (
           <div className="space-y-2">
-            <div className="relative">
+            <div
+              className="relative group focus:outline-none"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                const track = e.currentTarget.querySelector("[data-carousel-track]") as HTMLElement | null
+                if (!track) return
+                if (e.key === "ArrowRight") {
+                  e.preventDefault()
+                  track.scrollBy({ left: track.clientWidth, behavior: "smooth" })
+                } else if (e.key === "ArrowLeft") {
+                  e.preventDefault()
+                  track.scrollBy({ left: -track.clientWidth, behavior: "smooth" })
+                }
+              }}
+            >
               <div
+                data-carousel-track
                 className="flex overflow-x-auto snap-x snap-mandatory gap-2 scrollbar-none rounded-2xl"
                 onScroll={(e) => {
                   const el = e.currentTarget
@@ -805,8 +826,8 @@ export const PostCard = memo(function PostCard({
                   const dots = el.parentElement?.querySelectorAll("[data-carousel-dot]")
                   dots?.forEach((dot, dIdx) => {
                     dot.className = dIdx === idx
-                      ? "h-1.5 w-4 rounded-full bg-[#0D6F73] transition-all"
-                      : "h-1.5 w-1.5 rounded-full bg-slate-300 dark:bg-slate-700 transition-all"
+                      ? "h-1.5 w-4 rounded-full bg-[#0D6F73] transition-all cursor-pointer"
+                      : "h-1.5 w-1.5 rounded-full bg-slate-300 dark:bg-slate-700 transition-all cursor-pointer"
                   })
                 }}
               >
@@ -824,21 +845,49 @@ export const PostCard = memo(function PostCard({
                   </div>
                 ))}
               </div>
+              <button
+                type="button"
+                aria-label="Previous image"
+                onClick={(e) => {
+                  const track = e.currentTarget.parentElement?.querySelector("[data-carousel-track]") as HTMLElement | null
+                  track?.scrollBy({ left: -track.clientWidth, behavior: "smooth" })
+                }}
+                className="hidden md:flex items-center justify-center size-12 rounded-full bg-slate-950/60 hover:bg-slate-950/80 text-white absolute left-3 top-1/2 -translate-y-1/2 backdrop-blur-sm transition-all active:scale-95 cursor-pointer"
+              >
+                <ChevronLeft className="size-5" />
+              </button>
+              <button
+                type="button"
+                aria-label="Next image"
+                onClick={(e) => {
+                  const track = e.currentTarget.parentElement?.querySelector("[data-carousel-track]") as HTMLElement | null
+                  track?.scrollBy({ left: track.clientWidth, behavior: "smooth" })
+                }}
+                className="hidden md:flex items-center justify-center size-12 rounded-full bg-slate-950/60 hover:bg-slate-950/80 text-white absolute right-3 top-1/2 -translate-y-1/2 backdrop-blur-sm transition-all active:scale-95 cursor-pointer"
+              >
+                <ChevronRight className="size-5" />
+              </button>
               <span
                 data-carousel-counter
-                className="absolute top-3 right-3 rounded-full bg-slate-950/70 text-white px-2.5 py-1 text-[11px] font-semibold backdrop-blur-sm pointer-events-none"
+                className="absolute top-3 right-3 rounded-full bg-slate-950/70 text-white px-2.5 py-1 text-[11px] font-semibold tabular-nums backdrop-blur-sm pointer-events-none"
               >
                 1 / {urls.length}
               </span>
               <div className="flex items-center justify-center gap-1.5 mt-2">
                 {urls.map((_, idx) => (
-                  <span
+                  <button
                     key={idx}
+                    type="button"
+                    aria-label={`Go to image ${idx + 1}`}
                     data-carousel-dot
+                    onClick={(e) => {
+                      const track = e.currentTarget.closest(".relative")?.querySelector("[data-carousel-track]") as HTMLElement | null
+                      track?.scrollTo({ left: idx * track.clientWidth, behavior: "smooth" })
+                    }}
                     className={
                       idx === 0
-                        ? "h-1.5 w-4 rounded-full bg-[#0D6F73] transition-all"
-                        : "h-1.5 w-1.5 rounded-full bg-slate-300 dark:bg-slate-700 transition-all"
+                        ? "h-1.5 w-4 rounded-full bg-[#0D6F73] transition-all cursor-pointer"
+                        : "h-1.5 w-1.5 rounded-full bg-slate-300 dark:bg-slate-700 transition-all cursor-pointer"
                     }
                   />
                 ))}
@@ -1050,21 +1099,24 @@ export const PostCard = memo(function PostCard({
                       </p>
 
                       {/* Comment Like Heart */}
-                      <div className="flex items-center gap-1.5 mt-1.5">
+                      <div className="flex items-center gap-1.5 mt-0.5">
                         <button
+                          type="button"
                           onClick={() => handleToggleCommentLike(comment.id, Boolean(comment.liked_by_me))}
                           className={cn(
-                            "flex items-center gap-1 text-[11px] transition-colors cursor-pointer",
-                            comment.liked_by_me ? "text-red-400 font-bold" : "text-muted-foreground hover:text-red-400"
+                            "inline-flex items-center gap-1 min-h-[40px] px-1.5 -ml-1.5 text-[11px] transition-all active:scale-95 cursor-pointer",
+                            comment.liked_by_me ? "text-red-500 font-bold" : "text-slate-500 dark:text-slate-400 hover:text-red-500"
                           )}
                         >
                           <Heart
                             className={cn(
-                              "size-3 transition-transform",
-                              comment.liked_by_me && "fill-red-400 stroke-red-400 scale-110"
+                              "size-3.5 transition-transform",
+                              comment.liked_by_me && "fill-red-500 stroke-red-500 scale-110"
                             )}
                           />
-                          {(comment.likes_count ?? 0) > 0 && <span>{comment.likes_count}</span>}
+                          {(comment.likes_count ?? 0) > 0 && (
+                            <span className="tabular-nums">{comment.likes_count}</span>
+                          )}
                         </button>
                       </div>
                     </div>

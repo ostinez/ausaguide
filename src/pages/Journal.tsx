@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react"
 import { Link, useLocation, useNavigate } from "react-router-dom"
-import { BookOpen, Plus, Bookmark, Sparkles } from "lucide-react"
+import { BookOpen, Plus, Bookmark, Sparkles, Pencil, Trash2 } from "lucide-react"
+import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { JOURNAL_BOOKS, type JournalBook } from "@/lib/journal-books"
 import { supabase } from "@/lib/supabase"
@@ -24,18 +25,34 @@ export default function Journal() {
   const [boardTab, setBoardTab] = useState<"all" | "saved">("all")
   const [savedIds, setSavedIds] = useState<string[]>(loadSavedIds)
   const [publishedBooks, setPublishedBooks] = useState<JournalBook[]>([])
+  const [myDrafts, setMyDrafts] = useState<{ id: string; title: string; updatedAt: string }[]>([])
 
   const loadJournals = useCallback(async () => {
     try {
+      const { data: { user } } = await supabase.auth.getUser()
+      const currentUserId = user?.id ?? null
+
       const { data, error } = await supabase
         .from("journals")
-        .select("id, title, content, image_url, view_count, created_at")
+        .select("id, user_id, title, content, image_url, view_count, created_at, is_public")
         .order("created_at", { ascending: false })
         .limit(30)
 
       if (error) throw error
 
-      const mapped: JournalBook[] = (data ?? []).map((row: any) => {
+      const rows = (data ?? []) as any[]
+      const drafts = rows
+        .filter((r) => r.is_public === false && currentUserId && r.user_id === currentUserId)
+        .map((r) => ({
+          id: r.id,
+          title: r.title || "Untitled Draft",
+          updatedAt: r.created_at ? new Date(r.created_at).toLocaleDateString() : "",
+        }))
+      setMyDrafts(drafts)
+
+      const mapped: JournalBook[] = rows
+        .filter((r) => r.is_public !== false)
+        .map((row: any) => {
         let parsedSummary = ""
         let parsedChapters: { title: string; body: string }[] = []
         try {
@@ -174,6 +191,63 @@ export default function Journal() {
 
         {/* Main Library Grid */}
         <div className="lg:col-span-9">
+          {myDrafts.length > 0 && (
+            <div className="mb-8 space-y-3">
+              <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                My Drafts
+              </h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {myDrafts.map((d) => (
+                  <div
+                    key={d.id}
+                    className="rounded-2xl border border-slate-200 dark:border-white/10 bg-[#FAF9F6] dark:bg-slate-800/50 p-4 flex items-center justify-between gap-3"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="font-bold text-sm text-slate-900 dark:text-white truncate">
+                          {d.title}
+                        </span>
+                        <span className="rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300 px-2 py-0.5 text-[10px] font-bold shrink-0">
+                          Draft
+                        </span>
+                      </div>
+                      {d.updatedAt && (
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                          {d.updatedAt}
+                        </p>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <Link
+                        to={`/journal/create?id=${d.id}`}
+                        aria-label="Edit draft"
+                        className="size-10 rounded-full border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:border-[#0D6F73]"
+                      >
+                        <Pencil className="size-4" />
+                      </Link>
+                      <button
+                        type="button"
+                        aria-label="Delete draft"
+                        onClick={async () => {
+                          const { error } = await supabase.from("journals").delete().eq("id", d.id)
+                          if (error) {
+                            toast.error("Could not delete draft.")
+                            return
+                          }
+                          setMyDrafts((prev) => prev.filter((item) => item.id !== d.id))
+                          toast.success("Draft deleted")
+                        }}
+                        className="size-10 rounded-full border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 flex items-center justify-center text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
+                      >
+                        <Trash2 className="size-4" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
           {visibleBooks.length === 0 ? (
             <div className="bg-white dark:bg-slate-900 rounded-3xl py-12 px-6 text-center border border-black/5 dark:border-white/10 shadow-[0_1px_3px_rgba(0,0,0,0.02),0_4px_12px_rgba(0,0,0,0.04),0_12px_24px_rgba(0,0,0,0.04)] flex flex-col items-center gap-3">
               <p className="text-sm text-slate-500 dark:text-slate-400 max-w-sm">
