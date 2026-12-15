@@ -104,6 +104,13 @@ export default function JournalCreate() {
         return
       }
 
+      const overLimit = chapters.find((ch) => ch.body.trim().length > 5000)
+      if (overLimit) {
+        toast.error("Each chapter must be 5,000 characters or fewer.", { id: toastId })
+        setPublishing(false)
+        return
+      }
+
       const serializedContent = JSON.stringify({
         summary: summary.trim(),
         chapters: chapters.map((ch) => ({
@@ -117,6 +124,7 @@ export default function JournalCreate() {
         title: title.trim(),
         content: serializedContent,
         image_url: coverImage,
+        is_public: true,
       })
 
       if (error) throw error
@@ -272,6 +280,7 @@ export default function JournalCreate() {
 
                 <textarea
                   rows={5}
+                  maxLength={5000}
                   value={chapter.body}
                   onChange={(e) =>
                     handleChapterChange(chapter.id, "body", e.target.value)
@@ -279,6 +288,11 @@ export default function JournalCreate() {
                   placeholder="Write your chapter story here..."
                   className="w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#0D6F73]/30"
                 />
+                <div className="flex justify-end">
+                  <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                    {chapter.body.length} / 5000
+                  </span>
+                </div>
               </div>
             ))}
           </div>

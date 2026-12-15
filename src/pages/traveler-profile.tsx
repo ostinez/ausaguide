@@ -400,7 +400,7 @@ export default function TravelerProfilePage() {
  )
 }
 
-function SavedTabsSection() {
+export function SavedTabsSection() {
   const [tab, setTab] = useState<"tours" | "feed" | "journals">("tours")
   const [savedTours, setSavedTours] = useState<any[]>([])
   const [savedPosts, setSavedPosts] = useState<any[]>([])

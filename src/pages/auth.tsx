@@ -263,6 +263,16 @@ function SignInForm() {
   profile = newProfile
  }
 
+ if (profile?.role === "admin") {
+  localStorage.setItem("user_id", authData.user.id)
+  localStorage.setItem("user_role", "admin")
+  localStorage.setItem("onboarding_completed", "true")
+  localStorage.setItem("terms_accepted", "true")
+  identifyUser(authData.user.id, { email: authData.user.email, role: "admin" })
+  navigate("/admin2")
+  return
+ }
+
  if (!profile || profile.onboarding_completed !== true) {
   localStorage.setItem("user_id", authData.user.id)
   if (profile?.role) localStorage.setItem("user_role", profile.role)
@@ -1056,15 +1066,22 @@ export default function AuthPage() {
   return
  }
 
- // Session exists — fetch role from profiles
+ // Session exists — fetch role and onboarding flags from profiles
  const { data: profile } = await supabase
  .from("profiles")
- .select("id, role, full_name, avatar_url, is_verified, host_status, banned")
+ .select("id, role, full_name, avatar_url, is_verified, host_status, banned, onboarding_completed, terms_accepted")
  .eq("id", session.user.id)
  .maybeSingle()
 
  const role = profile?.role
  localStorage.setItem("user_id", session.user.id)
+ if (role === "admin") {
+  localStorage.setItem("user_role", "admin")
+  localStorage.setItem("onboarding_completed", "true")
+  localStorage.setItem("terms_accepted", "true")
+  navigate("/admin2", { replace: true })
+  return
+ }
  if (role) {
  localStorage.setItem("user_role", role)
  localStorage.setItem("onboarding_completed", "true")

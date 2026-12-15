@@ -53,6 +53,8 @@ export default function Feed() {
   const [hasMore, setHasMore] = useState(false)
   const [currentUserId, setCurrentUserId] = useState<string | null>(null)
   const [postModalOpen, setPostModalOpen] = useState(false)
+  const [feedFilter, setFeedFilter] = useState<"all" | "saved">("all")
+  const [savedPostIds, setSavedPostIds] = useState<Set<string>>(new Set())
 
   // Bottom sheet comments state
   const [activeCommentPost, setActiveCommentPost] = useState<Post | null>(null)
@@ -274,14 +276,53 @@ export default function Feed() {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setPostModalOpen(true)}
-          className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-sm font-bold shadow-sm transition-transform duration-200 shrink-0 cursor-pointer active:scale-95"
-        >
-          <MessageSquarePlus className="size-4" />
-          <span>Share Experience</span>
-        </button>
+        <div className="flex items-center gap-2 shrink-0">
+          <div className="inline-flex rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 p-1">
+            <button
+              type="button"
+              onClick={() => setFeedFilter("all")}
+              className={cn(
+                "px-3.5 min-h-[38px] rounded-full text-xs font-semibold transition-all active:scale-95",
+                feedFilter === "all"
+                  ? "bg-[#0D6F73] text-white"
+                  : "text-slate-600 dark:text-slate-300 hover:text-slate-900"
+              )}
+            >
+              All
+            </button>
+            <button
+              type="button"
+              onClick={async () => {
+                setFeedFilter("saved")
+                if (currentUserId) {
+                  const { data } = await supabase
+                    .from("saves")
+                    .select("post_id")
+                    .eq("user_id", currentUserId)
+                    .not("post_id", "is", null)
+                  setSavedPostIds(new Set((data ?? []).map((r: any) => r.post_id).filter(Boolean)))
+                }
+              }}
+              className={cn(
+                "px-3.5 min-h-[38px] rounded-full text-xs font-semibold transition-all active:scale-95",
+                feedFilter === "saved"
+                  ? "bg-[#0D6F73] text-white"
+                  : "text-slate-600 dark:text-slate-300 hover:text-slate-900"
+              )}
+            >
+              Saved
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setPostModalOpen(true)}
+            className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white text-sm font-bold shadow-sm transition-transform duration-200 shrink-0 cursor-pointer active:scale-95"
+          >
+            <MessageSquarePlus className="size-4" />
+            <span>Share Experience</span>
+          </button>
+        </div>
       </div>
 
       {/* 24-Hour Stories Row */}
@@ -315,7 +356,7 @@ export default function Feed() {
             </div>
           ))}
         </div>
-      ) : posts.length === 0 ? (
+      ) : (feedFilter === "saved" ? posts.filter((p) => savedPostIds.has(p.id)) : posts).length === 0 ? (
         <div className="bg-white dark:bg-slate-900 rounded-3xl py-12 px-6 shadow-[0_1px_3px_rgba(0,0,0,0.02),0_4px_12px_rgba(0,0,0,0.04),0_12px_24px_rgba(0,0,0,0.04)] border border-black/5 dark:border-white/10 text-center flex flex-col items-center gap-3">
           <div className="size-12 rounded-2xl bg-[#0D6F73]/10 text-[#0D6F73] flex items-center justify-center">
             <Compass className="size-6" />
@@ -334,7 +375,7 @@ export default function Feed() {
         </div>
       ) : (
         <div className="space-y-6 momentum-scroll">
-          {posts.map((post, index) => (
+          {(feedFilter === "saved" ? posts.filter((p) => savedPostIds.has(p.id)) : posts).map((post, index) => (
             <div
               key={post.id}
               id={`post-${post.id}`}

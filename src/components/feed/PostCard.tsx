@@ -637,7 +637,7 @@ export const PostCard = memo(function PostCard({
         </div>
       ) : (
         <div className="space-y-3">
-          <p className="text-sm text-slate-600 leading-relaxed whitespace-pre-wrap">{post.content}</p>
+          <p className="text-sm text-slate-900 dark:text-slate-100 leading-relaxed whitespace-pre-wrap">{post.content}</p>
           {post.journal_id && (
             <div>
               <Link
@@ -761,15 +761,21 @@ export const PostCard = memo(function PostCard({
           </div>
         )}
 
-      {/* ─── Images Grid ─── */}
+      {/* ─── Images Carousel ─── */}
       {(() => {
-        const urls = post.image_urls && post.image_urls.length > 0 ? post.image_urls : post.image_url ? [post.image_url] : []
+        const urls: string[] = (post as any).media_urls?.length
+          ? (post as any).media_urls
+          : post.image_urls?.length
+            ? post.image_urls
+            : post.image_url
+              ? [post.image_url]
+              : []
         if (urls.length === 0) return null
 
         if (urls.length === 1) {
           return (
             <div className="space-y-1.5">
-              <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-100 aspect-video w-full">
+              <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 dark:border-white/10 bg-slate-100 dark:bg-slate-800 aspect-[4/3] w-full">
                 <PrivatePostImage
                   src={urls[0]}
                   alt="Post media"
@@ -777,7 +783,7 @@ export const PostCard = memo(function PostCard({
                   onClick={() => onImageClick(urls, 0)}
                 />
               </div>
-              <p className="flex items-center gap-1 text-[11px] text-slate-500">
+              <p className="flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400">
                 <MapPin className="size-3 text-[#0D6F73]" />
                 <span>Kenya Experience</span>
               </p>
@@ -786,23 +792,58 @@ export const PostCard = memo(function PostCard({
         }
 
         return (
-          <div className="grid grid-cols-2 gap-2">
-            {urls.map((url, idx) => (
-              <div key={url + idx} className="space-y-1">
-                <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-100 aspect-[4/3] w-full">
-                  <PrivatePostImage
-                    src={url}
-                    alt={`Post media ${idx + 1}`}
-                    className="w-full h-full object-cover cursor-pointer hover:scale-105 transition-transform duration-300"
-                    onClick={() => onImageClick(urls, idx)}
-                  />
-                </div>
-                <p className="flex items-center gap-1 text-[11px] text-slate-500 truncate">
-                  <MapPin className="size-3 text-[#0D6F73] shrink-0" />
-                  <span className="truncate">Stop {idx + 1} • Kenya</span>
-                </p>
+          <div className="space-y-2">
+            <div className="relative">
+              <div
+                className="flex overflow-x-auto snap-x snap-mandatory gap-2 scrollbar-none rounded-2xl"
+                onScroll={(e) => {
+                  const el = e.currentTarget
+                  const idx = Math.round(el.scrollLeft / Math.max(1, el.clientWidth))
+                  el.dataset.activeIndex = String(idx)
+                  const counter = el.parentElement?.querySelector("[data-carousel-counter]")
+                  if (counter) counter.textContent = `${Math.min(urls.length, idx + 1)} / ${urls.length}`
+                  const dots = el.parentElement?.querySelectorAll("[data-carousel-dot]")
+                  dots?.forEach((dot, dIdx) => {
+                    dot.className = dIdx === idx
+                      ? "h-1.5 w-4 rounded-full bg-[#0D6F73] transition-all"
+                      : "h-1.5 w-1.5 rounded-full bg-slate-300 dark:bg-slate-700 transition-all"
+                  })
+                }}
+              >
+                {urls.map((url, idx) => (
+                  <div
+                    key={url + idx}
+                    className="snap-center shrink-0 w-full relative overflow-hidden rounded-2xl border border-slate-200/80 dark:border-white/10 bg-slate-100 dark:bg-slate-800 aspect-[4/3]"
+                  >
+                    <PrivatePostImage
+                      src={url}
+                      alt={`Post media ${idx + 1}`}
+                      className="w-full h-full object-cover cursor-pointer"
+                      onClick={() => onImageClick(urls, idx)}
+                    />
+                  </div>
+                ))}
               </div>
-            ))}
+              <span
+                data-carousel-counter
+                className="absolute top-3 right-3 rounded-full bg-slate-950/70 text-white px-2.5 py-1 text-[11px] font-semibold backdrop-blur-sm pointer-events-none"
+              >
+                1 / {urls.length}
+              </span>
+              <div className="flex items-center justify-center gap-1.5 mt-2">
+                {urls.map((_, idx) => (
+                  <span
+                    key={idx}
+                    data-carousel-dot
+                    className={
+                      idx === 0
+                        ? "h-1.5 w-4 rounded-full bg-[#0D6F73] transition-all"
+                        : "h-1.5 w-1.5 rounded-full bg-slate-300 dark:bg-slate-700 transition-all"
+                    }
+                  />
+                ))}
+              </div>
+            </div>
           </div>
         )
       })()}
@@ -858,7 +899,7 @@ export const PostCard = memo(function PostCard({
       )}
 
       {/* ─── Action Bar (Like, Comment, Save, Copy Link) ─── */}
-      <div className="flex items-center justify-between pt-3 border-t border-slate-100">
+      <div className="flex items-center justify-between pt-3 border-t border-slate-200/70 dark:border-white/10">
         <div className="flex items-center gap-4 sm:gap-5">
           {/* Like */}
           <div className="flex items-center gap-1.5">

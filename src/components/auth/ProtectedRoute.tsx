@@ -203,15 +203,18 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
   localStorage.getItem("terms_accepted") === "true"
  const termsInMeta = Boolean(userMetadata.terms_agreed || userMetadata.terms_accepted)
  const termsInProfile = Boolean((profile as any)?.terms_agreed || (profile as any)?.terms_accepted)
- const agreedToTerms = termsInStorage || termsInMeta || termsInProfile
+ const isProfileAdmin = isAdmin || profile?.role === "admin"
+ const agreedToTerms = isProfileAdmin ? true : (termsInStorage || termsInMeta || termsInProfile)
 
- if (isAdminEmail || resolvedRole === "admin") {
+ if (isProfileAdmin || resolvedRole === "admin") {
   localStorage.setItem("user_role", "admin")
  } else if (profile?.role) {
   localStorage.setItem("user_role", profile.role)
  }
 
- const computedNeedsOnboarding = Boolean(profile && profile.onboarding_completed !== true)
+ const computedNeedsOnboarding = isProfileAdmin
+  ? false
+  : Boolean(profile && profile.onboarding_completed !== true)
 
  if (active) {
  setAuthenticated(true)
@@ -252,12 +255,17 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
  return <Navigate to="/auth" replace />
  }
 
- if (needsOnboarding && location.pathname !== "/onboarding") {
+ const isAdminUser =
+  roleDebug.email?.toLowerCase() === "ausaguides@gmail.com" ||
+  roleDebug.db_role === "admin" ||
+  userRole === "admin"
+
+ if (!isAdminUser && needsOnboarding && location.pathname !== "/onboarding") {
  return <Navigate to="/onboarding" replace />
  }
 
- // Only show standalone Terms gate for legacy users who completed onboarding without terms_accepted
- if (!needsOnboarding && !hasAgreedToTerms && location.pathname !== "/onboarding") {
+ // Only show standalone Terms gate for legacy non-admin users who completed onboarding without terms_accepted
+ if (!isAdminUser && !needsOnboarding && !hasAgreedToTerms && location.pathname !== "/onboarding") {
   return (
    <TermsGateModal
     userId={currentUserId}
@@ -269,7 +277,6 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
  }
 
  // Check roles if allowedRoles is defined
- const isAdminUser = roleDebug.email?.toLowerCase() === "ausaguides@gmail.com"
  const effectiveRole = isAdminUser ? "admin" : (userRole as any)
 
  console.log("PROTECTED ROUTE EVALUATION:", {

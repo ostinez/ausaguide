@@ -228,11 +228,13 @@ export async function createPost(
     reddit?: string | null;
   },
 ): Promise<Post> {
-  const firstImage = imageUrls && imageUrls.length > 0 ? imageUrls[0] : null;
+  const uploadedUrls = imageUrls && imageUrls.length > 0 ? imageUrls : [];
   const payload = {
     user_id: userId,
     content,
-    image_url: firstImage,
+    image_url: uploadedUrls[0] ?? null,
+    image_urls: uploadedUrls,
+    media_urls: uploadedUrls,
   };
   console.log("POST PAYLOAD:", payload);
   const { data, error } = await supabase
@@ -542,41 +544,44 @@ export async function trackView(
 
 export async function fetchPostComments(
   postId: string,
-  currentUserId?: string | null,
+  _currentUserId?: string | null,
 ): Promise<Comment[]> {
   const { data, error } = await supabase
     .from("comments")
-    .select(
-      `
-      id,
-      post_id,
-      author_id,
-      content,
-      created_at,
-      author:profiles!comments_author_id_fkey(id, full_name, avatar_url, role, host_status),
-      comment_likes(user_id)
-    `,
-    )
+    .select("id, post_id, author_id, content, parent_id, created_at")
     .eq("post_id", postId)
     .order("created_at", { ascending: true });
 
   if (error) throw error;
 
-  return (data ?? []).map((row: any) => {
-    const likes = row.comment_likes || [];
-    return {
-      id: row.id,
-      post_id: row.post_id,
-      user_id: row.author_id,
-      content: row.content,
-      created_at: row.created_at,
-      author: Array.isArray(row.author) ? row.author[0] : row.author,
-      likes_count: likes.length,
-      liked_by_me: currentUserId
-        ? likes.some((l: any) => l.user_id === currentUserId)
-        : false,
-    };
-  });
+  const rows = data ?? [];
+  if (rows.length === 0) return [];
+
+  const authorIds = Array.from(
+    new Set(rows.map((r: any) => r.author_id).filter(Boolean)),
+  ) as string[];
+
+  const profileMap = new Map<string, any>();
+  if (authorIds.length > 0) {
+    const { data: profilesData } = await supabase
+      .from("profiles")
+      .select("id, full_name, avatar_url, role, host_status")
+      .in("id", authorIds);
+    for (const p of profilesData ?? []) {
+      profileMap.set(p.id, p);
+    }
+  }
+
+  return rows.map((row: any) => ({
+    id: row.id,
+    post_id: row.post_id,
+    user_id: row.author_id,
+    content: row.content,
+    created_at: row.created_at,
+    author: profileMap.get(row.author_id) ?? undefined,
+    likes_count: 0,
+    liked_by_me: false,
+  }));
 }
 
 export async function addComment(
@@ -592,49 +597,33 @@ export async function addComment(
       content: content.trim(),
       parent_id: null,
     })
-    .select(
-      `
-      id,
-      post_id,
-      author_id,
-      content,
-      created_at,
-      author:profiles!comments_author_id_fkey(id, full_name, avatar_url, role, host_status)
-    `,
-    )
+    .select("id, post_id, author_id, content, parent_id, created_at")
     .single();
 
   if (error) throw error;
 
+  const { data: authorProfile } = await supabase
+    .from("profiles")
+    .select("id, full_name, avatar_url, role, host_status")
+    .eq("id", userId)
+    .maybeSingle();
+
   return {
     ...(data as any),
     user_id: (data as any).author_id,
-    author: Array.isArray((data as any).author)
-      ? (data as any).author[0]
-      : (data as any).author,
+    author: authorProfile ?? undefined,
     likes_count: 0,
     liked_by_me: false,
   };
 }
 
 export async function toggleCommentLike(
-  commentId: string,
-  userId: string,
-  liked: boolean,
+  _commentId: string,
+  _userId: string,
+  _liked: boolean,
 ): Promise<void> {
-  if (liked) {
-    const { error } = await supabase
-      .from("comment_likes")
-      .insert({ comment_id: commentId, user_id: userId });
-    if (error && error.code !== "23505") throw error;
-  } else {
-    const { error } = await supabase
-      .from("comment_likes")
-      .delete()
-      .eq("comment_id", commentId)
-      .eq("user_id", userId);
-    if (error) throw error;
-  }
+  // comment_likes table is not present in schema; no-op
+  return
 }
 
 export async function deleteComment(commentId: string): Promise<void> {

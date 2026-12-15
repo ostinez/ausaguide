@@ -77,6 +77,7 @@ const TravelerProfilePage = lazy(() => import("@/pages/traveler-profile"))
 const TermsPage = lazy(() => import("@/pages/legal/terms"))
 const PrivacyPage = lazy(() => import("@/pages/legal/privacy"))
 const AuthCallbackPage = lazy(() => import("@/pages/AuthCallback"))
+const SavedPage = lazy(() => import("@/pages/Saved"))
 const OnboardingPage = lazy(() => import("@/pages/Onboarding"))
 const OnboardingInterestsPage = lazy(() => import("@/pages/OnboardingInterests"))
 const ResetPasswordPage = lazy(() => import("@/pages/ResetPassword"))
@@ -197,6 +198,7 @@ export default function App() {
 
           {/* Traveler Workspace (Option C Sidebar + MobileNav) */}
           <Route element={<ProtectedRoute allowedRoles={["traveler", "host", "admin"]} />}>
+            <Route path="/saved" element={<SavedPage />} />
             <Route path="/host-onboarding" element={<HostOnboardingPage />} />
             <Route element={<TravelerLayout />}>
               <Route path="/dashboard" element={<DashboardPage />} />
