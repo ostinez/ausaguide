@@ -256,8 +256,8 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
  return <Navigate to="/onboarding" replace />
  }
 
- // TASK 4: T&C Gate strictly blocks dashboard and protected area access until user agrees
- if (!hasAgreedToTerms) {
+ // Only show standalone Terms gate for legacy users who completed onboarding without terms_accepted
+ if (!needsOnboarding && !hasAgreedToTerms && location.pathname !== "/onboarding") {
   return (
    <TermsGateModal
     userId={currentUserId}
