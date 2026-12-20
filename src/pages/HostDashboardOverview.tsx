@@ -61,7 +61,7 @@ export default function HostDashboardOverview() {
           .maybeSingle(),
         supabase
           .from("bookings")
-          .select("id, status, total_price, host_payout_amount, host_paid, host_payout_at, booking_date, created_at, guest_name, guest_count, tour:tours(id, title, images, location_name, category, tour_type)")
+          .select("id, status, total_price, booking_date, created_at, guest_name, guest_count, stripe_payment_intent_id, tour:tours(id, title, images, location_name, category, tour_type)")
           .eq("host_id", hostId)
           .order("created_at", { ascending: false }),
       ])
@@ -93,11 +93,19 @@ export default function HostDashboardOverview() {
     () => bookings.filter((b) => b.status === "confirmed"),
     [bookings]
   )
+  const isBookingPaid = (b: any) =>
+    Boolean(b.stripe_payment_intent_id) ||
+    b.status === "confirmed" ||
+    b.status === "completed" ||
+    b.status === "paid"
+
+  const getHostPayout = (b: any) => Number(b.total_price ?? 0) * 0.8
+
   const totalEarnings = useMemo(
     () =>
       bookings
-        .filter((b) => b.host_paid === true || b.status === "completed")
-        .reduce((sum, b) => sum + (b.host_payout_amount ?? b.total_price ?? 0), 0),
+        .filter((b) => isBookingPaid(b))
+        .reduce((sum, b) => sum + getHostPayout(b), 0),
     [bookings]
   )
 
@@ -115,12 +123,12 @@ export default function HostDashboardOverview() {
     const monthMap = new Map(months.map((m) => [m.key, m]))
 
     for (const b of bookings) {
-      if (b.host_paid !== true && b.status !== "completed") continue
-      const d = new Date(b.host_payout_at || b.booking_date)
+      if (!isBookingPaid(b)) continue
+      const d = new Date(b.booking_date || b.created_at)
       const key = format(d, "yyyy-MM")
       const entry = monthMap.get(key)
       if (entry) {
-        entry.earnings += b.host_payout_amount ?? b.total_price ?? 0
+        entry.earnings += getHostPayout(b)
       }
     }
 
@@ -132,8 +140,8 @@ export default function HostDashboardOverview() {
     const buckets = new Map<string, number>()
 
     for (const b of bookings) {
-      if (b.host_paid !== true && b.status !== "completed" && b.status !== "confirmed") continue
-      const amt = b.host_payout_amount ?? b.total_price ?? 0
+      if (!isBookingPaid(b)) continue
+      const amt = getHostPayout(b)
       if (amt <= 0) continue
 
       const tourType = (b.tour as any)?.tour_type
@@ -174,14 +182,29 @@ export default function HostDashboardOverview() {
 
   if (error) {
     return (
-      <div className="flex flex-col items-center justify-center py-24 gap-4">
-        <p className="text-lg font-semibold text-slate-900 dark:text-white">{error}</p>
-        <Button
-          onClick={() => navigate("/auth")}
-          className="min-h-[48px] rounded-full bg-[#0D6F73] text-white px-6 font-bold"
-        >
-          Go to Login
-        </Button>
+      <div className="flex flex-col items-center justify-center py-24 px-4 gap-4">
+        <div className="bg-white dark:bg-slate-900 rounded-3xl p-8 border border-slate-200/80 dark:border-white/10 text-center space-y-4 max-w-md w-full">
+          <p className="text-lg font-semibold text-slate-900 dark:text-white">{error}</p>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+            <Button
+              onClick={() => {
+                setError(null)
+                setLoading(true)
+                loadData()
+              }}
+              className="w-full sm:w-auto min-h-[48px] rounded-full bg-[#0D6F73] hover:bg-[#095457] text-white px-6 font-bold active:scale-95 transition-all"
+            >
+              Retry
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => navigate("/dashboard")}
+              className="w-full sm:w-auto min-h-[48px] rounded-full border border-slate-200 dark:border-white/10 px-6 font-bold active:scale-95 transition-all"
+            >
+              Back to Dashboard
+            </Button>
+          </div>
+        </div>
       </div>
     )
   }

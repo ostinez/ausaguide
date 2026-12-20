@@ -43,13 +43,13 @@ export default function HostTours() {
       const [toursRes, bookingsRes] = await Promise.all([
         supabase
           .from("tours")
-          .select("id, title, location_name, price, currency, duration_hours, tour_type, status, images")
+          .select("id, title, location_name, price, currency, duration_hours, tour_type, is_published, images")
           .eq("host_id", uid)
           .order("created_at", { ascending: false }),
         supabase
           .from("bookings")
           .select(
-            "id, tour_id, status, total_price, host_payout_amount, host_paid, host_payout_at, booking_date, created_at, guest_name, guest_count, tour:tours(id, title, images, location_name, category, tour_type)"
+            "id, tour_id, status, total_price, booking_date, created_at, guest_name, guest_count, stripe_payment_intent_id, tour:tours(id, title, images, location_name, category, tour_type)"
           )
           .eq("host_id", uid)
           .order("created_at", { ascending: false }),
@@ -70,6 +70,7 @@ export default function HostTours() {
 
       const rows: HostTourRow[] = (toursRes.data ?? []).map((t: any) => ({
         ...t,
+        status: t.is_published ? "published" : "draft",
         bookings_count: countMap.get(t.id) ?? 0,
       }))
 

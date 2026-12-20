@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Link } from "react-router-dom"
-import { BadgeCheck, LifeBuoy, Loader2, LogOut, Moon, Save, ShieldCheck, Sun } from "lucide-react"
+import { BadgeCheck, Camera, LifeBuoy, Loader2, LogOut, Moon, Save, ShieldCheck, Sun } from "lucide-react"
 import { toast } from "sonner"
 import { supabase } from "@/lib/supabase"
 import { formatMpesaPhone } from "@/lib/utils"
@@ -13,6 +13,9 @@ export default function HostSettings() {
   const [userId, setUserId] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null)
+  const [uploadingAvatar, setUploadingAvatar] = useState(false)
+  const avatarInputRef = useRef<HTMLInputElement | null>(null)
 
   const [mpesaPhone, setMpesaPhone] = useState("")
   const [businessName, setBusinessName] = useState("")
@@ -38,11 +41,12 @@ export default function HostSettings() {
 
         const { data: profile } = await supabase
           .from("profiles")
-          .select("full_name, bio, location, mpesa_phone, phone, business_name, host_status, tra_license_number")
+          .select("full_name, avatar_url, bio, location, mpesa_phone, phone, business_name, host_status, tra_license_number")
           .eq("id", uid)
           .maybeSingle()
 
         if (!active) return
+        setAvatarUrl((profile as any)?.avatar_url || null)
         const resolvedStatus =
           (profile as any)?.host_status === "certified_guide"
             ? "certified_guide"
@@ -71,6 +75,51 @@ export default function HostSettings() {
       active = false
     }
   }, [])
+
+  async function handleAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    if (!file || !userId) return
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please select an image file.")
+      return
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Image must be 5MB or smaller.")
+      return
+    }
+
+    const previousUrl = avatarUrl
+    const previewUrl = URL.createObjectURL(file)
+    setAvatarUrl(previewUrl)
+    setUploadingAvatar(true)
+    try {
+      const ext = file.name.split(".").pop() || "jpg"
+      const path = `${userId}/avatar-${Date.now()}.${ext}`
+      const { error: uploadError } = await supabase.storage
+        .from("avatars")
+        .upload(path, file, { upsert: true })
+      if (uploadError) throw uploadError
+
+      const publicUrl = supabase.storage.from("avatars").getPublicUrl(path).data.publicUrl
+      const { data: updated, error: updateError } = await supabase
+        .from("profiles")
+        .update({ avatar_url: publicUrl })
+        .eq("id", userId)
+        .select("id, avatar_url")
+        .single()
+      if (updateError || !updated) throw updateError ?? new Error("Could not update profile avatar")
+
+      setAvatarUrl(updated.avatar_url)
+      toast.success("Profile photo updated!")
+    } catch (err: any) {
+      console.error("[HostSettings] avatar upload error:", err)
+      setAvatarUrl(previousUrl)
+      toast.error(err?.message || "Failed to upload profile photo.")
+    } finally {
+      setUploadingAvatar(false)
+      if (avatarInputRef.current) avatarInputRef.current.value = ""
+    }
+  }
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault()
@@ -162,6 +211,49 @@ export default function HostSettings() {
             Configure your M-Pesa payout destination, public host profile, and theme preferences.
           </p>
         </div>
+
+        {/* Profile Photo */}
+        <section className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200 dark:border-white/10 flex flex-col sm:flex-row sm:items-center gap-5">
+          <div className="relative size-20 rounded-2xl overflow-hidden bg-[#0D6F73]/10 text-[#0D6F73] flex items-center justify-center border border-slate-200 dark:border-white/10 shrink-0">
+            {avatarUrl ? (
+              <img src={avatarUrl} alt={fullName || "Host avatar"} className="h-full w-full object-cover" />
+            ) : (
+              <span className="text-xl font-black">
+                {(fullName || "H")
+                  .split(/\s+/)
+                  .filter(Boolean)
+                  .slice(0, 2)
+                  .map((p) => p[0].toUpperCase())
+                  .join("")}
+              </span>
+            )}
+            {uploadingAvatar && (
+              <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+                <Loader2 className="size-5 animate-spin text-white" />
+              </div>
+            )}
+          </div>
+          <div className="space-y-1.5">
+            <h2 className="text-base font-extrabold text-slate-900 dark:text-white">Profile Photo</h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400">JPG or PNG up to 5MB. Shown on your tours and host profile.</p>
+            <input
+              ref={avatarInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleAvatarChange}
+              className="hidden"
+            />
+            <button
+              type="button"
+              disabled={uploadingAvatar}
+              onClick={() => avatarInputRef.current?.click()}
+              className="inline-flex items-center gap-2 min-h-[48px] px-5 rounded-full border border-slate-200 dark:border-white/10 bg-[#FAF9F6] dark:bg-slate-800 text-xs font-bold text-slate-900 dark:text-white hover:border-[#0D6F73] active:scale-95 transition-all disabled:opacity-60 cursor-pointer"
+            >
+              {uploadingAvatar ? <Loader2 className="size-4 animate-spin" /> : <Camera className="size-4" />}
+              <span>{uploadingAvatar ? "Uploading..." : "Change Photo"}</span>
+            </button>
+          </div>
+        </section>
 
         {/* Section 1: Payout Details */}
         <section className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200 dark:border-slate-800 space-y-5">

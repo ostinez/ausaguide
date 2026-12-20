@@ -131,51 +131,55 @@ export default function HostEarningsDashboard() {
 
       // 3. Resilient Fallback: Query bookings table directly if RPC was missing
       if (!rpcSucceeded) {
-        const { data: bookingsData, error: bError } = await supabase
-          .from("bookings")
-          .select(`
-            id,
-            guest_name,
-            booking_date,
-            created_at,
-            total_price,
-            payment_amount,
-            host_payout_amount,
-            host_paid,
-            currency,
-            status,
-            booking_type,
-            tour:tours (
+        const [{ data: bookingsData, error: bError }, { data: payoutsData }] = await Promise.all([
+          supabase
+            .from("bookings")
+            .select(`
               id,
-              title,
-              tour_type
-            )
-          `)
-          .eq("host_id", currentUid)
-          .eq("status", "completed")
-          .order("booking_date", { ascending: false })
+              guest_name,
+              booking_date,
+              created_at,
+              total_price,
+              currency,
+              status,
+              stripe_payment_intent_id,
+              tour:tours (
+                id,
+                title,
+                tour_type
+              )
+            `)
+            .eq("host_id", currentUid)
+            .in("status", ["confirmed", "completed", "paid"])
+            .order("booking_date", { ascending: false }),
+          supabase
+            .from("payouts")
+            .select("id, booking_id, amount, currency, status, payout_method, recipient_phone, gateway_reference, created_at")
+            .eq("host_id", currentUid)
+            .order("created_at", { ascending: false }),
+        ])
 
         if (bError) throw bError
 
         const bookings = bookingsData || []
+        const payouts = (payoutsData as any[]) || []
 
-        // Total Earnings
-        const total = bookings.reduce((sum, b: any) => {
-          const amt = Number(b.host_payout_amount ?? b.payment_amount ?? b.total_price ?? 0)
-          return sum + amt
-        }, 0)
+        const getHostPayout = (b: any) => Number(b.total_price ?? 0) * 0.8
+
+        // Total Earnings (sum of 80% host share for confirmed/completed/paid bookings)
+        const total = bookings.reduce((sum, b: any) => sum + getHostPayout(b), 0)
         setTotalEarnings(total)
 
-        // Available for Payout (sum of host_payout_amount where host_paid is true)
-        const payoutSum = bookings.reduce((sum, b: any) => {
-          const isEligible = b.host_paid === true || b.status === "completed"
-          if (isEligible) {
-            const amt = Number(b.host_payout_amount ?? b.payment_amount ?? b.total_price ?? 0)
-            return sum + amt
-          }
-          return sum
-        }, 0)
-        setAvailableForPayout(payoutSum)
+        // Available / Pending Payouts from payouts table or completed bookings
+        const completedPayoutsSum = payouts
+          .filter((p) => p.status === "completed" || p.status === "success")
+          .reduce((sum, p) => sum + Number(p.amount ?? 0), 0)
+        const pendingPayoutsSum = payouts
+          .filter((p) => p.status === "pending")
+          .reduce((sum, p) => sum + Number(p.amount ?? 0), 0)
+        setAvailableForPayout(
+          pendingPayoutsSum > 0 ? pendingPayoutsSum : Math.max(0, total - completedPayoutsSum)
+        )
 
         // 4-Week Rolling Bucket calculation
         const now = new Date()
@@ -189,7 +193,7 @@ export default function HostEarningsDashboard() {
           const sumInWeek = bookings.reduce((sum, b: any) => {
             const bDate = new Date(b.booking_date || b.created_at)
             if (bDate >= wStart && bDate <= wEnd) {
-              return sum + Number(b.host_payout_amount ?? b.payment_amount ?? b.total_price ?? 0)
+              return sum + getHostPayout(b)
             }
             return sum
           }, 0)
@@ -207,8 +211,8 @@ export default function HostEarningsDashboard() {
         let physicalSum = 0
         let virtualSum = 0
         bookings.forEach((b: any) => {
-          const amt = Number(b.host_payout_amount ?? b.payment_amount ?? b.total_price ?? 0)
-          const type = b.tour?.tour_type || b.booking_type || "in_person"
+          const amt = getHostPayout(b)
+          const type = b.tour?.tour_type || "in_person"
           if (type === "virtual") {
             virtualSum += amt
           } else {
@@ -221,18 +225,31 @@ export default function HostEarningsDashboard() {
         if (virtualSum > 0) split.push({ name: "Virtual Tours", value: virtualSum, color: BRAND_ORANGE })
         setTourTypeSplit(split)
 
-        // Last 10 completed bookings
-        const txList: CompletedTransaction[] = bookings.slice(0, 10).map((b: any) => ({
-          id: b.id,
-          guest_name: b.guest_name || "Guest Traveler",
-          booking_date: b.booking_date || b.created_at,
-          tour_title: b.tour?.title || "Kenya Experience Tour",
-          tour_type: b.tour?.tour_type || b.booking_type || "in_person",
-          payout_amount: Number(b.host_payout_amount ?? b.payment_amount ?? b.total_price ?? 0),
-          currency: b.currency || "KES",
-          host_paid: Boolean(b.host_paid ?? true),
-          status: b.status || "completed",
-        }))
+        // Recent Payouts / Transactions list
+        const txList: CompletedTransaction[] =
+          payouts.length > 0
+            ? payouts.slice(0, 10).map((p: any) => ({
+                id: p.id,
+                guest_name: p.recipient_phone || p.payout_method || "M-Pesa Payout",
+                booking_date: p.created_at,
+                tour_title: p.gateway_reference || "Payout",
+                tour_type: "payout",
+                payout_amount: Number(p.amount ?? 0),
+                currency: p.currency || "KES",
+                host_paid: p.status === "completed" || p.status === "success",
+                status: p.status || "pending",
+              }))
+            : bookings.slice(0, 10).map((b: any) => ({
+                id: b.id,
+                guest_name: b.guest_name || "Guest Traveler",
+                booking_date: b.booking_date || b.created_at,
+                tour_title: b.tour?.title || "Kenya Experience Tour",
+                tour_type: b.tour?.tour_type || "in_person",
+                payout_amount: getHostPayout(b),
+                currency: b.currency || "KES",
+                host_paid: b.status === "completed" || Boolean(b.stripe_payment_intent_id),
+                status: b.status || "completed",
+              }))
         setRecentTransactions(txList)
       }
     } catch (err: any) {
