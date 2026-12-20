@@ -140,13 +140,13 @@ export default function HostEarningsDashboard() {
               booking_date,
               created_at,
               total_price,
-              currency,
               status,
               stripe_payment_intent_id,
               tour:tours (
                 id,
                 title,
-                tour_type
+                tour_type,
+                currency
               )
             `)
             .eq("host_id", currentUid)
@@ -246,7 +246,7 @@ export default function HostEarningsDashboard() {
                 tour_title: b.tour?.title || "Kenya Experience Tour",
                 tour_type: b.tour?.tour_type || "in_person",
                 payout_amount: getHostPayout(b),
-                currency: b.currency || "KES",
+                currency: b.tour?.currency || "KES",
                 host_paid: b.status === "completed" || Boolean(b.stripe_payment_intent_id),
                 status: b.status || "completed",
               }))

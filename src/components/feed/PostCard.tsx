@@ -689,6 +689,7 @@ export const PostCard = memo(function PostCard({
                 <Link
                   key={j.id}
                   to={`/journal/${j.id}`}
+                  onClick={(e) => e.stopPropagation()}
                   className="inline-flex items-center gap-2 shrink-0 min-h-[48px] px-4 rounded-full bg-[#0D6F73]/10 dark:bg-[#0D6F73]/20 hover:bg-[#0D6F73]/20 text-[#0D6F73] dark:text-teal-300 border border-[#0D6F73]/20 text-xs font-bold active:scale-95 transition-all"
                 >
                   <BookOpen className="size-4 shrink-0" />

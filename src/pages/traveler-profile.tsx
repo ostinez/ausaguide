@@ -76,12 +76,13 @@ export default function TravelerProfilePage() {
  // 1. Fetch profile
  const { data: prof, error: profErr } = await supabase
  .from("profiles")
- .select("id, full_name, avatar_url, bio, location, languages, created_at, tiktok, instagram, facebook, reddit")
+ .select("id, full_name, avatar_url, role, host_status, bio, location, languages, travel_interests, budget_style, created_at")
  .eq("id", id)
  .maybeSingle()
 
  if (profErr) {
- setError("Traveler profile not found.")
+ console.error("[TravelerProfile] fetch error:", profErr)
+ setError(profErr.message || "Could not load traveler profile.")
  setLoading(false)
  return
  }

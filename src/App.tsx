@@ -77,6 +77,7 @@ const TravelerProfilePage = lazy(() => import("@/pages/traveler-profile"))
 const TermsPage = lazy(() => import("@/pages/legal/terms"))
 const PrivacyPage = lazy(() => import("@/pages/legal/privacy"))
 const AuthCallbackPage = lazy(() => import("@/pages/AuthCallback"))
+const HostFeedPage = lazy(() => import("@/pages/HostFeed"))
 const SavedPage = lazy(() => import("@/pages/Saved"))
 const OnboardingPage = lazy(() => import("@/pages/Onboarding"))
 const OnboardingInterestsPage = lazy(() => import("@/pages/OnboardingInterests"))
@@ -187,6 +188,7 @@ export default function App() {
               <Route path="/host/bookings" element={<HostBookingsPage />} />
               <Route path="/host/tours" element={<HostToursPage />} />
               <Route path="/host/journal" element={<HostJournalPage />} />
+              <Route path="/host/feed" element={<HostFeedPage />} />
               <Route path="/host/settings" element={<HostSettingsPage />} />
               <Route path="/host/earnings" element={<HostEarningsDashboard />} />
               <Route path="/dashboard/earnings" element={<HostEarningsDashboard />} />

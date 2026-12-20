@@ -7,6 +7,7 @@ import {
   Wallet,
   BookOpen,
   MessageSquare,
+  Newspaper,
   Settings,
   Plus,
 } from "lucide-react"
@@ -18,6 +19,7 @@ const HOST_NAV_ITEMS: DashboardNavItem[] = [
   { label: "Bookings", to: "/host/bookings", icon: CalendarCheck },
   { label: "Earnings", to: "/host/earnings", icon: Wallet },
   { label: "Confirmed Travelers", to: "/messages", icon: MessageSquare },
+  { label: "Feed", to: "/host/feed", icon: Newspaper },
   { label: "Journal", to: "/host/journal", icon: BookOpen },
   { label: "Settings", to: "/settings", icon: Settings },
 ]
