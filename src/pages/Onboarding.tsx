@@ -310,20 +310,36 @@ export default function OnboardingPage() {
         traveler_onboarding_completed: true,
       }
 
-      const { error } = await withTimeout(
-        supabase.from("profiles").update(payload).eq("id", userId)
+      const { data: updatedProfile, error } = await withTimeout(
+        supabase
+          .from("profiles")
+          .update(payload)
+          .eq("id", userId)
+          .select("id, role, onboarding_completed")
+          .single()
       )
 
-      if (error) throw error
+      if (error || !updatedProfile) {
+        console.error(error)
+        toast.error(error?.message ?? "Could not save onboarding")
+        return
+      }
+
+      const returnedRole = updatedProfile.role || draft.role
 
       localStorage.removeItem(DRAFT_STORAGE_KEY)
       localStorage.setItem("onboarding_completed", "true")
       localStorage.setItem("terms_accepted", "true")
       localStorage.setItem(`terms_agreed_${userId}`, "true")
-      localStorage.setItem("user_role", draft.role)
+      localStorage.setItem("user_role", returnedRole)
 
       toast.success("Welcome to AusaGuide!")
-      window.location.href = draft.role === "host" ? "/host/dashboard" : "/dashboard"
+      window.location.href =
+        returnedRole === "host"
+          ? "/host/dashboard"
+          : returnedRole === "admin"
+            ? "/admin2"
+            : "/dashboard"
     } catch (err: any) {
       console.error("Onboarding completion error:", err)
       toast.error(err?.message || "Could not complete setup. Please try again.")
